@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { AttendedStoresGrid } from '@/components/agenda/attended-stores-grid';
@@ -152,13 +151,6 @@ export default async function AgendaPage({
             </p>
             <h2 className="mt-2 text-2xl font-bold text-white">Lojas e frequência de visitas</h2>
           </div>
-
-          <Link
-            href="/agenda/novo"
-            className="rounded-md bg-[#009c6c] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#009c6c]/80"
-          >
-            Adicionar loja atendida
-          </Link>
         </div>
 
         <form
