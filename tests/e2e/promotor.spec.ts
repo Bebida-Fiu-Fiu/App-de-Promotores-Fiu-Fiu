@@ -112,3 +112,27 @@ test.describe('Agenda do promotor', () => {
     await expect(page.getByRole('button', { name: 'Editar' })).toHaveCount(0);
   });
 });
+
+test.describe('Promotor não cria loja (FIUFIU-68)', () => {
+  test.beforeEach(async ({ page }) => {
+    await login(page, 'promotor');
+    await page.waitForURL('/promotor');
+  });
+
+  test('a agenda não oferece cadastro e /agenda/novo volta para a agenda', async ({ page }) => {
+    await page.goto('/agenda');
+    await expect(page.getByRole('link', { name: /adicionar loja|cadastrar loja|nova loja/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /adicionar loja|cadastrar loja|nova loja/i })).toHaveCount(0);
+
+    await page.goto('/agenda/novo');
+    await page.waitForURL('/agenda');
+    await expect(page.getByRole('heading', { name: 'Cadastrar loja atendida' })).toHaveCount(0);
+  });
+
+  test('o seletor de loja da visita orienta a pedir o cadastro ao gestor', async ({ page }) => {
+    await page.goto('/visitas/nova');
+
+    await expect(page.getByText('Loja não encontrada? Peça ao seu gestor para cadastrar.')).toBeVisible();
+    await expect(page.getByRole('link', { name: /adicionar loja|cadastrar loja|nova loja/i })).toHaveCount(0);
+  });
+});

@@ -11,6 +11,7 @@ import {
   listPromotorAgendaByPromotorId,
 } from '@/lib/api/promotor';
 import { getPromotorOpaqueIdFromSession, getSession } from '@/lib/auth';
+import { MESSAGES } from '@/lib/messages';
 import type { AttendedStore, PromotorVisit } from '@/types/promotor';
 
 function getPromotorFilterValue(id: NonNullable<AttendedStore['promotorId']>) {
@@ -221,7 +222,8 @@ export default async function AgendaPage({
 
           {agendaEntries.length === 0 ? (
             <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-6 text-sm text-white/75">
-              Nenhuma loja atendida encontrada para os filtros atuais.
+              <p>Nenhuma loja atendida encontrada para os filtros atuais.</p>
+              {!isAdminView && <p className="mt-2 text-white/60">{MESSAGES.visit.storeNotFoundHint}</p>}
             </div>
           ) : (
             <AttendedStoresGrid

@@ -37,6 +37,8 @@ O `Header` não recebe mais `fullName`, mas quatro páginas ainda passam essa pr
 
 > `PATCH /promotor/agenda/:id` foi publicado na API em FIUFIU-30.
 
+> FIUFIU-68 (08/12/2026): o app deixou de criar lojas (tela `/agenda/novo`, `createAgendaEntry` e `createPromotorAgendaEntry` removidos). O cadastro de lojas fica só no app interno.
+
 Comparação com o `serverless.yml` da API (commit `82e4190`):
 
 | Frontend chama | Backend expõe | Onde |

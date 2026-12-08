@@ -1486,6 +1486,8 @@ export function NewVisitForm({
               {isSearching ? 'Buscando...' : 'Buscar estabelecimento'}
             </button>
 
+            <p className="mt-2 text-xs text-white/65">{MESSAGES.visit.storeNotFoundHint}</p>
+
             {(selectedClient || watchedEstablishment) && (
               <div className="mt-4 rounded-2xl border border-[#009c6c]/35 bg-[#009c6c]/10 p-4">
                 <div className="flex items-start gap-3">

@@ -25,6 +25,7 @@ export const MESSAGES = {
     draftDeleteFailed: 'Não foi possível excluir o rascunho.',
     draftDeleted: 'Rascunho excluído com sucesso.',
     establishmentsSearchFailed: 'Não foi possível buscar os estabelecimentos.',
+    storeNotFoundHint: 'Loja não encontrada? Peça ao seu gestor para cadastrar.',
   },
   agenda: {
     clientsSearchFailed: 'Não foi possível pesquisar os clientes.',
@@ -33,7 +34,6 @@ export const MESSAGES = {
     nicknameRequired: 'O apelido da loja é obrigatório.',
     clientAlreadyLinked: 'O cliente escolhido já está vinculado a outra loja atendida.',
     serviceUnavailable: 'O serviço de lojas atendidas está indisponível. Tente novamente mais tarde.',
-    userNotIdentified: 'Não foi possível identificar seu usuário para atribuir como promotor responsável.',
   },
   vehicleCheck: {
     saveFailed: 'Não foi possível salvar a quilometragem.',

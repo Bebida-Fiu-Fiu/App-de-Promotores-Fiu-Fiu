@@ -78,22 +78,6 @@ describe('comercial api (FIUFIU-32)', () => {
   });
 });
 
-describe('agenda api (FIUFIU-32)', () => {
-  beforeEach(() => {
-    process.env.BASE_URL = 'https://api.example.com';
-    vi.stubGlobal('fetch', vi.fn());
-  });
-
-  it('cria loja atendida em POST /promotors/agenda (rota publicada no serverless.yml)', async () => {
-    const { createPromotorAgendaEntry } = await import('@/lib/api/promotor');
-    vi.mocked(fetch).mockResolvedValue(jsonResponse({ agenda: { id: 1 } }, 201));
-
-    await createPromotorAgendaEntry('token', { nickname: 'Loja', daysBetweenVisits: 7, promotorId: 7 });
-
-    expect(lastRequest()).toEqual({ url: 'https://api.example.com/promotors/agenda', method: 'POST' });
-  });
-});
-
 describe('perfil da sessão (GET /promotor/me)', () => {
   beforeEach(() => {
     process.env.BASE_URL = 'https://api.example.com';

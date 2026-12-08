@@ -744,22 +744,6 @@ export async function listAllPromotorAgendas(token: string) {
   return readArrayPayload(response, ['agendas', 'agenda', 'data', 'items']).map(normalizeAgendaEntry);
 }
 
-export async function createPromotorAgendaEntry(
-  token: string,
-  payload: {
-    clientId?: OpaqueId;
-    promotorId?: OpaqueId;
-    nickname: string;
-    daysBetweenVisits: number;
-  }
-) {
-  return apiRequest('/promotors/agenda', {
-    method: 'POST',
-    token,
-    body: payload,
-  });
-}
-
 export type AttendedStorePatch = {
   nickname?: string;
   clientId?: OpaqueId | null;

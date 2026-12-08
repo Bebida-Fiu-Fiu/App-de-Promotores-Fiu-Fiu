@@ -16,9 +16,7 @@ import { resolveRoleFromServer } from '@/lib/session-role';
 import { toApiVisitDate } from '@/lib/commercial-dates';
 import { ApiError } from '@/lib/api/client';
 import {
-  createPromotorMileage,
-  createPromotorAgendaEntry,
-  listPromotorAgendaByPromotorId,
+  createPromotorMileage,  listPromotorAgendaByPromotorId,
   deleteDraftVisit,
   deletePromotorAgendaEntry,
   createPromotorVisit,
@@ -210,15 +208,6 @@ const clientSearchSchema = z.object({
   addressNumber: z.string().trim().optional().default(''),
   neighborhood: z.string().trim().optional().default(''),
   state: z.string().trim().optional().default(''),
-});
-
-const agendaEntrySchema = z.object({
-  clientId: z.union([z.string().min(1), z.number().int().nonnegative()]).optional(),
-  nickname: z.string().trim().min(1, 'Informe o apelido da loja.'),
-  daysBetweenVisits: z.preprocess(
-    (value) => (value === '' || value === null ? 7 : value),
-    z.coerce.number().int().positive().default(7)
-  ),
 });
 
 const attendedStorePatchSchema = z.object({
@@ -575,70 +564,6 @@ export async function searchClients(
   } catch (error) {
     console.error('Search clients error:', error);
     return { success: false, error: MESSAGES.visit.establishmentsSearchFailed, clients: [] };
-  }
-}
-
-export async function createAgendaEntry(data: unknown) {
-  const session = await getSession();
-  if (!session) {
-    return { success: false, error: MESSAGES.common.sessionExpired };
-  }
-  const promotorId = getPromotorOpaqueIdFromSession(session);
-  if (promotorId === null) {
-    return {
-      success: false,
-      error: MESSAGES.agenda.userNotIdentified,
-    };
-  }
-
-  const validation = agendaEntrySchema.safeParse(data);
-  if (!validation.success) {
-    return {
-      success: false,
-      error: 'Informe o apelido da loja e uma frequência inteira positiva.',
-    };
-  }
-
-  try {
-    const payload = {
-      nickname: validation.data.nickname,
-      daysBetweenVisits: validation.data.daysBetweenVisits,
-      ...(validation.data.clientId !== undefined ? { clientId: validation.data.clientId } : {}),
-      promotorId,
-    };
-    await createPromotorAgendaEntry(session.accessToken, payload);
-    revalidatePath('/agenda');
-    return { success: true };
-  } catch (error) {
-    console.error('Create agenda entry error:', error);
-    if (error instanceof ApiError && error.status === 409) {
-      return {
-        success: false,
-        error: validation.data.clientId !== undefined
-          ? MESSAGES.agenda.clientAlreadyLinked
-          : 'Não foi possível cadastrar a loja porque existe um conflito com outro registro.',
-      };
-    }
-
-    if (error instanceof ApiError) {
-      if (error.status === 400) {
-        return {
-          success: false,
-          error: 'A API rejeitou os dados. Confira o apelido, os vínculos e a frequência informados.',
-        };
-      }
-
-      if (error.status >= 500) {
-        return {
-          success: false,
-          error: MESSAGES.agenda.serviceUnavailable,
-        };
-      }
-
-      return { success: false, error: error.message || 'Não foi possível adicionar a loja na agenda.' };
-    }
-
-    return { success: false, error: 'Não foi possível adicionar a loja atendida.' };
   }
 }
 

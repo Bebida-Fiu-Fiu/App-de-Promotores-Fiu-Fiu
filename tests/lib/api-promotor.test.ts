@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  createPromotorAgendaEntry,
   createPromotorVisit,
   getVisitById,
   listAllVisitsReportByPromotorId,
@@ -106,50 +105,6 @@ describe('promotor api', () => {
     );
   });
 
-  it('posts the selected IDs and custom visit interval without coercing IDs', async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      new Response(JSON.stringify({ id: '0009' }), {
-        status: 201,
-        headers: { 'content-type': 'application/json' },
-      })
-    );
-
-    await createPromotorAgendaEntry('token-123', {
-      clientId: '00042',
-      promotorId: '0017',
-      nickname: 'Loja Centro',
-      daysBetweenVisits: 14,
-    });
-
-    const [, init] = vi.mocked(fetch).mock.calls[0];
-    expect(JSON.parse(String(init?.body))).toEqual({
-      clientId: '00042',
-      promotorId: '0017',
-      nickname: 'Loja Centro',
-      daysBetweenVisits: 14,
-    });
-  });
-
-  it('posts only the required nickname when a store has no optional links', async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      new Response(JSON.stringify({ id: '0010' }), {
-        status: 201,
-        headers: { 'content-type': 'application/json' },
-      })
-    );
-
-    await createPromotorAgendaEntry('token-123', {
-      nickname: 'Loja sem vinculos',
-      daysBetweenVisits: 7,
-    });
-
-    const [, init] = vi.mocked(fetch).mock.calls[0];
-    expect(JSON.parse(String(init?.body))).toEqual({
-      nickname: 'Loja sem vinculos',
-      daysBetweenVisits: 7,
-    });
-  });
-
   it('patches an attended store using its opaque ID and preserves explicit unlinks', async () => {
     vi.mocked(fetch).mockResolvedValue(
       new Response(
@@ -210,24 +165,6 @@ describe('promotor api', () => {
       daysBetweenVisits: 14,
       notes: 'Nova observacao',
     });
-  });
-
-  it('preserves a 409 conflict from creating a store agenda', async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      new Response(JSON.stringify({ message: 'Already assigned' }), {
-        status: 409,
-        headers: { 'content-type': 'application/json' },
-      })
-    );
-
-    await expect(
-      createPromotorAgendaEntry('token-123', {
-        clientId: '00042',
-        promotorId: '0017',
-        nickname: 'Loja Centro',
-        daysBetweenVisits: 7,
-      })
-    ).rejects.toMatchObject({ status: 409 });
   });
 
   it('loads all visits from the report endpoint used by the visits screen', async () => {
