@@ -73,7 +73,7 @@ test.describe('Cópia local do formulário de visita', () => {
     const reopened = await context.newPage();
     await openNewVisit(reopened);
 
-    const banner = reopened.getByRole('region', { name: 'Visita nao enviada encontrada' });
+    const banner = reopened.getByRole('region', { name: 'Visita não enviada encontrada' });
     await expect(banner).toBeVisible();
     await expect(banner).toContainText('com 1 foto.');
 
@@ -99,7 +99,7 @@ test.describe('Cópia local do formulário de visita', () => {
     await page.reload();
     await page.waitForLoadState('networkidle');
 
-    const banner = page.getByRole('region', { name: 'Visita nao enviada encontrada' });
+    const banner = page.getByRole('region', { name: 'Visita não enviada encontrada' });
     await banner.getByRole('button', { name: 'Descartar' }).click();
 
     await expect(banner).toHaveCount(0);
@@ -109,7 +109,7 @@ test.describe('Cópia local do formulário de visita', () => {
 
     await page.reload();
     await page.waitForLoadState('networkidle');
-    await expect(page.getByRole('region', { name: 'Visita nao enviada encontrada' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Visita não enviada encontrada' })).toHaveCount(0);
   });
 
   test('sair por um link com alterações pede confirmação', async ({ page }) => {
@@ -121,7 +121,7 @@ test.describe('Cópia local do formulário de visita', () => {
     const dismissed = page.waitForEvent('dialog');
     page.once('dialog', (dialog) => dialog.dismiss());
     await backLink.click();
-    expect((await dismissed).message()).toContain('ainda nao foram enviadas');
+    expect((await dismissed).message()).toContain('ainda não foram enviadas');
     await expect(page).toHaveURL('/visitas/nova');
     await expect(page.locator('#observation')).toHaveValue('Visita em andamento');
 

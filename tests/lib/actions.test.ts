@@ -265,10 +265,10 @@ describe('actions flows', () => {
   });
 
   it.each([
-    [400, 'rejeitou as alteracoes'],
-    [404, 'nao foi encontrada'],
-    [409, 'cliente escolhido ja esta vinculado'],
-    [500, 'indisponivel'],
+    [400, 'rejeitou as alterações'],
+    [404, 'não foi encontrada'],
+    [409, 'cliente escolhido já está vinculado'],
+    [500, 'indisponível'],
   ])('shows a clear message for PATCH HTTP %i', async (status, message) => {
     getSession.mockResolvedValue({
       accessToken: 'session-token',
@@ -541,7 +541,7 @@ describe('actions flows', () => {
 
     expect(result).toMatchObject({
       success: false,
-      error: expect.stringContaining('cliente escolhido ja esta vinculado a outra loja atendida'),
+      error: expect.stringContaining('cliente escolhido já está vinculado a outra loja atendida'),
     });
   });
 
@@ -608,7 +608,7 @@ describe('actions flows', () => {
     const serverErrorResult = await createAgendaEntry({ nickname: 'Loja teste' });
     expect(serverErrorResult).toMatchObject({
       success: false,
-      error: expect.stringContaining('servico de lojas atendidas esta indisponivel'),
+      error: expect.stringContaining('serviço de lojas atendidas está indisponível'),
     });
   });
 
@@ -697,7 +697,7 @@ describe('actions flows', () => {
     it('returns error when request recovery code validation fails', async () => {
       const { requestPasswordRecovery } = await import('@/lib/actions');
       const result = await requestPasswordRecovery('invalid-email');
-      expect(result).toEqual({ success: false, error: 'E-mail invalido.' });
+      expect(result).toEqual({ success: false, error: 'E-mail inválido.' });
       expect(requestApiPasswordRecovery).not.toHaveBeenCalled();
     });
 
@@ -713,7 +713,7 @@ describe('actions flows', () => {
       verifyApiRecoveryCode.mockResolvedValue({ valid: false });
       const { verifyRecoveryCode } = await import('@/lib/actions');
       const result = await verifyRecoveryCode('promotor@example.com', '111111');
-      expect(result).toEqual({ success: false, error: 'Codigo invalido ou expirado.' });
+      expect(result).toEqual({ success: false, error: 'Código inválido ou expirado.' });
     });
 
     it('resets password successfully when valid', async () => {
@@ -754,7 +754,7 @@ describe('actions flows', () => {
         password: 'NewSecurePass123',
         confirmPassword: 'DifferentPass123',
       });
-      expect(result).toEqual({ success: false, error: 'As senhas nao coincidem' });
+      expect(result).toEqual({ success: false, error: 'As senhas não coincidem' });
     });
   });
 });

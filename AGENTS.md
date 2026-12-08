@@ -47,6 +47,7 @@ npm run verify         # tudo acima, na ordem do CI (e2e no build de produção)
 | `lib/agenda-frequency.ts` | Regras de status da agenda (em dia / prazo próximo / vencido / primeira visita). Coberto por testes. |
 | `lib/file-utils.ts` | Validação e compressão de imagens no cliente. |
 | `lib/visit-form-storage.ts` | Cópia local (IndexedDB) do formulário de visita, com fotos ainda não enviadas. Coberto por testes. |
+| `lib/messages.ts` | Mensagens de interface repetidas em mais de um lugar (`MESSAGES.<grupo>.<chave>`). Texto novo repetido entra aqui, sempre com acentuação. |
 | `lib/unsaved-changes.ts` | Regra de quando um clique em link tira o usuário do formulário (aviso de alterações não enviadas). |
 | `lib/weekly-vehicle-check*.ts` | Janela semanal (fuso `America/Sao_Paulo`) e checagem de quilometragem. |
 | `types/` | Tipos de domínio compartilhados (`auth`, `promotor`, `comercial`). |

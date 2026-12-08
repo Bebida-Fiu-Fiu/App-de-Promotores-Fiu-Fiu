@@ -6,6 +6,7 @@ import { useState, useTransition } from 'react';
 
 import { DeleteDraftButton } from '@/components/visits/delete-draft-button';
 import type { PromotorVisit } from '@/types/promotor';
+import { MESSAGES } from '@/lib/messages';
 
 type VisitListProps = {
   visits: PromotorVisit[];
@@ -37,7 +38,7 @@ export function VisitList({
 
   const handleDeleted = (visitId: number) => {
     setDeletedIds((current) => new Set(current).add(visitId));
-    setSuccessMessage('Rascunho excluído com sucesso.');
+    setSuccessMessage(MESSAGES.visit.draftDeleted);
   };
 
   return (
@@ -108,7 +109,7 @@ export function VisitList({
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-[#b9d0d9]">
                     <span className="rounded-full border border-white/10 bg-black/10 px-3 py-1 font-medium">
-                      {visit.visitDate ? visit.visitDate.split('-').reverse().join('/') : 'Data nao definida'}
+                      {visit.visitDate ? visit.visitDate.split('-').reverse().join('/') : MESSAGES.common.dateNotDefined}
                     </span>
                   </div>
 

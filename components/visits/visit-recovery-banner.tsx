@@ -37,7 +37,7 @@ export function VisitRecoveryBanner({
   return (
     <div
       role="region"
-      aria-label="Visita nao enviada encontrada"
+      aria-label="Visita não enviada encontrada"
       className="mt-6 rounded-2xl border border-[#7fe7c5]/35 bg-[#009c6c]/12 p-4"
     >
       <div className="flex items-start gap-3">
@@ -45,7 +45,7 @@ export function VisitRecoveryBanner({
           <History size={18} />
         </div>
         <div className="flex-1">
-          <p className="font-semibold text-white">Voce tem uma visita nao enviada neste aparelho</p>
+          <p className="font-semibold text-white">Você tem uma visita não enviada neste aparelho</p>
           <p className="mt-1 text-sm text-white/75">
             {formattedSavedAt ? `Salva automaticamente em ${formattedSavedAt}` : 'Salva automaticamente'}
             {photoCount > 0 ? `, com ${photoCount} ${photoCount === 1 ? 'foto' : 'fotos'}.` : '.'}

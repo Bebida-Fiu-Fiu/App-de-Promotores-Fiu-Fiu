@@ -23,7 +23,7 @@ export function ForgotPasswordFlow({ onBack }: { onBack: () => void }) {
     if (res.success) {
       setStep('code');
     } else {
-      setError(res.error || 'Nao foi possivel enviar o codigo. Tente novamente mais tarde.');
+      setError(res.error || 'Não foi possível enviar o código. Tente novamente mais tarde.');
     }
   }
 
@@ -48,7 +48,7 @@ export function ForgotPasswordFlow({ onBack }: { onBack: () => void }) {
     }
 
     if (newPassword !== confirmPassword) {
-      setError('As senhas nao coincidem.');
+      setError('As senhas não coincidem.');
       return;
     }
     setIsLoading(true);

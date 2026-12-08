@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { clearSession, getSession } from '@/lib/auth';
 import { ApiError, apiRequestWithMeta, isRecord } from '@/lib/api/client';
+import { MESSAGES } from '@/lib/messages';
 
 function extractVisitId(payload: unknown) {
   if (!isRecord(payload)) {
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
 
   if (!session) {
     return NextResponse.json(
-      { success: false, error: 'Sessao expirada. Faca login novamente.', shouldRedirectToLogin: true },
+      { success: false, error: MESSAGES.common.sessionExpired, shouldRedirectToLogin: true },
       { status: 401 }
     );
   }
@@ -56,7 +57,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             success: false,
-            error: error.message || 'Sessao expirada. Faca login novamente.',
+            error: error.message || MESSAGES.common.sessionExpired,
             shouldRedirectToLogin: true,
           },
           { status: 401 }
@@ -64,13 +65,13 @@ export async function POST(request: Request) {
       }
 
       return NextResponse.json(
-        { success: false, error: error.message || 'Nao foi possivel salvar a visita.' },
+        { success: false, error: error.message || MESSAGES.visit.saveFailed },
         { status: error.status || 400 }
       );
     }
 
     return NextResponse.json(
-      { success: false, error: 'Nao foi possivel salvar a visita.' },
+      { success: false, error: MESSAGES.visit.saveFailed },
       { status: 500 }
     );
   }

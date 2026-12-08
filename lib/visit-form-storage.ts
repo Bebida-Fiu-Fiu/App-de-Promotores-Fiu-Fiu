@@ -105,7 +105,7 @@ function transactionDone(transaction: IDBTransaction) {
   return new Promise<void>((resolve, reject) => {
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error ?? new Error('Transacao do IndexedDB abortada.'));
+    transaction.onabort = () => reject(transaction.error ?? new Error('Transação do IndexedDB abortada.'));
   });
 }
 

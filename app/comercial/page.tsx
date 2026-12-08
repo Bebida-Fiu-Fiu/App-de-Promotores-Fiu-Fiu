@@ -67,7 +67,7 @@ export default async function ComercialHomePage({
             href="/comercial/novo"
             className="inline-flex items-center justify-center rounded-full bg-[#009c6c] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#00805a]"
           >
-            Abrir formulario
+            Abrir formulário
           </Link>
         </div>
 
@@ -104,7 +104,7 @@ export default async function ComercialHomePage({
 
         {submissions.length === 0 ? (
           <div className="mt-8 rounded-[2rem] border border-dashed border-white/15 bg-white/5 px-6 py-12 text-center text-white/72">
-            Nenhum cliente cadastrado ainda. Use o botao acima para criar o primeiro.
+            Nenhum cliente cadastrado ainda. Use o botão acima para criar o primeiro.
           </div>
         ) : filteredSubmissions.length === 0 ? (
           <div className="mt-8 rounded-[2rem] border border-dashed border-white/15 bg-white/5 px-6 py-12 text-center text-white/72">
@@ -146,7 +146,7 @@ export default async function ComercialHomePage({
                 </dl>
 
                 <p className="mt-6 text-sm font-semibold text-white transition group-hover:text-[#7fe7c5]">
-                  Abrir relatorio
+                  Abrir relatório
                 </p>
               </Link>
             ))}

@@ -39,7 +39,7 @@ export default async function EditCommercialSubmissionPage({
           className="flex w-fit items-center gap-2 text-sm font-medium text-white/70 transition hover:text-white"
         >
           <ArrowLeft size={18} />
-          Voltar para o relatorio
+          Voltar para o relatório
         </Link>
       </div>
 

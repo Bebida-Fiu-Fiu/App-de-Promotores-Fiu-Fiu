@@ -61,7 +61,7 @@ export function VisitImageLightbox({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Visualizacao ampliada da imagem"
+      aria-label="Visualização ampliada da imagem"
     >
       <div
         className="relative w-full max-w-5xl"
@@ -71,7 +71,7 @@ export function VisitImageLightbox({
           type="button"
           onClick={onClose}
           className="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white transition hover:bg-black/65"
-          aria-label="Fechar visualizacao"
+          aria-label="Fechar visualização"
         >
           <X size={18} />
         </button>
@@ -92,7 +92,7 @@ export function VisitImageLightbox({
             type="button"
             onClick={() => onSelect(selectedIndex + 1)}
             className="absolute right-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white transition hover:bg-black/65"
-            aria-label="Proxima imagem"
+            aria-label="Próxima imagem"
           >
             <ChevronRight size={20} />
           </button>

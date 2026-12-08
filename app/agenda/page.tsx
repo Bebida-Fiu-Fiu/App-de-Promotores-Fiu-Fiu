@@ -43,7 +43,7 @@ export default async function AgendaPage({
   const availablePromotors = new Map<string, { id: NonNullable<AttendedStore['promotorId']>; name: string }>();
 
   if (!isAdminView && currentPromotorId === null) {
-    agendaUnavailableMessage = 'Nao foi possivel identificar o promotor da sessao para filtrar a agenda.';
+    agendaUnavailableMessage = 'Não foi possível identificar o promotor da sessão para filtrar a agenda.';
   } else {
     try {
       // A lista de todos os promotores é restrita à equipe na API; o promotor busca só a própria agenda.
@@ -125,7 +125,7 @@ export default async function AgendaPage({
       if (error instanceof ApiError && error.status >= 500) {
         agendaUnavailableMessage = `A API de lojas atendidas retornou um erro interno (HTTP ${error.status}). Tente novamente mais tarde.${error.requestId ? ` Informe o identificador ${error.requestId} ao suporte da API.` : ''}`;
       } else {
-        agendaUnavailableMessage = 'Nao foi possivel carregar as lojas atendidas. Verifique a conexao e tente novamente.';
+        agendaUnavailableMessage = 'Não foi possível carregar as lojas atendidas. Verifique a conexão e tente novamente.';
       }
       if (error instanceof ApiError) {
         console.error('Agenda lookup API error:', {
@@ -150,7 +150,7 @@ export default async function AgendaPage({
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/60">
               Lojas atendidas
             </p>
-            <h2 className="mt-2 text-2xl font-bold text-white">Lojas e frequencia de visitas</h2>
+            <h2 className="mt-2 text-2xl font-bold text-white">Lojas e frequência de visitas</h2>
           </div>
 
           <Link
@@ -172,7 +172,7 @@ export default async function AgendaPage({
             type="text"
             name="q"
             defaultValue={query}
-            placeholder="Filtrar por apelido, cliente ou observacao"
+            placeholder="Filtrar por apelido, cliente ou observação"
             className="h-10 rounded-md border border-[#707070] bg-white/10 px-3 text-sm text-white outline-none placeholder:text-white/45"
           />
           {isAdminView ? (
@@ -182,7 +182,7 @@ export default async function AgendaPage({
               aria-label="Filtrar por promotor"
               className="h-10 rounded-md border border-[#707070] bg-[#173746] px-3 text-sm text-white outline-none"
             >
-              <option value="">Todos os promotores e lojas sem responsavel</option>
+              <option value="">Todos os promotores e lojas sem responsável</option>
               <option value="unassigned">Sem promotor atribuido</option>
               {Array.from(
                 new Map(
@@ -249,14 +249,14 @@ export default async function AgendaPage({
           )}
           {agendaEntries.length > 0 ? (
             <aside
-              aria-label="Legenda da frequencia de visitas"
+              aria-label="Legenda da frequência de visitas"
               className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-xs leading-relaxed text-white/80 sm:text-sm"
             >
-              <p className="font-bold text-white">Legenda da frequencia</p>
+              <p className="font-bold text-white">Legenda da frequência</p>
               <p className="mt-1">
                 <span className="font-semibold text-emerald-200">● Em dia</span>: mais de 3 dias restantes
                 {' · '}
-                <span className="font-semibold text-amber-200">● Prazo proximo</span>: vence em ate 3 dias
+                <span className="font-semibold text-amber-200">● Prazo próximo</span>: vence em até 3 dias
                 {' · '}
                 <span className="font-semibold text-red-200">● Prazo vencido</span>: passou da data limite
                 {' · '}

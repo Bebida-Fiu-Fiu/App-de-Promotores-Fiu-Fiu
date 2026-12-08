@@ -72,7 +72,7 @@ export async function fileToBase64(file: File) {
   try {
     return arrayBufferToBase64(await file.arrayBuffer());
   } catch {
-    throw new Error('Nao foi possivel ler o arquivo selecionado.');
+    throw new Error('Não foi possível ler o arquivo selecionado.');
   }
 }
 
@@ -81,7 +81,7 @@ async function loadImageElement(source: string) {
     const image = new Image();
 
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error('Nao foi possivel processar a imagem selecionada.'));
+    image.onerror = () => reject(new Error('Não foi possível processar a imagem selecionada.'));
     image.src = source;
   });
 }

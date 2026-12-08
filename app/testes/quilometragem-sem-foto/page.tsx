@@ -33,10 +33,10 @@ export default async function WeeklyVehicleCheckTestPage() {
               Visao de teste
             </p>
             <h1 className="text-3xl font-bold tracking-tight">
-              Check semanal com botao de pulo
+              Check semanal com botão de pulo
             </h1>
             <p className="max-w-2xl text-sm text-white/75">
-              Nesta rota local voce pode confirmar normalmente, seguir sem foto
+              Nesta rota local você pode confirmar normalmente, seguir sem foto
               ou simplesmente pular a etapa de quilometragem.
             </p>
             <p className="text-sm text-[#bfead9]">

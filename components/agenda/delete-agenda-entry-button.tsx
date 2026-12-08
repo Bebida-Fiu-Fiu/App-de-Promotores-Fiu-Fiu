@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 
 import { removeAgendaEntry } from '@/lib/actions';
 import type { OpaqueId } from '@/types/promotor';
+import { MESSAGES } from '@/lib/messages';
 
 type DeleteAgendaEntryButtonProps = {
   agendaEntryId: OpaqueId;
@@ -33,7 +34,7 @@ export function DeleteAgendaEntryButton({ agendaEntryId }: DeleteAgendaEntryButt
             const result = await removeAgendaEntry(agendaEntryId);
 
             if (!result.success) {
-              setError(result.error ?? 'Nao foi possivel excluir a loja atendida.');
+              setError(result.error ?? MESSAGES.agenda.storeDeleteFailed);
               return;
             }
 

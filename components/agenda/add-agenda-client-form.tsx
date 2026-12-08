@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { createAgendaEntry, searchClients } from '@/lib/actions';
 import type { PromotorOption } from '@/lib/agenda-options';
 import type { OpaqueId } from '@/types/promotor';
+import { MESSAGES } from '@/lib/messages';
 
 type ClientSearchFilters = {
   clientId: string;
@@ -104,7 +105,7 @@ export function AddAgendaClientForm({
 
       if (!result.success) {
         setSearchResults([]);
-        setErrorMessage(result.error ?? 'Nao foi possivel pesquisar os clientes.');
+        setErrorMessage(result.error ?? MESSAGES.agenda.clientsSearchFailed);
         return;
       }
 
@@ -146,13 +147,13 @@ export function AddAgendaClientForm({
     }
 
     if (!currentPromotor) {
-      setErrorMessage('Nao foi possivel identificar seu usuario para atribuir como promotor responsavel.');
+      setErrorMessage(MESSAGES.agenda.userNotIdentified);
       return;
     }
 
     const parsedFrequency = daysBetweenVisits.trim() ? Number(daysBetweenVisits) : 7;
     if (!Number.isInteger(parsedFrequency) || parsedFrequency <= 0) {
-      setErrorMessage('A frequencia deve ser um numero inteiro positivo de dias.');
+      setErrorMessage('A frequência deve ser um número inteiro positivo de dias.');
       return;
     }
 
@@ -168,7 +169,7 @@ export function AddAgendaClientForm({
       setIsSaving(false);
 
       if (!result.success) {
-        setErrorMessage(result.error ?? 'Nao foi possivel salvar o cliente na agenda.');
+        setErrorMessage(result.error ?? 'Não foi possível salvar o cliente na agenda.');
         return;
       }
 
@@ -187,7 +188,7 @@ export function AddAgendaClientForm({
       <div>
         <h3 className="text-lg font-bold text-white">Cadastrar loja atendida</h3>
         <p className="mt-1 text-sm text-white/70">
-          Informe um apelido. O cliente e opcional; o promotor e preenchido pela sua conta.
+          Informe um apelido. O cliente é opcional; o promotor é preenchido pela sua conta.
         </p>
       </div>
 
@@ -218,7 +219,7 @@ export function AddAgendaClientForm({
             <input
               type="text"
               value={searchFilters.clientName}
-              placeholder="Razao social"
+              placeholder="Razão social"
               className="h-8 w-full rounded-md border border-[#707070] bg-white/20 px-3 text-sm outline-none"
               onChange={(event) => handleFilterChange('clientName', event.target.value)}
             />
@@ -260,7 +261,7 @@ export function AddAgendaClientForm({
           </div>
 
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-white/80">Endereco</label>
+            <label className="block text-xs font-medium text-white/80">Endereço</label>
             <input
               type="text"
               value={searchFilters.address}
@@ -272,11 +273,11 @@ export function AddAgendaClientForm({
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1">
-              <label className="block text-xs font-medium text-white/80">Numero</label>
+              <label className="block text-xs font-medium text-white/80">Número</label>
               <input
                 type="text"
                 value={searchFilters.addressNumber}
-                placeholder="Numero"
+                placeholder="Número"
                 className="h-8 w-full rounded-md border border-[#707070] bg-white/20 px-3 text-sm outline-none"
                 onChange={(event) => handleFilterChange('addressNumber', event.target.value)}
               />
@@ -326,7 +327,7 @@ export function AddAgendaClientForm({
                 onClick={() => setSelectedClient(null)}
                 className="mt-3 text-xs font-medium text-white underline underline-offset-2"
               >
-                Limpar selecao
+                Limpar seleção
               </button>
             </div>
           )}
@@ -362,31 +363,31 @@ export function AddAgendaClientForm({
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <label htmlFor="agenda-promotor" className="block text-sm font-medium text-white">
-            Promotor responsavel
+            Promotor responsável
           </label>
           <input
             id="agenda-promotor"
             type="text"
             value={currentPromotor?.name ?? ''}
-            placeholder="Usuario nao identificado"
+            placeholder="Usuário não identificado"
             readOnly
             aria-readonly="true"
             className="h-10 w-full cursor-not-allowed rounded-md border border-[#707070] bg-white/5 px-3 text-sm text-white/75 outline-none"
           />
           <p className="mt-1 text-xs text-white/60">
-            Preenchido automaticamente com o usuario conectado e bloqueado para edicao.
+            Preenchido automaticamente com o usuário conectado e bloqueado para edição.
           </p>
           {!currentPromotor ? (
             <p role="alert" className="mt-1 text-xs text-amber-200">
-              Nao foi possivel identificar o usuario conectado. Nao sera possivel cadastrar sem atribuir um promotor.
+              Não foi possível identificar o usuário conectado. Não será possível cadastrar sem atribuir um promotor.
             </p>
           ) : null}
         </div>
 
         <div className="space-y-1">
           <label htmlFor="agenda-frequency" className="block text-sm font-medium text-white">
-            Frequencia entre visitas (dias)
-            <span className="ml-2 text-xs font-normal text-white/55">(Padrao: 7 dias)</span>
+            Frequência entre visitas (dias)
+            <span className="ml-2 text-xs font-normal text-white/55">(Padrão: 7 dias)</span>
           </label>
           <input
             id="agenda-frequency"

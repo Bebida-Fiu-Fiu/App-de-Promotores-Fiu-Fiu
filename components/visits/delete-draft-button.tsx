@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
 import { deleteVisitDraft } from '@/lib/actions';
+import { MESSAGES } from '@/lib/messages';
 
 type DeleteDraftButtonProps = {
   visitId: number;
@@ -42,7 +43,7 @@ export function DeleteDraftButton({
             const result = await deleteVisitDraft(visitId);
 
             if (!result.success) {
-              setError(result.error ?? 'Nao foi possivel excluir o rascunho.');
+              setError(result.error ?? MESSAGES.visit.draftDeleteFailed);
 
               if (result.shouldRedirectToLogin) {
                 router.replace('/login');
@@ -51,11 +52,11 @@ export function DeleteDraftButton({
               return;
             }
 
-            const successMessage = result.message ?? 'Rascunho excluido com sucesso.';
-            setSuccess(successMessage);
-
             if (typeof onDeleted === 'function') {
+              // Quem trata a exclusão (ex.: a lista da home) mostra o aviso; não repete aqui.
               onDeleted(result.deletedVisitId ?? visitId);
+            } else {
+              setSuccess(result.message ?? MESSAGES.visit.draftDeleted);
             }
 
             router.replace(redirectTo);

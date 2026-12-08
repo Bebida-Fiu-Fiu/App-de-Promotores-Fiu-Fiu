@@ -41,7 +41,7 @@ export default async function NewAgendaClientPage() {
         <div className="mt-6">
           <h1 className="text-2xl font-bold text-white">Cadastrar loja atendida</h1>
           <p className="mt-2 text-sm text-white/70">
-            Informe o apelido da loja. Cliente e promotor sao vinculos opcionais.
+            Informe o apelido da loja. Cliente e promotor são vínculos opcionais.
           </p>
         </div>
 

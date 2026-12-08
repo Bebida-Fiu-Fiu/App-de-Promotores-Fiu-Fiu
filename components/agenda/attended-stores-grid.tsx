@@ -12,6 +12,7 @@ import {
   getMostRecentAgendaVisitDate,
 } from '@/lib/agenda-frequency';
 import type { AttendedStore, OpaqueId, PromotorVisit } from '@/types/promotor';
+import { MESSAGES } from '@/lib/messages';
 
 type PromotorOption = {
   id: OpaqueId;
@@ -100,12 +101,12 @@ function VisitFrequency({
       <div className="rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-sm text-white">
         <p className="flex items-center gap-2 font-semibold">
           <AlertCircle size={17} aria-hidden="true" />
-          Frequencia indisponivel
+          Frequência indisponível
         </p>
         <p className="mt-1 text-white/80">
           {visitHistoryAvailable
-            ? 'A API nao retornou uma data de ultima visita.'
-            : 'Historico de visitas indisponivel.'}
+            ? 'A API não retornou uma data de última visita.'
+            : 'Histórico de visitas indisponível.'}
         </p>
       </div>
     );
@@ -121,7 +122,7 @@ function VisitFrequency({
     upcoming: {
       className: 'border-amber-300/60 bg-amber-950/65 text-amber-100',
       icon: <CalendarClock size={18} aria-hidden="true" />,
-      title: status.daysRemaining === 0 ? 'Prazo hoje' : 'Prazo proximo',
+      title: status.daysRemaining === 0 ? 'Prazo hoje' : 'Prazo próximo',
       detail:
         status.daysRemaining === 0
           ? 'Vence hoje'
@@ -160,8 +161,8 @@ function VisitFrequency({
       </p>
       {status.kind !== 'first-visit' ? (
         <p className="mt-1">
-          Ultima visita:{' '}
-          {status.lastVisitDate ? formatAgendaDate(status.lastVisitDate) : 'Data indisponivel'}
+          Última visita:{' '}
+          {status.lastVisitDate ? formatAgendaDate(status.lastVisitDate) : 'Data indisponível'}
           {status.dueDate ? ` • Limite: ${formatAgendaDate(status.dueDate)}` : ''}
         </p>
       ) : null}
@@ -263,7 +264,7 @@ function StoreEditor({
 
     if (!result.success) {
       setClientResults([]);
-      setErrorMessage(result.error ?? 'Nao foi possivel pesquisar os clientes.');
+      setErrorMessage(result.error ?? MESSAGES.agenda.clientsSearchFailed);
       return;
     }
 
@@ -280,13 +281,13 @@ function StoreEditor({
 
     const trimmedNickname = nickname.trim();
     if (!trimmedNickname) {
-      setErrorMessage('O apelido da loja e obrigatorio.');
+      setErrorMessage(MESSAGES.agenda.nicknameRequired);
       return;
     }
 
     const parsedFrequency = Number(frequency);
     if (!Number.isInteger(parsedFrequency) || parsedFrequency <= 0) {
-      setErrorMessage('A frequencia deve ser um inteiro positivo.');
+      setErrorMessage('A frequência deve ser um inteiro positivo.');
       return;
     }
 
@@ -312,7 +313,7 @@ function StoreEditor({
     }
 
     if (Object.keys(patch).length === 0) {
-      setErrorMessage('Nenhuma alteracao foi feita.');
+      setErrorMessage('Nenhuma alteração foi feita.');
       return;
     }
 
@@ -331,7 +332,7 @@ function StoreEditor({
     setIsSaving(false);
 
     if (!result.success) {
-      setErrorMessage(result.error ?? 'Nao foi possivel atualizar a loja atendida.');
+      setErrorMessage(result.error ?? MESSAGES.agenda.storeUpdateFailed);
       return;
     }
 
@@ -363,7 +364,7 @@ function StoreEditor({
             type="button"
             onClick={onCancel}
             disabled={isSaving}
-            aria-label="Cancelar edicao"
+            aria-label="Cancelar edição"
             className="rounded-xl border border-white/15 p-2 text-white/75 transition hover:bg-white/10 disabled:opacity-50"
           >
             <X size={20} />
@@ -386,7 +387,7 @@ function StoreEditor({
 
           <div>
             <label htmlFor="edit-store-frequency" className="block text-sm font-semibold text-white">
-              Frequencia entre visitas (dias) *
+              Frequência entre visitas (dias) *
             </label>
             <input
               id="edit-store-frequency"
@@ -462,7 +463,7 @@ function StoreEditor({
 
           <div>
             <label htmlFor="edit-store-promotor" className="block text-sm font-semibold text-white">
-              Promotor responsavel <span className="font-normal text-white/60">(opcional)</span>
+              Promotor responsável <span className="font-normal text-white/60">(opcional)</span>
             </label>
             <select
               id="edit-store-promotor"
@@ -481,7 +482,7 @@ function StoreEditor({
 
           <div>
             <label htmlFor="edit-store-notes" className="block text-sm font-semibold text-white">
-              Observacoes <span className="font-normal text-white/60">(opcional)</span>
+              Observações <span className="font-normal text-white/60">(opcional)</span>
             </label>
             <textarea
               id="edit-store-notes"
@@ -512,7 +513,7 @@ function StoreEditor({
               disabled={isSaving}
               className="min-h-11 rounded-xl bg-[#009c6c] px-5 py-2 text-sm font-bold text-white hover:bg-[#007a55] disabled:cursor-wait disabled:opacity-60"
             >
-              {isSaving ? 'Salvando...' : 'Salvar alteracoes'}
+              {isSaving ? 'Salvando...' : 'Salvar alterações'}
             </button>
           </footer>
         </form>

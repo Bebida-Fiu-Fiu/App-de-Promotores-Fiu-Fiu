@@ -35,6 +35,7 @@ import {
   type VisitFormStorage,
 } from '@/lib/visit-form-storage';
 import type { OpaqueId, PromotorVisitImageArrayInput, PromotorVisitProduct } from '@/types/promotor';
+import { MESSAGES } from '@/lib/messages';
 
 const PRODUCT_OPTIONS = [
   'Cajazinha',
@@ -99,7 +100,7 @@ const visitProductSchema = z.object({
 
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : value;
-  }, z.number().min(0, 'Informe uma quantidade valida.')),
+  }, z.number().min(0, MESSAGES.common.invalidQuantity)),
   unit: z.enum(['unidade', 'pack', 'caixa']),
   expirationDate: z.string(),
 });
@@ -118,7 +119,7 @@ const visitFormSchema = z.object({
   }, z.union([z.number().int().nonnegative(), z.string().min(1)]).nullable()),
   establishmentLabel: z.string().trim(),
   visitDate: z.string(),
-  observation: z.string().trim().max(1000, 'A observacao deve ter no maximo 1000 caracteres.'),
+  observation: z.string().trim().max(1000, 'A observação deve ter no máximo 1000 caracteres.'),
   products: z.array(visitProductSchema),
 });
 
@@ -312,25 +313,26 @@ function isCompleteProduct(product: VisitFormValues['products'][number]) {
 
 function getFriendlyApiMessage(error: string | null | undefined) {
   if (!error) {
-    return 'Nao foi possivel salvar a visita. Tente novamente.';
+    return 'Não foi possível salvar a visita. Tente novamente.';
   }
 
-  const normalizedError = error.toLowerCase();
+  // Sem acentos, para reconhecer tanto "sessão" quanto "sessao" vindos da API.
+  const normalizedError = error.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
   if (
     normalizedError.includes('body exceeded') ||
     normalizedError.includes('413') ||
     normalizedError.includes('payload too large')
   ) {
-    return 'As fotos selecionadas ainda estao muito pesadas para envio. Tente menos imagens por vez ou arquivos menores.';
+    return 'As fotos selecionadas ainda estão muito pesadas para envio. Tente menos imagens por vez ou arquivos menores.';
   }
 
   if (normalizedError.includes('unauthorized') || normalizedError.includes('sessao')) {
-    return 'Sua sessao expirou. Entre novamente para continuar.';
+    return 'Sua sessão expirou. Entre novamente para continuar.';
   }
 
   if (normalizedError.includes('establishment')) {
-    return 'Selecione um estabelecimento valido antes de continuar.';
+    return 'Selecione um estabelecimento válido antes de continuar.';
   }
 
   if (normalizedError.includes('visitdate') || normalizedError.includes('data')) {
@@ -342,7 +344,7 @@ function getFriendlyApiMessage(error: string | null | undefined) {
   }
 
   if (normalizedError.includes('image') || normalizedError.includes('imagem')) {
-    return 'Nao foi possivel processar uma das imagens. Tente selecionar o arquivo novamente.';
+    return 'Não foi possível processar uma das imagens. Tente selecionar o arquivo novamente.';
   }
 
   return error;
@@ -434,7 +436,7 @@ async function submitVisitFormData(formData: FormData, visitId?: number) {
 
   return {
     success: false,
-    error: response.ok ? 'Nao foi possivel salvar a visita.' : `Erro ${response.status}.`,
+    error: response.ok ? MESSAGES.visit.saveFailed : `Erro ${response.status}.`,
   };
 }
 
@@ -461,7 +463,7 @@ async function requestSignedUploads(params: {
   const payload = await response.json().catch(() => null);
 
   if (!payload || typeof payload !== 'object' || !('success' in payload)) {
-    throw new Error('Nao foi possivel preparar o upload das imagens.');
+    throw new Error(MESSAGES.visit.uploadPrepareFailed);
   }
 
   const typedPayload = payload as {
@@ -472,7 +474,7 @@ async function requestSignedUploads(params: {
   };
 
   if (!typedPayload.success) {
-    const error = new Error(typedPayload.error || 'Nao foi possivel preparar o upload das imagens.');
+    const error = new Error(typedPayload.error || MESSAGES.visit.uploadPrepareFailed);
     (error as Error & { shouldRedirectToLogin?: boolean }).shouldRedirectToLogin =
       typedPayload.shouldRedirectToLogin;
     throw error;
@@ -510,7 +512,7 @@ async function uploadGalleryFiles(
   });
 
   if (uploads.length !== optimizedFiles.length) {
-    throw new Error('Nao foi possivel preparar todas as imagens para upload.');
+    throw new Error('Não foi possível preparar todas as imagens para upload.');
   }
 
   for (let index = 0; index < optimizedFiles.length; index += 1) {
@@ -525,7 +527,7 @@ async function uploadGalleryFiles(
     });
 
     if (!uploadResponse.ok) {
-      throw new Error('Nao foi possivel enviar uma das imagens selecionadas.');
+      throw new Error('Não foi possível enviar uma das imagens selecionadas.');
     }
   }
 
@@ -581,13 +583,13 @@ function VisitImageGalleryField({
     const invalidFile = selectedFiles.find((file) => !isAcceptedImageFile(file));
 
     if (invalidFile) {
-      setFieldError('Selecione um arquivo de imagem valido.');
+      setFieldError('Selecione um arquivo de imagem válido.');
       event.target.value = '';
       return;
     }
 
     if (images.length + selectedFiles.length > MAX_IMAGES_PER_CATEGORY) {
-      setFieldError(`Voce pode adicionar no maximo ${MAX_IMAGES_PER_CATEGORY} fotos em ${label.toLowerCase()}.`);
+      setFieldError(`Você pode adicionar no máximo ${MAX_IMAGES_PER_CATEGORY} fotos em ${label.toLowerCase()}.`);
       event.target.value = '';
       return;
     }
@@ -595,7 +597,7 @@ function VisitImageGalleryField({
     const oversizedFile = selectedFiles.find((file) => file.size > MAX_IMAGE_SIZE_IN_BYTES);
 
     if (oversizedFile) {
-      setFieldError('Cada foto deve ter no maximo 10 MB.');
+      setFieldError('Cada foto deve ter no máximo 10 MB.');
       event.target.value = '';
       return;
     }
@@ -898,7 +900,7 @@ export function NewVisitForm({
           afterImages: afterImagesRef.current,
         });
       } catch (error) {
-        console.warn('Nao foi possivel salvar a visita neste aparelho.', error);
+        console.warn('Não foi possível salvar a visita neste aparelho.', error);
       }
     }, LOCAL_AUTOSAVE_DELAY_MS);
     let isActive = true;
@@ -909,7 +911,7 @@ export function NewVisitForm({
     storage
       .load<VisitFormInput, ClientSearchResult>(localCopyKey)
       .catch((error) => {
-        console.warn('Nao foi possivel ler a visita salva neste aparelho.', error);
+        console.warn('Não foi possível ler a visita salva neste aparelho.', error);
         return null;
       })
       .then((snapshot) => {
@@ -961,7 +963,7 @@ export function NewVisitForm({
     try {
       await localCopyStorageRef.current?.clear(localCopyKey);
     } catch (error) {
-      console.warn('Nao foi possivel limpar a visita salva neste aparelho.', error);
+      console.warn('Não foi possível limpar a visita salva neste aparelho.', error);
     }
   };
 
@@ -988,7 +990,7 @@ export function NewVisitForm({
     try {
       await localCopyStorageRef.current?.clear(localCopyKey);
     } catch (error) {
-      console.warn('Nao foi possivel descartar a visita salva neste aparelho.', error);
+      console.warn('Não foi possível descartar a visita salva neste aparelho.', error);
     }
 
     setIsResolvingLocalSnapshot(false);
@@ -1065,7 +1067,7 @@ export function NewVisitForm({
 
       if (!result.success) {
         setSearchResults([]);
-        setSearchError(result.error ?? 'Nao foi possivel buscar os estabelecimentos.');
+        setSearchError(result.error ?? MESSAGES.visit.establishmentsSearchFailed);
         return;
       }
 
@@ -1074,7 +1076,7 @@ export function NewVisitForm({
       if (result.clients.length === 0) {
         setSearchError(
           clientSearchMode === 'agenda'
-            ? 'Nenhuma loja atendida com cliente vinculado encontrada. Lojas sem cliente vinculado ainda nao podem ser usadas para registrar uma visita.'
+            ? 'Nenhuma loja atendida com cliente vinculado encontrada. Lojas sem cliente vinculado ainda não podem ser usadas para registrar uma visita.'
             : 'Nenhum estabelecimento encontrado na busca geral com esses filtros.'
         );
       }
@@ -1101,7 +1103,7 @@ export function NewVisitForm({
 
   const validateBeforeSubmit = (values: VisitFormValues, mode: 'draft' | 'final') => {
     if (beforeImages.length > MAX_IMAGES_PER_CATEGORY || afterImages.length > MAX_IMAGES_PER_CATEGORY) {
-      return `Envie no maximo ${MAX_IMAGES_PER_CATEGORY} fotos em cada categoria.`;
+      return `Envie no máximo ${MAX_IMAGES_PER_CATEGORY} fotos em cada categoria.`;
     }
 
     const oversizedImage = [...beforeImages, ...afterImages].find(
@@ -1109,7 +1111,7 @@ export function NewVisitForm({
     );
 
     if (oversizedImage) {
-      return 'Cada foto deve ter no maximo 10 MB.';
+      return 'Cada foto deve ter no máximo 10 MB.';
     }
 
     if (mode === 'final' && !values.establishmentId) {
@@ -1121,7 +1123,7 @@ export function NewVisitForm({
     }
 
     if (mode === 'final' && !isValidDisplayDate(values.visitDate)) {
-      return 'Informe uma data da visita valida no formato dd/mm/aaaa.';
+      return 'Informe uma data da visita válida no formato dd/mm/aaaa.';
     }
 
     const firstPartialProduct = values.products.findIndex(
@@ -1141,7 +1143,7 @@ export function NewVisitForm({
     );
 
     if (invalidExpirationProduct >= 0) {
-      return `A validade do produto ${invalidExpirationProduct + 1} nao pode passar de 18 meses apos a data da visita.`;
+      return `A validade do produto ${invalidExpirationProduct + 1} não pode passar de 18 meses após a data da visita.`;
     }
 
     return null;
@@ -1373,7 +1375,7 @@ export function NewVisitForm({
                   value={searchFilters.clientName}
                   onChange={(event) => handleFilterChange('clientName', event.target.value)}
                   className="mt-2 block h-11 w-full rounded-lg border border-transparent bg-[#738390] px-4 text-base text-white placeholder:text-white/60 outline-none transition focus:border-[#00c48c] focus:ring-2 focus:ring-[#00c48c]/20"
-                  placeholder={clientSearchMode === 'agenda' ? 'Apelido salvo na agenda' : 'Razao social'}
+                  placeholder={clientSearchMode === 'agenda' ? 'Apelido salvo na agenda' : 'Razão social'}
                 />
               </div>
 
@@ -1425,7 +1427,7 @@ export function NewVisitForm({
                   </div>
 
                   <div>
-                    <label className="text-sm font-semibold text-white">Endereco</label>
+                    <label className="text-sm font-semibold text-white">Endereço</label>
                     <input
                       type="text"
                       value={searchFilters.address}
@@ -1437,13 +1439,13 @@ export function NewVisitForm({
 
                   <div className="grid grid-cols-[1fr_1fr_0.8fr] gap-3">
                     <div>
-                      <label className="text-sm font-semibold text-white">Numero</label>
+                      <label className="text-sm font-semibold text-white">Número</label>
                       <input
                         type="text"
                         value={searchFilters.addressNumber}
                         onChange={(event) => handleFilterChange('addressNumber', event.target.value)}
                         className="mt-2 block h-11 w-full rounded-lg border border-transparent bg-[#738390] px-4 text-base text-white placeholder:text-white/60 outline-none transition focus:border-[#00c48c] focus:ring-2 focus:ring-[#00c48c]/20"
-                        placeholder="Numero"
+                        placeholder="Número"
                       />
                     </div>
 
@@ -1508,7 +1510,7 @@ export function NewVisitForm({
                   onClick={clearSelectedClient}
                   className="mt-3 text-xs font-semibold text-white underline underline-offset-2"
                 >
-                  Limpar selecao
+                  Limpar seleção
                 </button>
               </div>
             )}
@@ -1562,7 +1564,7 @@ export function NewVisitForm({
                   type="button"
                   onClick={() => visitDatePickerRef.current?.showPicker?.()}
                   className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-[#0f2d3d] transition hover:bg-[#0f2d3d]/8"
-                  aria-label="Abrir calendario da data da visita"
+                  aria-label="Abrir calendário da data da visita"
                 >
                   <CalendarDays size={18} />
                 </button>
@@ -1597,13 +1599,13 @@ export function NewVisitForm({
 
           <div>
             <label htmlFor="observation" className="text-sm font-semibold text-white">
-              Observacao
+              Observação
             </label>
             <textarea
               id="observation"
               rows={4}
               className="mt-2 block w-full rounded-2xl border border-white/12 bg-white px-4 py-3 text-gray-900 shadow-sm outline-none transition focus:border-[#009c6c] focus:ring-4 focus:ring-[#009c6c]/15"
-              placeholder="Adicione observacoes relevantes sobre a visita"
+              placeholder="Adicione observações relevantes sobre a visita"
               {...register('observation')}
             />
             {errors.observation && (
@@ -1632,7 +1634,7 @@ export function NewVisitForm({
             <div>
               <h2 className="text-lg font-bold text-white">Produtos</h2>
               <p className="mt-1 text-sm text-white/65">
-                Adicione os produtos encontrados na visita. A lista comeca vazia por padrao.
+                Adicione os produtos encontrados na visita. A lista começa vazia por padrão.
               </p>
             </div>
 
@@ -1752,7 +1754,7 @@ export function NewVisitForm({
                               picker?.showPicker?.();
                             }}
                             className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-[#0f2d3d] transition hover:bg-[#0f2d3d]/8 disabled:cursor-not-allowed disabled:opacity-40"
-                            aria-label={`Abrir calendario da validade do produto ${index + 1}`}
+                            aria-label={`Abrir calendário da validade do produto ${index + 1}`}
                           >
                             <CalendarDays size={18} />
                           </button>
@@ -1781,7 +1783,7 @@ export function NewVisitForm({
                         )}
                         {usesIndefiniteExpiration && (
                           <p className="mt-2 text-xs text-white/55">
-                            A validade fica como indefinido para este produto ou quando a quantidade e 0.
+                            A validade fica como indefinido para este produto ou quando a quantidade é 0.
                           </p>
                         )}
                       </div>
@@ -1811,7 +1813,7 @@ export function NewVisitForm({
 
             {watchedProducts?.length > 0 && (
               <p className="mt-4 text-xs text-white/55">
-                Todos os produtos enviados precisam ter nome, quantidade, unidade e validade. Nos sabores especiais e quando a quantidade e 0, a validade sera indefinido.
+                Todos os produtos enviados precisam ter nome, quantidade, unidade e validade. Nos sabores especiais e quando a quantidade é 0, a validade será indefinido.
               </p>
             )}
           </div>
@@ -1853,7 +1855,7 @@ export function NewVisitForm({
                 : isDraft
                   ? 'Publicar visita'
                   : visitId
-                    ? 'Salvar alteracoes'
+                    ? 'Salvar alterações'
                     : 'Enviar visita'}
             </button>
           </div>

@@ -1,5 +1,5 @@
 export const UNSAVED_VISIT_CHANGES_MESSAGE =
-  'Esta visita tem alteracoes que ainda nao foram enviadas. Elas continuam salvas neste aparelho. Deseja sair mesmo assim?';
+  'Esta visita tem alterações que ainda não foram enviadas. Elas continuam salvas neste aparelho. Deseja sair mesmo assim?';
 
 type ClickLike = {
   button: number;
