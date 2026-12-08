@@ -10,6 +10,7 @@ import {
 } from 'react'; 
 import { useRouter } from 'next/navigation';
 import { saveWeeklyVehicleCheck, skipWeeklyVehicleCheck } from '@/lib/actions';
+import { MESSAGES } from '@/lib/messages';
 
 type WeeklyVehicleCheckGateProps = {
   initialCompletedForToday?: boolean;
@@ -121,7 +122,7 @@ export function WeeklyVehicleCheckGate({
     } catch (error) {
       console.error('Camera access error:', error);
       setIsCameraOpen(false);
-      setErrorMessage('Nao foi possivel abrir a camera. Verifique a permissao do aparelho.');
+      setErrorMessage('Não foi possível abrir a câmera. Verifique a permissão do aparelho.');
     }
   };
 
@@ -129,7 +130,7 @@ export function WeeklyVehicleCheckGate({
     const video = videoRef.current;
 
     if (!video) {
-      setErrorMessage('Nao foi possivel acessar a camera.');
+      setErrorMessage('Não foi possível acessar a câmera.');
       return;
     }
 
@@ -140,7 +141,7 @@ export function WeeklyVehicleCheckGate({
     const context = canvas.getContext('2d');
 
     if (!context) {
-      setErrorMessage('Nao foi possivel capturar a foto.');
+      setErrorMessage(MESSAGES.vehicleCheck.captureFailed);
       return;
     }
 
@@ -151,7 +152,7 @@ export function WeeklyVehicleCheckGate({
     });
 
     if (!blob) {
-      setErrorMessage('Nao foi possivel capturar a foto.');
+      setErrorMessage(MESSAGES.vehicleCheck.captureFailed);
       return;
     }
 
@@ -188,7 +189,7 @@ export function WeeklyVehicleCheckGate({
     setIsSaving(false);
 
     if (!result.success) {
-      setErrorMessage(result.error ?? 'Nao foi possivel salvar a quilometragem.');
+      setErrorMessage(result.error ?? MESSAGES.vehicleCheck.saveFailed);
       return;
     }
 
@@ -208,7 +209,7 @@ export function WeeklyVehicleCheckGate({
     setIsSaving(false);
 
     if (!result.success) {
-      setErrorMessage(result.error ?? 'Nao foi possivel registrar o pulo da quilometragem.');
+      setErrorMessage(result.error ?? MESSAGES.vehicleCheck.skipFailed);
       return;
     }
 
@@ -276,7 +277,7 @@ export function WeeklyVehicleCheckGate({
                   onClick={() => void (isCameraOpen ? handleTakePhoto() : handleOpenCamera())}
                   className="flex h-28 w-28 items-center justify-center rounded-full border border-[#354f5d] bg-white text-lg font-semibold text-[#1c2428] shadow-[0_10px_24px_rgba(0,0,0,0.08)] transition hover:bg-[#f3efe6]"
                 >
-                  {isCameraOpen ? 'Tirar foto' : 'Camera'}
+                  {isCameraOpen ? 'Tirar foto' : 'Câmera'}
                 </button>
 
                 {!requirePhoto && !selectedImage && (

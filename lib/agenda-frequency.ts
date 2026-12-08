@@ -80,7 +80,7 @@ function toDateKey(date: CalendarDate): string {
 export function formatAgendaDate(value: string): string {
   const date = parseCalendarDate(value);
   if (!date) {
-    return 'Data indisponivel';
+    return 'Data indisponível';
   }
 
   return new Date(date.year, date.month - 1, date.day).toLocaleDateString('pt-BR');

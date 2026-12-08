@@ -6,6 +6,7 @@ import { Header } from '@/components/home/header';
 import { getSession } from '@/lib/auth';
 import { getCommercialVisitById } from '@/lib/api/comercial';
 import { toDisplayVisitDate } from '@/lib/commercial-dates';
+import { MESSAGES } from '@/lib/messages';
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat('pt-BR', {
@@ -56,12 +57,12 @@ export default async function CommercialClientPage({
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
             <div className="max-w-3xl">
               <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#7fe7c5]">
-                Relatorio geral
+                Relatório geral
               </p>
               <h1 className="mt-3 text-3xl font-black text-white">{submission.clientName}</h1>
               <p className="mt-2 text-lg text-white/72">{submission.fantasyName}</p>
               <p className="mt-4 max-w-2xl text-sm leading-6 text-white/68">
-                Veja os dados principais do cliente, acompanhe o historico de visitas e atualize esse
+                Veja os dados principais do cliente, acompanhe o histórico de visitas e atualize esse
                 cadastro sempre que precisar.
               </p>
             </div>
@@ -102,7 +103,7 @@ export default async function CommercialClientPage({
 
           <div className="mt-8 grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
             <article className="rounded-[1.75rem] border border-white/10 bg-white/5 p-6">
-              <h2 className="text-lg font-black text-white">Historico de visitas</h2>
+              <h2 className="text-lg font-black text-white">Histórico de visitas</h2>
               {submission.visitDates.length === 0 ? (
                 <p className="mt-4 text-sm text-white/68">Nenhuma visita registrada para esse cliente.</p>
               ) : (
@@ -127,16 +128,16 @@ export default async function CommercialClientPage({
                   <dd className="mt-1">{submission.phone}</dd>
                 </div>
                 <div>
-                  <dt className="font-semibold text-white">Endereco</dt>
+                  <dt className="font-semibold text-white">Endereço</dt>
                   <dd className="mt-1">{submission.address}</dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-white">CNPJ</dt>
-                  <dd className="mt-1">{submission.cnpj || 'Nao informado'}</dd>
+                  <dd className="mt-1">{submission.cnpj || MESSAGES.common.notInformed}</dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-white">Email</dt>
-                  <dd className="mt-1">{submission.email || 'Nao informado'}</dd>
+                  <dd className="mt-1">{submission.email || MESSAGES.common.notInformed}</dd>
                 </div>
               </dl>
             </article>

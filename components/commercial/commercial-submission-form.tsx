@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
 import { createCommercialSubmission, updateCommercialSubmission } from '@/lib/actions';
+import { MESSAGES } from '@/lib/messages';
 
 function formatCurrencyInput(value: string) {
   const digits = value.replace(/\D/g, '');
@@ -107,31 +108,31 @@ function isBlank(value: string) {
 }
 
 const commercialSubmissionFormSchema = z.object({
-  clientName: z.string().trim().min(1, 'Informe o cliente.'),
-  fantasyName: z.string().trim().min(1, 'Informe a fantasia.'),
+  clientName: z.string().trim().min(1, MESSAGES.commercial.clientRequired),
+  fantasyName: z.string().trim().min(1, MESSAGES.commercial.fantasyRequired),
   cnpj: z
     .string()
     .trim()
-    .refine((value) => isBlank(value) || value.replace(/\D/g, '').length === 14, 'Informe um CNPJ valido.'),
+    .refine((value) => isBlank(value) || value.replace(/\D/g, '').length === 14, 'Informe um CNPJ válido.'),
   email: z
     .string()
     .trim()
-    .refine((value) => isBlank(value) || z.email().safeParse(value).success, 'Informe um email valido.'),
+    .refine((value) => isBlank(value) || z.email().safeParse(value).success, MESSAGES.commercial.invalidEmail),
   phone: z
     .string()
     .trim()
-    .min(1, 'Informe o telefone.')
-    .refine((value) => value.replace(/\D/g, '').length === 11, 'Informe um telefone valido.'),
-  address: z.string().trim().min(1, 'Informe o endereco.'),
+    .min(1, MESSAGES.commercial.phoneRequired)
+    .refine((value) => value.replace(/\D/g, '').length === 11, 'Informe um telefone válido.'),
+  address: z.string().trim().min(1, MESSAGES.commercial.addressRequired),
   value: z
     .string()
     .trim()
-    .min(1, 'Informe o valor.')
-    .refine((value) => Number.isFinite(parseCurrencyToNumber(value)), 'Informe um valor valido.'),
+    .min(1, MESSAGES.commercial.valueRequired)
+    .refine((value) => Number.isFinite(parseCurrencyToNumber(value)), MESSAGES.commercial.invalidValue),
   salesQuantity: z.coerce
-    .number({ message: 'Informe a quantidade de vendas.' })
-    .int('Informe um numero inteiro.')
-    .min(0, 'Informe uma quantidade valida.'),
+    .number({ message: MESSAGES.commercial.salesQuantityRequired })
+    .int(MESSAGES.commercial.integerRequired)
+    .min(0, MESSAGES.common.invalidQuantity),
   sold: z.boolean(),
   visitDates: z
     .array(
@@ -141,10 +142,10 @@ const commercialSubmissionFormSchema = z.object({
           .trim()
           .min(1, 'Informe a data da visita.')
           .refine((value) => /^\d{2}\/\d{2}\/\d{4}$/.test(value), 'Use o formato dd/mm/aaaa.')
-          .refine((value) => isValidDisplayDate(value), 'Informe uma data valida.'),
+          .refine((value) => isValidDisplayDate(value), 'Informe uma data válida.'),
       })
     )
-    .min(1, 'Informe pelo menos uma data de visita.'),
+    .min(1, MESSAGES.commercial.visitDateRequired),
 });
 
 type CommercialSubmissionFormInput = z.input<typeof commercialSubmissionFormSchema>;
@@ -166,9 +167,9 @@ function getFormCopy(mode: CommercialFormMode) {
     return {
       eyebrow: 'Editar cliente',
       title: 'Atualizar cadastro do comercial',
-      description: 'Revise os dados do cliente e mantenha o historico de visitas atualizado.',
-      submitLabel: 'Salvar alteracoes',
-      submittingLabel: 'Salvando alteracoes...',
+      description: 'Revise os dados do cliente e mantenha o histórico de visitas atualizado.',
+      submitLabel: 'Salvar alterações',
+      submittingLabel: 'Salvando alterações...',
       successLabel: 'Cadastro atualizado com sucesso.',
     };
   }
@@ -253,7 +254,7 @@ export function CommercialSubmissionForm({
           });
 
     if (!result.success) {
-      setServerError(result.error ?? 'Nao foi possivel salvar o formulario.');
+      setServerError(result.error ?? 'Não foi possível salvar o formulário.');
       return;
     }
 
@@ -366,7 +367,7 @@ export function CommercialSubmissionForm({
 
             <div>
               <label htmlFor="address" className="text-sm font-semibold text-white">
-                Endereco
+                Endereço
               </label>
               <input id="address" className={inputClassName} {...register('address')} />
               {errors.address && (
@@ -418,7 +419,7 @@ export function CommercialSubmissionForm({
               <div>
                 <label className="text-sm font-semibold text-white">Datas das visitas</label>
                 <p className="mt-1 text-xs text-white/65">
-                  Adicione quantas datas forem necessarias para esse cliente.
+                  Adicione quantas datas forem necessárias para esse cliente.
                 </p>
               </div>
 
@@ -497,7 +498,7 @@ export function CommercialSubmissionForm({
                           calendarInput.click();
                         }}
                         className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-[#0f2d3d] transition hover:bg-[#0f2d3d]/8"
-                        aria-label={`Abrir calendario da data ${index + 1}`}
+                        aria-label={`Abrir calendário da data ${index + 1}`}
                       >
                         <CalendarDays size={18} />
                       </button>

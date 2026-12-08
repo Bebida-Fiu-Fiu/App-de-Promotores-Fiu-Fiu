@@ -9,9 +9,10 @@ import { z } from 'zod';
 
 import { login } from '@/lib/actions';
 import { ForgotPasswordForm } from './forgot-password-form';
+import { MESSAGES } from '@/lib/messages';
 
 const loginSchema = z.object({
-  email: z.string().email('Digite um email válido'),
+  email: z.string().email(MESSAGES.auth.invalidEmail),
   password: z.string().min(6, 'A senha precisa ter pelo menos 6 caracteres'),
 });
 
@@ -36,7 +37,7 @@ export function PromoterLoginForm() {
     const result = await login(data);
 
     if (!result.success) {
-      setServerError(result.error ?? 'Nao foi possivel entrar.');
+      setServerError(result.error ?? MESSAGES.auth.loginFailed);
       return;
     }
 

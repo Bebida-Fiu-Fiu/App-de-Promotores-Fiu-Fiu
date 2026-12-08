@@ -12,7 +12,7 @@ function getDatabaseConnectionString() {
 
   if (!connectionString) {
     throw new Error(
-      'DATABASE_URL nao configurada. Defina DATABASE_URL no arquivo .env com a string de conexao do PostgreSQL.'
+      'DATABASE_URL não configurada. Defina DATABASE_URL no arquivo .env com a string de conexão do PostgreSQL.'
     );
   }
 

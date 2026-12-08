@@ -34,6 +34,7 @@ import {
 import { createCommercialVisit, updateCommercialVisit } from '@/lib/api/comercial';
 import type { AttendedStore } from '@/types/promotor';
 import type { AttendedStorePatch } from '@/lib/api/promotor';
+import { MESSAGES } from '@/lib/messages';
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -63,7 +64,7 @@ const recoveryResetSchema = z.object({
   password: z.string().min(8, 'A senha deve ter pelo menos 8 caracteres'),
   confirmPassword: z.string().min(8, 'A senha deve ter pelo menos 8 caracteres'),
 }).refine((data) => data.password === data.confirmPassword, {
-  message: 'As senhas nao coincidem',
+  message: 'As senhas não coincidem',
   path: ['confirmPassword'],
 });
 
@@ -140,7 +141,7 @@ const visitProductSchema = z.object({
   unit: z.enum(['unidade', 'pack', 'caixa']),
   expirationDate: z.string().refine(
     (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) || isIndefiniteExpirationValue(value),
-    'Informe uma validade valida.'
+    'Informe uma validade válida.'
   ),
 });
 
@@ -170,7 +171,7 @@ const visitSchema = z.object({
       if (!isIndefiniteExpirationValue(product.expirationDate)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: 'A validade deve ser indefinido para este produto ou quando a quantidade e 0.',
+          message: 'A validade deve ser indefinido para este produto ou quando a quantidade é 0.',
           path: ['products', index, 'expirationDate'],
         });
       }
@@ -181,7 +182,7 @@ const visitSchema = z.object({
     if (isIndefiniteExpirationValue(product.expirationDate)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Informe uma data de validade valida para este produto.',
+        message: 'Informe uma data de validade válida para este produto.',
         path: ['products', index, 'expirationDate'],
       });
       return;
@@ -190,7 +191,7 @@ const visitSchema = z.object({
     if (!isExpirationWithinVisitWindow(visit.visitDate as string, product.expirationDate)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'A validade deve ser uma data valida e nao pode passar de 18 meses apos a visita.',
+        message: 'A validade deve ser uma data válida e não pode passar de 18 meses após a visita.',
         path: ['products', index, 'expirationDate'],
       });
     }
@@ -221,12 +222,12 @@ const agendaEntrySchema = z.object({
 });
 
 const attendedStorePatchSchema = z.object({
-  nickname: z.string().trim().min(1, 'O apelido da loja e obrigatorio.').optional(),
+  nickname: z.string().trim().min(1, MESSAGES.agenda.nicknameRequired).optional(),
   clientId: z.union([z.string().min(1), z.number().int().nonnegative()]).nullable().optional(),
   promotorId: z.union([z.string().min(1), z.number().int().nonnegative()]).nullable().optional(),
   daysBetweenVisits: z.preprocess(
     (value) => (typeof value === 'string' && value.trim() ? Number(value) : value),
-    z.number().int().positive('A frequencia deve ser um inteiro positivo.').optional()
+    z.number().int().positive('A frequência deve ser um inteiro positivo.').optional()
   ),
   notes: z.string().trim().nullable().optional(),
 });
@@ -236,27 +237,27 @@ const weeklyVehicleCheckSchema = z.object({
 });
 
 const commercialSubmissionSchema = z.object({
-  clientName: z.string().trim().min(1, 'Informe o cliente.'),
-  fantasyName: z.string().trim().min(1, 'Informe a fantasia.'),
+  clientName: z.string().trim().min(1, MESSAGES.commercial.clientRequired),
+  fantasyName: z.string().trim().min(1, MESSAGES.commercial.fantasyRequired),
   cnpj: z
     .string()
     .trim()
-    .refine((value) => !value || normalizeDigits(value).length === 14, 'Informe um CNPJ valido.'),
+    .refine((value) => !value || normalizeDigits(value).length === 14, 'Informe um CNPJ válido.'),
   email: z
     .string()
     .trim()
-    .refine((value) => !value || z.email().safeParse(value).success, 'Informe um email valido.'),
-  phone: z.string().trim().min(1, 'Informe o telefone.'),
-  address: z.string().trim().min(1, 'Informe o endereco.'),
-  value: z.coerce.number({ message: 'Informe o valor.' }).min(0, 'Informe um valor valido.'),
+    .refine((value) => !value || z.email().safeParse(value).success, MESSAGES.commercial.invalidEmail),
+  phone: z.string().trim().min(1, MESSAGES.commercial.phoneRequired),
+  address: z.string().trim().min(1, MESSAGES.commercial.addressRequired),
+  value: z.coerce.number({ message: MESSAGES.commercial.valueRequired }).min(0, MESSAGES.commercial.invalidValue),
   salesQuantity: z.coerce
-    .number({ message: 'Informe a quantidade de vendas.' })
-    .int('Informe um numero inteiro.')
-    .min(0, 'Informe uma quantidade valida.'),
+    .number({ message: MESSAGES.commercial.salesQuantityRequired })
+    .int(MESSAGES.commercial.integerRequired)
+    .min(0, MESSAGES.common.invalidQuantity),
   sold: z.boolean(),
   visitDates: z
-    .array(z.string().regex(/^\d{2}\/\d{2}\/\d{4}$/, 'Informe uma data de visita valida.'))
-    .min(1, 'Informe pelo menos uma data de visita.'),
+    .array(z.string().regex(/^\d{2}\/\d{2}\/\d{4}$/, MESSAGES.common.invalidVisitDate))
+    .min(1, MESSAGES.commercial.visitDateRequired),
 });
 
 const commercialSubmissionUpdateSchema = commercialSubmissionSchema.extend({
@@ -397,7 +398,7 @@ export async function login(data: z.infer<typeof loginSchema>) {
   const validation = loginSchema.safeParse(data);
 
   if (!validation.success) {
-    return { success: false, error: 'Dados invalidos.' };
+    return { success: false, error: MESSAGES.common.invalidData };
   }
 
   try {
@@ -422,9 +423,9 @@ export async function login(data: z.infer<typeof loginSchema>) {
   } catch (error) {
     console.error('Login API error:', error);
     if (error instanceof ApiError) {
-      return { success: false, error: error.message || 'Credenciais invalidas.' };
+      return { success: false, error: error.message || 'Credenciais inválidas.' };
     }
-    return { success: false, error: 'Nao foi possivel entrar com a API externa.' };
+    return { success: false, error: 'Não foi possível entrar com a API externa.' };
   }
 }
 
@@ -432,7 +433,7 @@ export async function signUp(data: z.infer<typeof signupSchema>) {
   const validation = signupSchema.safeParse(data);
 
   if (!validation.success) {
-    return { success: false, error: 'Dados invalidos.' };
+    return { success: false, error: MESSAGES.common.invalidData };
   }
 
   try {
@@ -457,9 +458,9 @@ export async function signUp(data: z.infer<typeof signupSchema>) {
   } catch (error) {
     console.error('Signup API error:', error);
     if (error instanceof ApiError) {
-      return { success: false, error: error.message || 'Nao foi possivel criar a conta.' };
+      return { success: false, error: error.message || MESSAGES.auth.signupFailed };
     }
-    return { success: false, error: 'Nao foi possivel criar a conta.' };
+    return { success: false, error: MESSAGES.auth.signupFailed };
   }
 }
 
@@ -481,7 +482,7 @@ export async function searchClients(
   const validation = clientSearchSchema.safeParse(filters);
 
   if (!validation.success) {
-    return { success: false, error: 'Filtros invalidos.', clients: [] };
+    return { success: false, error: 'Filtros inválidos.', clients: [] };
   }
 
   const {
@@ -534,7 +535,7 @@ export async function searchClients(
     const promotorId = getPromotorOpaqueIdFromSession(session);
 
     if (!session || promotorId === null) {
-      return { success: false, error: 'Sessao expirada. Faca login novamente.', clients: [] };
+      return { success: false, error: MESSAGES.common.sessionExpired, clients: [] };
     }
 
     try {
@@ -547,7 +548,7 @@ export async function searchClients(
       console.error('Search attended stores by promoter error:', error);
       return {
         success: false,
-        error: 'Nao foi possivel buscar as lojas atendidas do promotor. Tente novamente.',
+        error: 'Não foi possível buscar as lojas atendidas do promotor. Tente novamente.',
         clients: [],
       };
     }
@@ -573,20 +574,20 @@ export async function searchClients(
     }
   } catch (error) {
     console.error('Search clients error:', error);
-    return { success: false, error: 'Nao foi possivel buscar os estabelecimentos.', clients: [] };
+    return { success: false, error: MESSAGES.visit.establishmentsSearchFailed, clients: [] };
   }
 }
 
 export async function createAgendaEntry(data: unknown) {
   const session = await getSession();
   if (!session) {
-    return { success: false, error: 'Sessao expirada. Faca login novamente.' };
+    return { success: false, error: MESSAGES.common.sessionExpired };
   }
   const promotorId = getPromotorOpaqueIdFromSession(session);
   if (promotorId === null) {
     return {
       success: false,
-      error: 'Nao foi possivel identificar seu usuario para atribuir como promotor responsavel.',
+      error: MESSAGES.agenda.userNotIdentified,
     };
   }
 
@@ -594,7 +595,7 @@ export async function createAgendaEntry(data: unknown) {
   if (!validation.success) {
     return {
       success: false,
-      error: 'Informe o apelido da loja e uma frequencia inteira positiva.',
+      error: 'Informe o apelido da loja e uma frequência inteira positiva.',
     };
   }
 
@@ -614,8 +615,8 @@ export async function createAgendaEntry(data: unknown) {
       return {
         success: false,
         error: validation.data.clientId !== undefined
-          ? 'O cliente escolhido ja esta vinculado a outra loja atendida.'
-          : 'Nao foi possivel cadastrar a loja porque existe um conflito com outro registro.',
+          ? MESSAGES.agenda.clientAlreadyLinked
+          : 'Não foi possível cadastrar a loja porque existe um conflito com outro registro.',
       };
     }
 
@@ -623,21 +624,21 @@ export async function createAgendaEntry(data: unknown) {
       if (error.status === 400) {
         return {
           success: false,
-          error: 'A API rejeitou os dados. Confira o apelido, os vinculos e a frequencia informados.',
+          error: 'A API rejeitou os dados. Confira o apelido, os vínculos e a frequência informados.',
         };
       }
 
       if (error.status >= 500) {
         return {
           success: false,
-          error: 'O servico de lojas atendidas esta indisponivel. Tente novamente mais tarde.',
+          error: MESSAGES.agenda.serviceUnavailable,
         };
       }
 
-      return { success: false, error: error.message || 'Nao foi possivel adicionar a loja na agenda.' };
+      return { success: false, error: error.message || 'Não foi possível adicionar a loja na agenda.' };
     }
 
-    return { success: false, error: 'Nao foi possivel adicionar a loja atendida.' };
+    return { success: false, error: 'Não foi possível adicionar a loja atendida.' };
   }
 }
 
@@ -648,12 +649,12 @@ export async function updateAgendaEntry(
 ) {
   const session = await getSession();
   if (!session) {
-    return { success: false, error: 'Sessao expirada. Faca login novamente.' };
+    return { success: false, error: MESSAGES.common.sessionExpired };
   }
 
   const idValidation = z.union([z.string().min(1), z.number().int().nonnegative()]).safeParse(attendedStoreId);
   if (!idValidation.success) {
-    return { success: false, error: 'Identificador da loja atendida invalido.' };
+    return { success: false, error: 'Identificador da loja atendida inválido.' };
   }
 
   const validation = attendedStorePatchSchema.safeParse(data);
@@ -666,7 +667,7 @@ export async function updateAgendaEntry(
   }
 
   if (typeof data !== 'object' || data === null) {
-    return { success: false, error: 'Dados invalidos para atualizar a loja atendida.' };
+    return { success: false, error: 'Dados inválidos para atualizar a loja atendida.' };
   }
 
   const input = data;
@@ -689,7 +690,7 @@ export async function updateAgendaEntry(
   }
 
   if (Object.keys(patch).length === 0) {
-    return { success: false, error: 'Nenhuma alteracao foi informada.' };
+    return { success: false, error: 'Nenhuma alteração foi informada.' };
   }
 
   try {
@@ -707,32 +708,32 @@ export async function updateAgendaEntry(
       if (error.status === 400) {
         return {
           success: false,
-          error: 'A API rejeitou as alteracoes. Confira o apelido e a frequencia informados.',
+          error: 'A API rejeitou as alterações. Confira o apelido e a frequência informados.',
         };
       }
 
       if (error.status === 404) {
         return {
           success: false,
-          error: 'Esta loja atendida nao foi encontrada. Atualize a pagina e tente novamente.',
+          error: 'Esta loja atendida não foi encontrada. Atualize a página e tente novamente.',
         };
       }
 
       if (error.status === 409) {
         return {
           success: false,
-          error: 'O cliente escolhido ja esta vinculado a outra loja atendida.',
+          error: MESSAGES.agenda.clientAlreadyLinked,
         };
       }
 
       if (error.status >= 500) {
         return {
           success: false,
-          error: 'O servico de lojas atendidas esta indisponivel. Tente novamente mais tarde.',
+          error: MESSAGES.agenda.serviceUnavailable,
         };
       }
 
-      return { success: false, error: error.message || 'Nao foi possivel atualizar a loja atendida.' };
+      return { success: false, error: error.message || MESSAGES.agenda.storeUpdateFailed };
     }
 
     return { success: false, error: 'Ocorreu um erro inesperado ao atualizar a loja atendida.' };
@@ -743,12 +744,12 @@ export async function removeAgendaEntry(agendaEntryId: unknown) {
   const session = await getSession();
 
   if (!session) {
-    return { success: false, error: 'Sessao expirada. Faca login novamente.' };
+    return { success: false, error: MESSAGES.common.sessionExpired };
   }
 
   const validation = z.union([z.string().min(1), z.number().int().nonnegative()]).safeParse(agendaEntryId);
   if (!validation.success) {
-    return { success: false, error: 'Loja atendida invalida.' };
+    return { success: false, error: 'Loja atendida inválida.' };
   }
 
   try {
@@ -760,9 +761,9 @@ export async function removeAgendaEntry(agendaEntryId: unknown) {
   } catch (error) {
     console.error('Delete agenda entry API error:', error);
     if (error instanceof ApiError) {
-      return { success: false, error: error.message || 'Nao foi possivel excluir a loja atendida.' };
+      return { success: false, error: error.message || MESSAGES.agenda.storeDeleteFailed };
     }
-    return { success: false, error: 'Nao foi possivel excluir a loja atendida.' };
+    return { success: false, error: MESSAGES.agenda.storeDeleteFailed };
   }
 }
 
@@ -770,21 +771,21 @@ export async function createVisit(data: z.infer<typeof visitSchema>, visitId?: n
   const session = await getSession();
 
   if (!session) {
-    return { success: false, error: 'Sessao expirada. Faca login novamente.' };
+    return { success: false, error: MESSAGES.common.sessionExpired };
   }
 
   const validation = visitSchema.safeParse(data);
 
   if (!validation.success) {
-    return { success: false, error: 'Dados da visita invalidos.' };
+    return { success: false, error: 'Dados da visita inválidos.' };
   }
 
   if (!validation.data.establishment) {
-    return { success: false, error: 'Selecione um estabelecimento valido antes de enviar a visita.' };
+    return { success: false, error: 'Selecione um estabelecimento válido antes de enviar a visita.' };
   }
 
   if (!validation.data.visitDate) {
-    return { success: false, error: 'Informe uma data de visita valida.' };
+    return { success: false, error: MESSAGES.common.invalidVisitDate };
   }
 
   try {
@@ -820,14 +821,14 @@ export async function createVisit(data: z.infer<typeof visitSchema>, visitId?: n
 
         return {
           success: false,
-          error: error.message || 'Sessao expirada. Faca login novamente.',
+          error: error.message || MESSAGES.common.sessionExpired,
           shouldRedirectToLogin: true,
         };
       }
 
-      return { success: false, error: error.message || 'Nao foi possivel salvar a visita.' };
+      return { success: false, error: error.message || MESSAGES.visit.saveFailed };
     }
-    return { success: false, error: 'Nao foi possivel salvar a visita.' };
+    return { success: false, error: MESSAGES.visit.saveFailed };
   }
 }
 
@@ -838,13 +839,13 @@ export async function saveVisitDraft(
   const session = await getSession();
 
   if (!session) {
-    return { success: false, error: 'Sessao expirada. Faca login novamente.' };
+    return { success: false, error: MESSAGES.common.sessionExpired };
   }
 
   const validation = visitDraftSchema.safeParse(data);
 
   if (!validation.success) {
-    return { success: false, error: 'Nao foi possivel salvar o rascunho.' };
+    return { success: false, error: MESSAGES.visit.draftSaveFailed };
   }
 
   const draftProducts = normalizeDraftProducts(validation.data.products);
@@ -882,14 +883,14 @@ export async function saveVisitDraft(
 
         return {
           success: false,
-          error: error.message || 'Sessao expirada. Faca login novamente.',
+          error: error.message || MESSAGES.common.sessionExpired,
           shouldRedirectToLogin: true,
         };
       }
 
-      return { success: false, error: error.message || 'Nao foi possivel salvar o rascunho.' };
+      return { success: false, error: error.message || MESSAGES.visit.draftSaveFailed };
     }
-    return { success: false, error: 'Nao foi possivel salvar o rascunho.' };
+    return { success: false, error: MESSAGES.visit.draftSaveFailed };
   }
 }
 
@@ -897,11 +898,11 @@ export async function deleteVisitDraft(visitId: number) {
   const session = await getSession();
 
   if (!session) {
-    return { success: false, error: 'Sessao expirada. Faca login novamente.', shouldRedirectToLogin: true };
+    return { success: false, error: MESSAGES.common.sessionExpired, shouldRedirectToLogin: true };
   }
 
   if (!Number.isFinite(visitId) || visitId <= 0) {
-    return { success: false, error: 'Visita invalida.' };
+    return { success: false, error: MESSAGES.visit.invalid };
   }
 
   try {
@@ -916,7 +917,7 @@ export async function deleteVisitDraft(visitId: number) {
     return {
       success: true,
       deletedVisitId: deletedVisit?.id ?? visitId,
-      message: 'Rascunho excluido com sucesso.',
+      message: MESSAGES.visit.draftDeleted,
     };
   } catch (error) {
     console.error('Delete visit draft API error:', error);
@@ -927,18 +928,18 @@ export async function deleteVisitDraft(visitId: number) {
 
         return {
           success: false,
-          error: error.message || 'Sessao expirada. Faca login novamente.',
+          error: error.message || MESSAGES.common.sessionExpired,
           shouldRedirectToLogin: true,
         };
       }
 
       return {
         success: false,
-        error: error.message || 'Nao foi possivel excluir o rascunho.',
+        error: error.message || MESSAGES.visit.draftDeleteFailed,
       };
     }
 
-    return { success: false, error: 'Nao foi possivel excluir o rascunho.' };
+    return { success: false, error: MESSAGES.visit.draftDeleteFailed };
   }
 }
 
@@ -948,14 +949,14 @@ export async function createCommercialSubmission(
   const session = await getSession();
 
   if (!session) {
-    return { success: false, error: 'Sessao expirada. Faca login novamente.' };
+    return { success: false, error: MESSAGES.common.sessionExpired };
   }
 
   const validation = commercialSubmissionSchema.safeParse(data);
 
   if (!validation.success) {
     const firstIssue = validation.error.issues[0];
-    return { success: false, error: firstIssue?.message ?? 'Preencha os campos obrigatorios.' };
+    return { success: false, error: firstIssue?.message ?? MESSAGES.common.requiredFields };
   }
 
   const {
@@ -993,10 +994,10 @@ export async function createCommercialSubmission(
     if (error instanceof ApiError) {
       return {
         success: false,
-        error: error.message || 'Nao foi possivel salvar o formulario do comercial.',
+        error: error.message || MESSAGES.commercial.saveFailed,
       };
     }
-    return { success: false, error: 'Nao foi possivel salvar o formulario do comercial.' };
+    return { success: false, error: MESSAGES.commercial.saveFailed };
   }
 }
 
@@ -1006,14 +1007,14 @@ export async function updateCommercialSubmission(
   const session = await getSession();
 
   if (!session) {
-    return { success: false, error: 'Sessao expirada. Faca login novamente.' };
+    return { success: false, error: MESSAGES.common.sessionExpired };
   }
 
   const validation = commercialSubmissionUpdateSchema.safeParse(data);
 
   if (!validation.success) {
     const firstIssue = validation.error.issues[0];
-    return { success: false, error: firstIssue?.message ?? 'Preencha os campos obrigatorios.' };
+    return { success: false, error: firstIssue?.message ?? MESSAGES.common.requiredFields };
   }
 
   const {
@@ -1054,10 +1055,10 @@ export async function updateCommercialSubmission(
     if (error instanceof ApiError) {
       return {
         success: false,
-        error: error.message || 'Nao foi possivel atualizar o cliente do comercial.',
+        error: error.message || MESSAGES.commercial.updateFailed,
       };
     }
-    return { success: false, error: 'Nao foi possivel atualizar o cliente do comercial.' };
+    return { success: false, error: MESSAGES.commercial.updateFailed };
   }
 }
 
@@ -1068,7 +1069,7 @@ export async function saveWeeklyVehicleCheck(
   const session = await getSession();
 
   if (!session) {
-    return { success: false, error: 'Sessao expirada. Faca login novamente.' };
+    return { success: false, error: MESSAGES.common.sessionExpired };
   }
 
   const validation = weeklyVehicleCheckSchema.safeParse({
@@ -1076,7 +1077,7 @@ export async function saveWeeklyVehicleCheck(
   });
 
   if (!validation.success) {
-    return { success: false, error: 'Informe uma quilometragem valida.' };
+    return { success: false, error: 'Informe uma quilometragem válida.' };
   }
 
   const image = formData.get('image');
@@ -1087,20 +1088,20 @@ export async function saveWeeklyVehicleCheck(
   }
 
   if (image instanceof File && image.size > 0 && !image.type.startsWith('image/')) {
-    return { success: false, error: 'Envie um arquivo de imagem valido.' };
+    return { success: false, error: 'Envie um arquivo de imagem válido.' };
   }
 
   const maxImageSizeInBytes = 8 * 1024 * 1024;
 
   if (image instanceof File && image.size > maxImageSizeInBytes) {
-    return { success: false, error: 'A imagem deve ter no maximo 8 MB.' };
+    return { success: false, error: 'A imagem deve ter no máximo 8 MB.' };
   }
 
   const { dateKey } = getWeeklyVehicleCheckDateContext();
   const promotorId = await getCurrentPromotorId();
 
   if (!promotorId) {
-    return { success: false, error: 'Promotor nao identificado para registrar a quilometragem.' };
+    return { success: false, error: MESSAGES.vehicleCheck.promoterNotIdentified };
   }
 
   try {
@@ -1128,9 +1129,9 @@ export async function saveWeeklyVehicleCheck(
   } catch (error) {
     console.error('Save weekly vehicle check API error:', error);
     if (error instanceof ApiError) {
-      return { success: false, error: error.message || 'Nao foi possivel salvar a quilometragem.' };
+      return { success: false, error: error.message || MESSAGES.vehicleCheck.saveFailed };
     }
-    return { success: false, error: 'Nao foi possivel salvar a quilometragem.' };
+    return { success: false, error: MESSAGES.vehicleCheck.saveFailed };
   }
 }
 
@@ -1138,14 +1139,14 @@ export async function skipWeeklyVehicleCheck() {
   const session = await getSession();
 
   if (!session) {
-    return { success: false, error: 'Sessao expirada. Faca login novamente.' };
+    return { success: false, error: MESSAGES.common.sessionExpired };
   }
 
   const { dateKey } = getWeeklyVehicleCheckDateContext();
   const promotorId = await getCurrentPromotorId();
 
   if (!promotorId) {
-    return { success: false, error: 'Promotor nao identificado para registrar a quilometragem.' };
+    return { success: false, error: MESSAGES.vehicleCheck.promoterNotIdentified };
   }
 
   try {
@@ -1166,10 +1167,10 @@ export async function skipWeeklyVehicleCheck() {
     if (error instanceof ApiError) {
       return {
         success: false,
-        error: error.message || 'Nao foi possivel registrar o pulo da quilometragem.',
+        error: error.message || MESSAGES.vehicleCheck.skipFailed,
       };
     }
-    return { success: false, error: 'Nao foi possivel registrar o pulo da quilometragem.' };
+    return { success: false, error: MESSAGES.vehicleCheck.skipFailed };
   }
 }
 
@@ -1179,26 +1180,26 @@ export async function skipWeeklyVehicleCheck() {
 
 export async function requestPasswordRecovery(email: string) {
   const validation = recoveryRequestSchema.safeParse({ email });
-  if (!validation.success) return { success: false, error: 'E-mail invalido.' };
+  if (!validation.success) return { success: false, error: 'E-mail inválido.' };
 
   try {
     await requestApiPasswordRecovery(validation.data.email);
     return { success: true };
   } catch (error) {
     console.error(error);
-    return { success: false, error: error instanceof ApiError ? error.message : 'Erro ao solicitar codigo de recuperacao.' };
+    return { success: false, error: error instanceof ApiError ? error.message : 'Erro ao solicitar código de recuperação.' };
   }
 }
 
 export async function verifyRecoveryCode(email: string, code: string) {
   const validation = recoveryVerifySchema.safeParse({ email, code });
-  if (!validation.success) return { success: false, error: 'Dados invalidos.' };
+  if (!validation.success) return { success: false, error: MESSAGES.common.invalidData };
 
   try {
     const result = await verifyApiRecoveryCode(validation.data.email, validation.data.code);
-    return { success: result.valid, error: result.valid ? null : 'Codigo invalido ou expirado.' };
+    return { success: result.valid, error: result.valid ? null : 'Código inválido ou expirado.' };
   } catch (error) {
-    return { success: false, error: error instanceof ApiError ? error.message : 'Erro ao verificar codigo.' };
+    return { success: false, error: error instanceof ApiError ? error.message : 'Erro ao verificar código.' };
   }
 }
 

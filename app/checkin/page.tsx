@@ -38,8 +38,8 @@ export default async function CheckinPage() {
             Confirme a quilometragem semanal
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-white/75">
-            Antes de entrar no app, registre a quilometragem do veiculo. Se ja houver registro nesta semana,
-            esta etapa sera pulada automaticamente.
+            Antes de entrar no app, registre a quilometragem do veículo. Se já houver registro nesta semana,
+            esta etapa será pulada automaticamente.
           </p>
         </section>
       </main>

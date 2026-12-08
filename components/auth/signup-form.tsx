@@ -8,11 +8,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
 import { signUp } from '@/lib/actions';
+import { MESSAGES } from '@/lib/messages';
 
 const signupSchema = z
   .object({
     fullName: z.string().min(3, 'Digite o nome completo'),
-    email: z.string().email('Digite um email valido'),
+    email: z.string().email(MESSAGES.auth.invalidEmail),
     password: z.string().min(6, 'A senha precisa ter pelo menos 6 caracteres'),
     confirmPassword: z.string().min(6, 'Confirme a senha'),
   })
@@ -41,7 +42,7 @@ export function SignupForm() {
     const result = await signUp(data);
 
     if (!result.success) {
-      setServerError(result.error ?? 'Nao foi possivel criar a conta.');
+      setServerError(result.error ?? MESSAGES.auth.signupFailed);
       return;
     }
 
@@ -131,7 +132,7 @@ export function SignupForm() {
       </button>
 
       <p className="text-center text-sm text-white/85">
-        Ja tem conta?{' '}
+        Já tem conta?{' '}
         <Link href="/login" className="font-semibold text-white underline underline-offset-4">
           Entrar
         </Link>

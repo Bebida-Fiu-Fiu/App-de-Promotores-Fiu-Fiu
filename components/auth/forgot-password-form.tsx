@@ -8,9 +8,10 @@ import { z } from 'zod';
 import { Eye, EyeOff } from 'lucide-react';
 
 import { requestPasswordRecovery, verifyRecoveryCode, resetPassword } from '@/lib/actions';
+import { MESSAGES } from '@/lib/messages';
 
 const emailSchema = z.object({
-  email: z.string().email('Digite um email válido'),
+  email: z.string().email(MESSAGES.auth.invalidEmail),
 });
 
 const codeSchema = z.object({

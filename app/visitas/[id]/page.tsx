@@ -10,6 +10,7 @@ import { getVisitById } from '@/lib/api/promotor';
 import { getVisitConfirmationFullName } from '@/lib/header-user';
 import { formatVisitCopyText } from '@/lib/visit-copy';
 import type { OpaqueId, PromotorVisitProduct } from '@/types/promotor';
+import { MESSAGES } from '@/lib/messages';
 
 const INDEFINITE_EXPIRATION_PRODUCTS = new Set(
   [
@@ -35,7 +36,7 @@ function shouldDisplayIndefiniteExpiration(productName: string, quantity: number
 
 function formatDatabaseDateToDisplay(value: string | Date | null) {
   if (!value) {
-    return 'Data nao definida';
+    return MESSAGES.common.dateNotDefined;
   }
 
   const date = value instanceof Date ? value : new Date(value);
@@ -175,7 +176,7 @@ export default async function VisitDetailsPage({
           {visit.observation && (
             <div className="mb-6 rounded-[24px] border border-white/10 bg-white/[0.04] p-5 shadow-[0_16px_35px_rgba(0,0,0,0.16)]">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/55">
-                Observacao
+                Observação
               </p>
               <p className="mt-3 text-sm leading-6 text-white/80">{visit.observation}</p>
             </div>

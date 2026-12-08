@@ -9,9 +9,10 @@ import { z } from 'zod';
 
 import { login } from '@/lib/actions';
 import { ForgotPasswordForm } from './forgot-password-form';
+import { MESSAGES } from '@/lib/messages';
 
 const loginSchema = z.object({
-  email: z.string().email('Digite um email valido'),
+  email: z.string().email(MESSAGES.auth.invalidEmail),
   password: z.string().min(6, 'A senha precisa ter pelo menos 6 caracteres'),
 });
 
@@ -36,7 +37,7 @@ export function LoginForm() {
     const result = await login(data);
 
     if (!result.success) {
-      setServerError(result.error ?? 'Nao foi possivel entrar.');
+      setServerError(result.error ?? MESSAGES.auth.loginFailed);
       return;
     }
 
@@ -114,7 +115,7 @@ export function LoginForm() {
           </button>
 
           <p className="text-center text-sm text-white/85">
-            Ainda nao tem conta?{' '}
+            Ainda não tem conta?{' '}
             <Link href="/signup" className="font-semibold text-white underline underline-offset-4">
               Criar conta
             </Link>

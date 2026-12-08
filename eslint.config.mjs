@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "public/sw.js",
     "public/workbox-*.js",
+    // Saídas geradas pelo Playwright (já no .gitignore).
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 

@@ -260,7 +260,7 @@ function normalizeAuthResultWithHeaders(payload: unknown, headers: Headers): Aut
   const source = embeddedPayload ?? payload;
 
   if (!isRecord(source)) {
-    throw new Error('Resposta invalida da autenticacao externa.');
+    throw new Error('Resposta inválida da autenticação externa.');
   }
 
   const tokenCandidates = [
@@ -317,7 +317,7 @@ function normalizeAuthResultWithHeaders(payload: unknown, headers: Headers): Aut
   const accessToken = tokenCandidates[0] ?? '';
 
   if (!accessToken) {
-    throw new Error('Access token nao retornado pela API externa.');
+    throw new Error('Access token não retornado pela API externa.');
   }
 
   return {

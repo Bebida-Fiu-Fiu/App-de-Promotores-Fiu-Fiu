@@ -24,7 +24,7 @@ function getApiBaseUrl() {
     process.env.BASE_URL?.trim();
 
   if (!baseUrl) {
-    throw new Error('FIU_FIU_API_BASE_URL ou BASE_URL nao configurada.');
+    throw new Error('FIU_FIU_API_BASE_URL ou BASE_URL não configurada.');
   }
 
   return baseUrl.replace(/\/+$/, '');
@@ -177,7 +177,7 @@ export async function apiRequestWithMeta<T>(path: string, options: ApiRequestOpt
 
   if (!response.ok) {
     throw new ApiError(
-      extractErrorMessage(payload, 'Nao foi possivel concluir a requisicao para a API externa.'),
+      extractErrorMessage(payload, 'Não foi possível concluir a requisição para a API externa.'),
       response.status,
       payload,
       response.headers.get('apigw-requestid') ?? response.headers.get('x-request-id')
