@@ -2,18 +2,8 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Building2, CalendarDays, ImageIcon, Search, Trash2 } from 'lucide-react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import {
-  startTransition,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type Dispatch,
-  type SetStateAction,
-} from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -21,10 +11,8 @@ import { DeleteDraftButton } from '@/components/visits/delete-draft-button';
 import { useUnsavedChangesWarning } from '@/components/visits/use-unsaved-changes-warning';
 import { VisitRecoveryBanner } from '@/components/visits/visit-recovery-banner';
 import { formatVisitCopyText } from '@/lib/visit-copy';
-import { VisitImageLightbox } from '@/components/visits/visit-image-lightbox';
 import { VisitSuccessDialog } from '@/components/visits/visit-success-dialog';
-import { createVisit, getSessionHomePath, saveVisitDraft, searchClients } from '@/lib/actions';
-import { isAcceptedImageFile, mapFilesToUploadPayload, optimizeVisitImageFile } from '@/lib/file-utils';
+import { getSessionHomePath, searchClients } from '@/lib/actions';
 import { UNSAVED_VISIT_CHANGES_MESSAGE } from '@/lib/unsaved-changes';
 import {
   createDebouncedTask,
@@ -34,7 +22,7 @@ import {
   type StoredVisitFormSnapshot,
   type VisitFormStorage,
 } from '@/lib/visit-form-storage';
-import type { OpaqueId, PromotorVisitImageArrayInput, PromotorVisitProduct } from '@/types/promotor';
+import type { OpaqueId, PromotorVisitProduct } from '@/types/promotor';
 import { MESSAGES } from '@/lib/messages';
 
 const PRODUCT_OPTIONS = [
@@ -57,8 +45,6 @@ const PRODUCT_OPTIONS = [
 ] as const;
 
 const INDEFINITE_EXPIRATION_LABEL = 'indefinido';
-const MAX_IMAGES_PER_CATEGORY = 5;
-const MAX_IMAGE_SIZE_IN_BYTES = 10 * 1024 * 1024;
 const LOCAL_AUTOSAVE_DELAY_MS = 800;
 
 const INDEFINITE_EXPIRATION_PRODUCTS = new Set(
@@ -153,23 +139,16 @@ type ClientSearchResult = {
 
 type InitialClientData = ClientSearchResult;
 
-type VisitImageState = {
-  id: string;
-  previewUrl: string;
-  existingValue: string | null;
-  file: File | null;
-};
-
-type VisitImageGalleryState = VisitImageState[];
-
 type NewVisitFormProps = {
   visitId?: number;
   isDraft?: boolean;
   userFullName: string | null;
-  initialData?: Partial<VisitFormValues> & {
-    beforeImages?: string[];
-    afterImages?: string[];
-  };
+  initialData?: Partial<VisitFormValues>;
+  /**
+   * Fotos que uma visita antiga já tem (FIUFIU-69: visitas novas não levam foto).
+   * Só para avisar que elas continuam salvas; o formulário não envia nem altera fotos.
+   */
+  existingPhotoCount?: number;
   initialClient?: InitialClientData | null;
   /** Identifica o usuario no aparelho (e-mail), para separar as copias locais de cada um. */
   localDraftOwner?: string | null;
@@ -319,14 +298,6 @@ function getFriendlyApiMessage(error: string | null | undefined) {
   // Sem acentos, para reconhecer tanto "sessão" quanto "sessao" vindos da API.
   const normalizedError = error.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-  if (
-    normalizedError.includes('body exceeded') ||
-    normalizedError.includes('413') ||
-    normalizedError.includes('payload too large')
-  ) {
-    return 'As fotos selecionadas ainda estão muito pesadas para envio. Tente menos imagens por vez ou arquivos menores.';
-  }
-
   if (normalizedError.includes('unauthorized') || normalizedError.includes('sessao')) {
     return 'Sua sessão expirou. Entre novamente para continuar.';
   }
@@ -343,68 +314,25 @@ function getFriendlyApiMessage(error: string | null | undefined) {
     return 'Revise os produtos informados e tente novamente.';
   }
 
-  if (normalizedError.includes('image') || normalizedError.includes('imagem')) {
-    return 'Não foi possível processar uma das imagens. Tente selecionar o arquivo novamente.';
-  }
-
   return error;
 }
-
-function buildImageItemId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-function createImageState(previewUrl: string, existingValue: string | null, file: File | null): VisitImageState {
-  return {
-    id: buildImageItemId(),
-    previewUrl,
-    existingValue,
-    file,
-  };
-}
-
-function buildGalleryFromSnapshot(images: LocalVisitSnapshot['beforeImages']): VisitImageGalleryState {
-  return images.flatMap((image): VisitImageGalleryState => {
-    if (image.file) {
-      return [{ id: image.id, previewUrl: URL.createObjectURL(image.file), existingValue: image.existingValue, file: image.file }];
-    }
-
-    return image.existingValue ? [{ id: image.id, previewUrl: image.existingValue, existingValue: image.existingValue, file: null }] : [];
-  });
-}
-
-function buildInitialGalleryState(images: string[] | undefined) {
-  return (Array.isArray(images) ? images : [])
-    .filter((imageUrl) => Boolean(imageUrl))
-    .map((imageUrl) => createImageState(imageUrl, imageUrl, null));
-}
-
-type SignedUploadResponse = {
-  filename: string;
-  contentType: string;
-  uploadUrl: string;
-  fileUrl: string;
-  key: string;
-};
 
 function buildVisitSubmitFormData(params: {
   establishment: OpaqueId | null;
   visitDate: string | null;
   products: PromotorVisitProduct[];
   observation: string | null;
-  beforeImages: string[];
-  afterImages: string[];
   isDraft: boolean;
 }) {
   const formData = new FormData();
+  // FIUFIU-69: a visita vai sem `beforeImages`/`afterImages`. A API trata os campos como
+  // opcionais; numa edição, sem eles, mantém as fotos que uma visita antiga já tinha.
   const payload = {
     establishment: params.establishment,
     visitDate: params.visitDate,
     products: params.products,
     observation: params.observation,
     isDraft: params.isDraft,
-    beforeImages: params.beforeImages,
-    afterImages: params.afterImages,
   };
 
   formData.append('payload', JSON.stringify(payload));
@@ -440,277 +368,17 @@ async function submitVisitFormData(formData: FormData, visitId?: number) {
   };
 }
 
-async function requestSignedUploads(params: {
-  files: File[];
-  imageType: 'before' | 'after';
-  visitDate: string | null;
-}) {
-  const response = await fetch('/api/promotor/visit/uploads', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      imageType: params.imageType,
-      visitDate: params.visitDate,
-      files: params.files.map((file) => ({
-        filename: file.name,
-        contentType: file.type || 'application/octet-stream',
-        size: file.size,
-      })),
-    }),
-  });
-  const payload = await response.json().catch(() => null);
-
-  if (!payload || typeof payload !== 'object' || !('success' in payload)) {
-    throw new Error(MESSAGES.visit.uploadPrepareFailed);
-  }
-
-  const typedPayload = payload as {
-    success: boolean;
-    error?: string;
-    uploads?: SignedUploadResponse[];
-    shouldRedirectToLogin?: boolean;
-  };
-
-  if (!typedPayload.success) {
-    const error = new Error(typedPayload.error || MESSAGES.visit.uploadPrepareFailed);
-    (error as Error & { shouldRedirectToLogin?: boolean }).shouldRedirectToLogin =
-      typedPayload.shouldRedirectToLogin;
-    throw error;
-  }
-
-  return typedPayload.uploads ?? [];
-}
-
-async function uploadGalleryFiles(
-  images: VisitImageGalleryState,
-  imageType: 'before' | 'after',
-  visitDate: string | null
-) {
-  const existingImages = images
-    .map((image) => image.existingValue)
-    .filter((image): image is string => Boolean(image));
-  const newFiles = images
-    .map((image) => image.file)
-    .filter((file): file is File => file instanceof File);
-
-  if (newFiles.length === 0) {
-    return existingImages;
-  }
-
-  const optimizedFiles: File[] = [];
-
-  for (const file of newFiles) {
-    optimizedFiles.push(await optimizeVisitImageFile(file));
-  }
-
-  const uploads = await requestSignedUploads({
-    files: optimizedFiles,
-    imageType,
-    visitDate,
-  });
-
-  if (uploads.length !== optimizedFiles.length) {
-    throw new Error('Não foi possível preparar todas as imagens para upload.');
-  }
-
-  for (let index = 0; index < optimizedFiles.length; index += 1) {
-    const file = optimizedFiles[index];
-    const upload = uploads[index];
-    const uploadResponse = await fetch(upload.uploadUrl, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': file.type || upload.contentType || 'application/octet-stream',
-      },
-      body: file,
-    });
-
-    if (!uploadResponse.ok) {
-      throw new Error('Não foi possível enviar uma das imagens selecionadas.');
-    }
-  }
-
-  return [...existingImages, ...uploads.map((upload) => upload.fileUrl)];
-}
-
-async function mapGalleryToLegacyPayload(images: VisitImageGalleryState): Promise<PromotorVisitImageArrayInput> {
-  const existingImages = images
-    .map((image) => image.existingValue)
-    .filter((image): image is string => Boolean(image));
-  const newFiles = images
-    .map((image) => image.file)
-    .filter((file): file is File => file instanceof File);
-  const uploadedFiles = await mapFilesToUploadPayload(newFiles);
-
-  return [...existingImages, ...uploadedFiles];
-}
-
-function shouldUseLegacyVisitFallback(error: unknown) {
-  if (!(error instanceof Error)) {
-    return false;
-  }
-
-  const normalizedMessage = error.message.trim().toLowerCase();
-
-  return normalizedMessage === 'not found' || normalizedMessage.includes('404');
-}
-
-function VisitImageGalleryField({
-  idPrefix,
-  label,
-  helperText,
-  images,
-  onChange,
-}: {
-  idPrefix: string;
-  label: string;
-  helperText: string;
-  images: VisitImageGalleryState;
-  onChange: (nextValue: VisitImageGalleryState) => void;
-}) {
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const [fieldError, setFieldError] = useState<string | null>(null);
-  const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
-
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const selectedFiles = Array.from(event.target.files ?? []);
-
-    if (selectedFiles.length === 0) {
-      return;
-    }
-
-    const invalidFile = selectedFiles.find((file) => !isAcceptedImageFile(file));
-
-    if (invalidFile) {
-      setFieldError('Selecione um arquivo de imagem válido.');
-      event.target.value = '';
-      return;
-    }
-
-    if (images.length + selectedFiles.length > MAX_IMAGES_PER_CATEGORY) {
-      setFieldError(`Você pode adicionar no máximo ${MAX_IMAGES_PER_CATEGORY} fotos em ${label.toLowerCase()}.`);
-      event.target.value = '';
-      return;
-    }
-
-    const oversizedFile = selectedFiles.find((file) => file.size > MAX_IMAGE_SIZE_IN_BYTES);
-
-    if (oversizedFile) {
-      setFieldError('Cada foto deve ter no máximo 10 MB.');
-      event.target.value = '';
-      return;
-    }
-
-    setFieldError(null);
-    onChange([
-      ...images,
-      ...selectedFiles.map((selectedFile) =>
-        createImageState(URL.createObjectURL(selectedFile), null, selectedFile)
-      ),
-    ]);
-
-    event.target.value = '';
-  };
-
-  return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2">
-        <ImageIcon size={16} />
-        <label htmlFor={`${idPrefix}-input`} className="text-sm font-medium text-white">
-          {label}
-        </label>
-      </div>
-
-      <input
-        ref={inputRef}
-        id={`${idPrefix}-input`}
-        type="file"
-        accept="image/*,.avif,.bmp,.cr2,.cr3,.dng,.gif,.heic,.heif,.ico,.jfif,.jpe,.jpeg,.jpg,.nef,.nrw,.orf,.pef,.png,.psd,.raf,.raw,.rw2,.sr2,.srw,.svg,.tif,.tiff,.webp"
-        multiple
-        className="sr-only"
-        onChange={handleFileChange}
-      />
-
-      <div className="rounded-2xl border border-white/12 bg-white/5 p-3">
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="flex h-32 w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-white/20 bg-white/5 px-4 text-center transition hover:bg-white/10"
-        >
-          <ImageIcon size={22} className="text-white/65" />
-          <div>
-            <p className="text-sm font-semibold text-white">Adicionar fotos de {label.toLowerCase()}</p>
-            <p className="mt-1 text-xs text-white/60">{helperText}</p>
-          </div>
-        </button>
-
-        {images.length > 0 ? (
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            {images.map((image, index) => (
-              <div key={image.id} className="overflow-hidden rounded-2xl border border-white/12 bg-white/5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedImageIndex(index)}
-                  className="block w-full overflow-hidden"
-                  aria-label={`Abrir foto de ${label.toLowerCase()} ${index + 1}`}
-                >
-                  <Image
-                    src={image.previewUrl}
-                    alt={`${label} ${index + 1}`}
-                    width={1200}
-                    height={900}
-                    unoptimized
-                    className="h-32 w-full object-cover transition hover:scale-[1.02]"
-                  />
-                </button>
-                <div className="flex items-center justify-between gap-2 border-t border-white/10 p-3">
-                  <span className="text-xs font-medium text-white/70">
-                    {image.file ? 'Nova foto' : 'Foto salva'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onChange(images.filter((currentImage) => currentImage.id !== image.id))}
-                    className="rounded-xl border border-[#ff8c8c]/30 bg-[#5c1f1f]/35 px-3 py-2 text-xs font-semibold text-[#ffd6d6] transition hover:bg-[#6f2626]/45"
-                  >
-                    Remover
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="mt-3 text-xs text-white/55">
-            Nenhuma foto adicionada para {label.toLowerCase()}.
-          </p>
-        )}
-      </div>
-
-      {fieldError && <p className="text-xs text-red-200">{fieldError}</p>}
-
-      <VisitImageLightbox
-        images={images.map((image) => image.previewUrl)}
-        altPrefix={`Imagem de ${label.toLowerCase()}`}
-        selectedIndex={selectedImageIndex}
-        onClose={() => setSelectedImageIndex(null)}
-        onSelect={setSelectedImageIndex}
-      />
-    </div>
-  );
-}
-
 export function NewVisitForm({
   visitId,
   isDraft = false,
   userFullName,
   initialData,
+  existingPhotoCount = 0,
   initialClient = null,
   localDraftOwner = null,
 }: NewVisitFormProps) {
   const router = useRouter();
   const visitDatePickerRef = useRef<HTMLInputElement | null>(null);
-  const beforeImagesRef = useRef<VisitImageGalleryState>([]);
-  const afterImagesRef = useRef<VisitImageGalleryState>([]);
   const [homePath, setHomePath] = useState('/promotor');
   const [formError, setFormError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -734,12 +402,6 @@ export function NewVisitForm({
   const [clientSearchMode, setClientSearchMode] = useState<'agenda' | 'general'>('agenda');
   const [showAdvancedAgendaSearch, setShowAdvancedAgendaSearch] = useState(false);
   const [selectedClient, setSelectedClient] = useState<ClientSearchResult | null>(initialClient);
-  const [beforeImages, setBeforeImages] = useState<VisitImageGalleryState>(
-    buildInitialGalleryState(initialData?.beforeImages)
-  );
-  const [afterImages, setAfterImages] = useState<VisitImageGalleryState>(
-    buildInitialGalleryState(initialData?.afterImages)
-  );
 
   const defaultValues = useMemo<VisitFormInput>(() => ({
     establishmentId: initialData?.establishmentId ?? initialClient?.id ?? null,
@@ -801,55 +463,6 @@ export function NewVisitForm({
     };
   }, []);
 
-  useEffect(() => {
-    beforeImagesRef.current = beforeImages;
-  }, [beforeImages]);
-
-  useEffect(() => {
-    afterImagesRef.current = afterImages;
-  }, [afterImages]);
-
-  useEffect(() => {
-    return () => {
-      beforeImagesRef.current.forEach((image) => {
-        if (image.file && image.previewUrl) {
-          URL.revokeObjectURL(image.previewUrl);
-        }
-      });
-
-      afterImagesRef.current.forEach((image) => {
-        if (image.file && image.previewUrl) {
-          URL.revokeObjectURL(image.previewUrl);
-        }
-      });
-    };
-  }, []);
-
-  const syncGalleryState = (
-    setGallery: Dispatch<SetStateAction<VisitImageGalleryState>>,
-    nextImages: VisitImageGalleryState
-  ) => {
-    setGallery((currentImages) => {
-      currentImages.forEach((image) => {
-        const stillExists = nextImages.some((nextImage) => nextImage.id === image.id);
-
-        if (!stillExists && image.file && image.previewUrl) {
-          URL.revokeObjectURL(image.previewUrl);
-        }
-      });
-
-      return nextImages;
-    });
-  };
-
-  const handleBeforeImagesChange = (nextImages: VisitImageGalleryState) => {
-    syncGalleryState(setBeforeImages, nextImages);
-  };
-
-  const handleAfterImagesChange = (nextImages: VisitImageGalleryState) => {
-    syncGalleryState(setAfterImages, nextImages);
-  };
-
   // --- Copia local do formulario (IndexedDB) ---------------------------------
   const localCopyKey = getVisitFormStorageKey(localDraftOwner, visitId);
   const localCopyStorageRef = useRef<VisitFormStorage | null>(null);
@@ -869,11 +482,6 @@ export function NewVisitForm({
   useEffect(() => {
     selectedClientRef.current = selectedClient;
   }, [selectedClient]);
-
-  const markUserChange = () => {
-    setHasUnsavedChanges(true);
-    setLocalChangeVersion((current) => current + 1);
-  };
 
   useEffect(() => {
     // `name` so vem preenchido em mudancas de campo (digitacao, setValue, append/remove);
@@ -896,8 +504,6 @@ export function NewVisitForm({
         await storage.save<VisitFormInput, ClientSearchResult>(localCopyKey, {
           values: getValues(),
           selectedClient: selectedClientRef.current,
-          beforeImages: beforeImagesRef.current,
-          afterImages: afterImagesRef.current,
         });
       } catch (error) {
         console.warn('Não foi possível salvar a visita neste aparelho.', error);
@@ -975,8 +581,6 @@ export function NewVisitForm({
 
     reset(localSnapshot.values);
     setSelectedClient(localSnapshot.selectedClient);
-    handleBeforeImagesChange(buildGalleryFromSnapshot(localSnapshot.beforeImages));
-    handleAfterImagesChange(buildGalleryFromSnapshot(localSnapshot.afterImages));
     setLocalSnapshot(null);
     setLocalRecoveryState('ready');
     // O conteudo restaurado ainda nao foi enviado ao servidor.
@@ -996,16 +600,6 @@ export function NewVisitForm({
     setIsResolvingLocalSnapshot(false);
     setLocalSnapshot(null);
     setLocalRecoveryState('ready');
-  };
-
-  const handleUserBeforeImagesChange = (nextImages: VisitImageGalleryState) => {
-    handleBeforeImagesChange(nextImages);
-    markUserChange();
-  };
-
-  const handleUserAfterImagesChange = (nextImages: VisitImageGalleryState) => {
-    handleAfterImagesChange(nextImages);
-    markUserChange();
   };
   // ---------------------------------------------------------------------------
 
@@ -1102,18 +696,6 @@ export function NewVisitForm({
   };
 
   const validateBeforeSubmit = (values: VisitFormValues, mode: 'draft' | 'final') => {
-    if (beforeImages.length > MAX_IMAGES_PER_CATEGORY || afterImages.length > MAX_IMAGES_PER_CATEGORY) {
-      return `Envie no máximo ${MAX_IMAGES_PER_CATEGORY} fotos em cada categoria.`;
-    }
-
-    const oversizedImage = [...beforeImages, ...afterImages].find(
-      (image) => image.file && image.file.size > MAX_IMAGE_SIZE_IN_BYTES
-    );
-
-    if (oversizedImage) {
-      return 'Cada foto deve ter no máximo 10 MB.';
-    }
-
     if (mode === 'final' && !values.establishmentId) {
       return 'Selecione um estabelecimento antes de enviar a visita.';
     }
@@ -1172,48 +754,16 @@ export function NewVisitForm({
     const observation = values.observation.trim() || null;
 
     try {
-      let result:
-        | {
-          success: boolean;
-          error?: string;
-          visitId?: number;
-          shouldRedirectToLogin?: boolean;
-        };
-
-      try {
-        const uploadedBeforeImages = await uploadGalleryFiles(beforeImages, 'before', visitDateIso);
-        const uploadedAfterImages = await uploadGalleryFiles(afterImages, 'after', visitDateIso);
-        const payload = {
+      const result = await submitVisitFormData(
+        buildVisitSubmitFormData({
           establishment: values.establishmentId,
           visitDate: visitDateIso,
           products: normalizedProducts,
           observation,
-          beforeImages: uploadedBeforeImages,
-          afterImages: uploadedAfterImages,
           isDraft: mode === 'draft',
-        };
-
-        result = await submitVisitFormData(buildVisitSubmitFormData(payload), visitId);
-      } catch (error) {
-        if (!shouldUseLegacyVisitFallback(error)) {
-          throw error;
-        }
-
-        const legacyPayload = {
-          establishment: values.establishmentId,
-          visitDate: visitDateIso,
-          products: normalizedProducts,
-          observation,
-          beforeImages: await mapGalleryToLegacyPayload(beforeImages),
-          afterImages: await mapGalleryToLegacyPayload(afterImages),
-          isDraft: mode === 'draft',
-        } as const;
-
-        result =
-          mode === 'draft'
-            ? await saveVisitDraft(legacyPayload, visitId)
-            : await createVisit(legacyPayload, visitId);
-      }
+        }),
+        visitId
+      );
 
       if (!result.success) {
         setFormError(getFriendlyApiMessage(result.error));
@@ -1243,8 +793,6 @@ export function NewVisitForm({
           products: [],
         });
         setSelectedClient(null);
-        handleBeforeImagesChange([]);
-        handleAfterImagesChange([]);
         return;
       }
 
@@ -1297,10 +845,6 @@ export function NewVisitForm({
         {localRecoveryState === 'prompt' && localSnapshot && (
           <VisitRecoveryBanner
             savedAt={localSnapshot.savedAt}
-            photoCount={
-              localSnapshot.beforeImages.filter((image) => image.file).length +
-              localSnapshot.afterImages.filter((image) => image.file).length
-            }
             isBusy={isResolvingLocalSnapshot}
             onRestore={handleRestoreLocalSnapshot}
             onDiscard={() => {
@@ -1310,7 +854,9 @@ export function NewVisitForm({
         )}
 
         <form
-          onSubmit={handleSubmit((values) => onSubmit(values, submitMode ?? 'final'))}
+          onSubmit={(event) => {
+            void handleSubmit((values) => onSubmit(values, submitMode ?? 'final'))(event);
+          }}
           className="mt-8 space-y-6"
         >
           {successMessage && (
@@ -1615,22 +1161,17 @@ export function NewVisitForm({
             )}
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            <VisitImageGalleryField
-              idPrefix="before-images"
-              label="Antes"
-              helperText="Selecione zero, uma ou varias fotos do ambiente antes da visita."
-              images={beforeImages}
-              onChange={handleUserBeforeImagesChange}
-            />
-            <VisitImageGalleryField
-              idPrefix="after-images"
-              label="Depois"
-              helperText="Selecione zero, uma ou varias fotos do ambiente depois da visita."
-              images={afterImages}
-              onChange={handleUserAfterImagesChange}
-            />
-          </div>
+          {existingPhotoCount > 0 && (
+            <div className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/75">
+              <ImageIcon size={16} className="mt-0.5 shrink-0 text-white/60" />
+              <p>
+                {existingPhotoCount === 1
+                  ? 'Esta visita tem 1 foto registrada antes da mudança. Ela continua salva e aparece nos detalhes da visita.'
+                  : `Esta visita tem ${existingPhotoCount} fotos registradas antes da mudança. Elas continuam salvas e aparecem nos detalhes da visita.`}{' '}
+                O formulário não pede mais fotos.
+              </p>
+            </div>
+          )}
 
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
             <div>

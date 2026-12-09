@@ -6,7 +6,7 @@ Guia para agentes de IA (e humanos) que trabalham neste repositório. Leia antes
 
 Frontend (PWA) do app de promotores e comerciais da Fiu Fiu, feito em Next.js 16 (App Router), React 19, TypeScript strict e Tailwind 4.
 
-O app é um **BFF (backend-for-frontend)**: as páginas e Server Actions rodam no servidor Next e conversam com a API externa `fiu-fiu-api` (AWS Lambda + API Gateway, repositório separado). O navegador nunca chama a API externa diretamente, exceto no upload de imagens para URLs S3 pré-assinadas.
+O app é um **BFF (backend-for-frontend)**: as páginas e Server Actions rodam no servidor Next e conversam com a API externa `fiu-fiu-api` (AWS Lambda + API Gateway, repositório separado). O navegador nunca chama a API externa diretamente.
 
 ```
 Navegador ──> Next (Server Components / Server Actions / Route Handlers) ──> fiu-fiu-api ──> Postgres/S3
@@ -15,7 +15,7 @@ Navegador ──> Next (Server Components / Server Actions / Route Handlers) ─
 
 Perfis de usuário (`types/auth.ts`):
 
-- `promotor`: check-in semanal de quilometragem → lista de visitas → agenda de lojas atendidas → cadastro/edição de visitas (com rascunho e fotos antes/depois).
+- `promotor`: check-in semanal de quilometragem → lista de visitas → agenda de lojas atendidas → cadastro/edição de visitas (com rascunho; sem fotos desde a FIUFIU-69).
 - `comercial`: cadastro e relatório de clientes comerciais; na agenda vê todos os promotores e pode editar lojas.
 
 ## Comandos
@@ -38,15 +38,14 @@ npm run verify         # tudo acima, na ordem do CI (e2e no build de produção)
 | Caminho | Responsabilidade |
 | --- | --- |
 | `app/` | Rotas (Server Components). Cada página chama `getSession()` e faz `redirect('/login')` se não houver sessão. |
-| `app/api/promotor/visit/**` | Route Handlers que repassam `multipart/form-data` de visitas e pedem URLs de upload. Usados pelo `new-visit-form` via `fetch('/api/...')`. |
+| `app/api/promotor/visit/**` | Route Handlers que repassam `multipart/form-data` de visitas (POST/PUT). Usados pelo `new-visit-form` via `fetch('/api/...')`. |
 | `components/<domínio>/` | Componentes de UI por domínio: `auth`, `home`, `agenda`, `visits`, `commercial`, `pwa`. |
 | `lib/actions.ts` | **Todas** as Server Actions (`'use server'`): auth, visitas, agenda, comercial, quilometragem, recuperação de senha. |
 | `lib/api/client.ts` | `apiRequest` / `apiRequestWithMeta`, `ApiError`, helpers `isRecord` e `readArrayPayload`. Único lugar que faz `fetch` para a API externa. |
 | `lib/api/promotor.ts`, `lib/api/comercial.ts` | Um função por endpoint + `normalize*` que converte o payload (camelCase/snake_case, formatos variados) para os tipos de `types/`. |
 | `lib/auth.ts` | Sessão em cookies httpOnly (`ff_access_token`, `ff_user`, `ff_role`, `ff_session`), helpers de rota por perfil e de ID do promotor. |
 | `lib/agenda-frequency.ts` | Regras de status da agenda (em dia / prazo próximo / vencido / primeira visita). Coberto por testes. |
-| `lib/file-utils.ts` | Validação e compressão de imagens no cliente. |
-| `lib/visit-form-storage.ts` | Cópia local (IndexedDB) do formulário de visita, com fotos ainda não enviadas. Coberto por testes. |
+| `lib/visit-form-storage.ts` | Cópia local (IndexedDB) dos campos do formulário de visita (sem fotos). Coberto por testes. |
 | `lib/messages.ts` | Mensagens de interface repetidas em mais de um lugar (`MESSAGES.<grupo>.<chave>`). Texto novo repetido entra aqui, sempre com acentuação. |
 | `lib/unsaved-changes.ts` | Regra de quando um clique em link tira o usuário do formulário (aviso de alterações não enviadas). |
 | `lib/weekly-vehicle-check*.ts` | Janela semanal (fuso `America/Sao_Paulo`) e checagem de quilometragem. |
@@ -89,8 +88,9 @@ npm run verify         # tudo acima, na ordem do CI (e2e no build de produção)
 ### Regras de negócio sensíveis
 
 - **Validade "indefinido"**: produtos `Cajazinha`, `Abacaxi Cortelã`, `Tangerina com Acerola`, `Pomar`, `Pitaya com Melancia`, ou qualquer produto com quantidade 0, usam validade `indefinido`. Nos demais, a validade é obrigatória e no máximo 18 meses após a visita. **Hoje essa lista está duplicada** em `lib/actions.ts`, `lib/api/promotor.ts`, `components/visits/new-visit-form.tsx`, `app/visitas/[id]/page.tsx` e `app/visitas/[id]/editar/page.tsx`. Ao mudar a regra, altere todos (ou faça antes a centralização descrita em `docs/MELHORIAS.md`).
+- **Visitas sem fotos (FIUFIU-69)**: o formulário de visita não tem campo de foto e o app não manda `beforeImages`/`afterImages` para a API (que trata os campos como opcionais e, numa edição sem eles, mantém as fotos existentes). Visitas antigas continuam mostrando as fotos em `/visitas/[id]`, só leitura. Não reintroduza fotos no formulário sem uma nova demanda. O check-in semanal de quilometragem continua com foto.
 - **Rascunho de visita**: `saveVisitDraft` aceita campos vazios e descarta produtos incompletos; `createVisit` exige estabelecimento, data e produtos válidos.
-- **Cópia local da visita**: o `new-visit-form` salva campos e fotos no IndexedDB do aparelho a cada alteração (chave por e-mail do usuário + visita nova ou ID), oferece "Continuar de onde parou" ao reabrir e apaga a cópia depois de um envio (rascunho ou final) bem-sucedido. Enquanto houver alteração não enviada, sair da página pede confirmação.
+- **Cópia local da visita**: o `new-visit-form` salva os campos no IndexedDB do aparelho a cada alteração (chave por e-mail do usuário + visita nova ou ID), oferece "Continuar de onde parou" ao reabrir e apaga a cópia depois de um envio (rascunho ou final) bem-sucedido. Enquanto houver alteração não enviada, sair da página pede confirmação.
 - **Cadastro de lojas**: o app **não cria lojas** (FIUFIU-68). Lojas são cadastradas só no app interno, por perfis de gestão; a API responde 403 ao promotor. Aqui só se lista e (perfil `comercial`) edita loja existente. `/agenda/novo` apenas redireciona para `/agenda`. Quando a loja não aparece, mostre `MESSAGES.visit.storeNotFoundHint`.
 - **Check-in semanal**: semana de domingo a sábado no fuso de São Paulo; promotor sem registro na semana é levado a `/checkin`.
 
@@ -118,6 +118,6 @@ Lista completa e priorizada em [`docs/MELHORIAS.md`](docs/MELHORIAS.md). O que m
 
 - O perfil (`promotor`/`comercial`) da sessão vem só de `GET /promotor/me` (`lib/session-role.ts`); o cadastro não oferece escolha de perfil. A autorização real é da API: o cookie `ff_role` só decide o que a tela mostra.
 - Visitas comerciais usam somente `/commercial-visits` (GET, GET `/{id}`, POST, PUT). Datas vão para a API como `AAAA-MM-DD` (`lib/commercial-dates.ts`).
-- `lib/actions.ts` (~1200 linhas) e `components/visits/new-visit-form.tsx` (~1700 linhas) concentram muita coisa: prefira extrair helpers para módulos novos a crescer esses arquivos.
+- `lib/actions.ts` (~1200 linhas) e `components/visits/new-visit-form.tsx` (~1250 linhas) concentram muita coisa: prefira extrair helpers para módulos novos a crescer esses arquivos.
 - Decode de JWT e normalização de token estão duplicados em `lib/auth.ts`, `lib/actions.ts`, `lib/api/client.ts`, `lib/api/promotor.ts` e `lib/weekly-vehicle-check-api.ts`.
 - `lib/api/client.ts` faz `console.log` de toda requisição, inclusive em produção.

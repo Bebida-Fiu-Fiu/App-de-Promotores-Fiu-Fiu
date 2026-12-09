@@ -132,14 +132,13 @@ export default async function EditVisitPage({
         isDraft={visit.isDraft}
         userFullName={userFullName}
         localDraftOwner={session.user.email}
+        existingPhotoCount={visit.beforeImages.length + visit.afterImages.length}
         initialData={{
           establishmentLabel: visit.establishmentLabel,
           establishmentId: visit.establishmentId,
           visitDate: visit.visitDate,
           observation: visit.observation,
           products: visit.products,
-          beforeImages: visit.beforeImages,
-          afterImages: visit.afterImages,
         }}
       />
     </main>

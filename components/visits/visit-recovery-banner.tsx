@@ -4,7 +4,6 @@ import { History } from 'lucide-react';
 
 type VisitRecoveryBannerProps = {
   savedAt: number;
-  photoCount: number;
   isBusy?: boolean;
   onRestore: () => void;
   onDiscard: () => void;
@@ -27,7 +26,6 @@ function formatSavedAt(savedAt: number) {
 
 export function VisitRecoveryBanner({
   savedAt,
-  photoCount,
   isBusy = false,
   onRestore,
   onDiscard,
@@ -47,8 +45,7 @@ export function VisitRecoveryBanner({
         <div className="flex-1">
           <p className="font-semibold text-white">Você tem uma visita não enviada neste aparelho</p>
           <p className="mt-1 text-sm text-white/75">
-            {formattedSavedAt ? `Salva automaticamente em ${formattedSavedAt}` : 'Salva automaticamente'}
-            {photoCount > 0 ? `, com ${photoCount} ${photoCount === 1 ? 'foto' : 'fotos'}.` : '.'}
+            {formattedSavedAt ? `Salva automaticamente em ${formattedSavedAt}.` : 'Salva automaticamente.'}
           </p>
         </div>
       </div>

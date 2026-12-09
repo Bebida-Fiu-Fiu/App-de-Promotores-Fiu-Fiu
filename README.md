@@ -14,7 +14,7 @@ PWA para promotores e comerciais da Fiu Fiu registrarem visitas em lojas, contro
 
 ## Arquitetura em uma frase
 
-O Next roda no servidor como **BFF**: as páginas e Server Actions leem a sessão dos cookies, chamam a `fiu-fiu-api` com o token do usuário e normalizam as respostas. O navegador só fala com o Next e, no upload de fotos, com URLs S3 pré-assinadas.
+O Next roda no servidor como **BFF**: as páginas e Server Actions leem a sessão dos cookies, chamam a `fiu-fiu-api` com o token do usuário e normalizam as respostas. O navegador só fala com o Next.
 
 ## Funcionalidades
 
@@ -23,7 +23,7 @@ O Next roda no servidor como **BFF**: as páginas e Server Actions leem a sessã
 | todos | `/login`, `/promotor/signin`, `/signup`, `/forgot-password` | Login, cadastro e recuperação de senha em 3 etapas (e-mail → código de 6 dígitos → nova senha) |
 | promotor | `/checkin` | Registro semanal de quilometragem com foto (semana de domingo a sábado, fuso de São Paulo). Pulado se já houver registro na semana. |
 | promotor | `/promotor` | Lista paginada das visitas |
-| promotor | `/visitas/nova`, `/visitas/[id]`, `/visitas/[id]/editar` | Cadastro de visita com produtos, validade, observação e fotos antes/depois. Suporta rascunho, cópia do resumo e exclusão de rascunho. |
+| promotor | `/visitas/nova`, `/visitas/[id]`, `/visitas/[id]/editar` | Cadastro de visita com produtos, validade e observação, sem fotos (FIUFIU-69; visitas antigas continuam mostrando as fotos que já têm). Suporta rascunho, cópia do resumo e exclusão de rascunho. |
 | ambos | `/agenda`, `/agenda/novo` | Lojas atendidas com frequência de visita e status (em dia, prazo próximo, vencido, primeira visita). O comercial vê todos os promotores e pode editar. |
 | comercial | `/comercial`, `/comercial/novo`, `/comercial/[id]`, `/comercial/[id]/editar` | Cadastro e relatório de clientes comerciais |
 
@@ -37,7 +37,7 @@ components/             UI por domínio: auth, home, agenda, visits, commercial,
 lib/actions.ts          Server Actions
 lib/api/                Cliente HTTP da fiu-fiu-api e normalizadores (promotor, comercial)
 lib/auth.ts             Sessão em cookies httpOnly
-lib/*.ts                Regras de domínio (agenda, imagens, quilometragem, cópia de visita)
+lib/*.ts                Regras de domínio (agenda, quilometragem, cópia de visita)
 types/                  Tipos compartilhados
 tests/                  Testes Vitest (espelham lib/ e components/) e tests/e2e/ (Playwright)
 database/               SQL histórico (o schema atual vive na fiu-fiu-api)

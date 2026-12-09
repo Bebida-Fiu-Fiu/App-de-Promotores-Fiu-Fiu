@@ -7,7 +7,6 @@ import type {
   PromotorProfile,
   PromotorVisitListPage,
   PromotorVisit,
-  PromotorVisitImageArrayInput,
   PromotorVisitPayload,
   PromotorVisitProduct,
 } from '@/types/promotor';
@@ -350,36 +349,10 @@ function getCurrentIsoDate() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function normalizeImageInputArray(value: PromotorVisitPayload['beforeImages'] | PromotorVisitPayload['afterImages']) {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return value.filter((item) => {
-    if (typeof item === 'string') {
-      return Boolean(item.trim());
-    }
-
-    return isRecord(item);
-  });
-}
-
-function resolveImageArrayPayload(
-  images: PromotorVisitPayload['beforeImages'] | PromotorVisitPayload['afterImages']
-): PromotorVisitImageArrayInput | undefined {
-  const normalizedImages = normalizeImageInputArray(images);
-
-  if (normalizedImages.length > 0) {
-    return normalizedImages;
-  }
-
-  return undefined;
-}
-
+// FIUFIU-69: sem `beforeImages`/`afterImages`. A API grava visita nova sem fotos e,
+// numa edição, mantém as fotos que a visita antiga já tinha.
 function buildPromotorVisitApiPayload(payload: PromotorVisitPayload) {
   const fallbackVisitDate = payload.visitDate ?? getCurrentIsoDate();
-  const beforeImages = resolveImageArrayPayload(payload.beforeImages);
-  const afterImages = resolveImageArrayPayload(payload.afterImages);
 
   return {
     establishmentId: payload.establishment ?? undefined,
@@ -398,8 +371,6 @@ function buildPromotorVisitApiPayload(payload: PromotorVisitPayload) {
         return /^\d{4}-\d{2}-\d{2}$/.test(product.expirationDate) ? product.expirationDate : fallbackVisitDate;
       })(),
     })),
-    beforeImages,
-    afterImages,
     observation: payload.observation ?? undefined,
     isDraft: payload.isDraft ?? undefined,
   };

@@ -2,50 +2,29 @@
  * Cópia local (IndexedDB) do formulário de visita, para não perder o que o
  * promotor preencheu se a aba fechar ou o sinal cair.
  *
- * Dois object stores:
- * - `forms`: um registro por formulário (campos, cliente selecionado e a lista
- *   de fotos de cada galeria, só com referências).
- * - `images`: o conteúdo das fotos ainda não enviadas, uma por registro.
- *   Cada foto é gravada uma vez só; salvamentos seguintes só gravam fotos novas
- *   e apagam as que saíram do formulário.
- *
- * As fotos são guardadas como ArrayBuffer (e não Blob/File) porque versões
- * antigas do Safari no iOS falham ao guardar Blob no IndexedDB.
+ * Um object store, `forms`: um registro por formulário (campos e cliente
+ * selecionado). Desde a FIUFIU-69 o formulário não tem fotos, então nada de
+ * imagem é guardado no aparelho. A versão 2 do banco apaga o store `images`
+ * da versão 1, liberando as fotos que já estavam salvas nos aparelhos.
  */
 
 const DEFAULT_DB_NAME = 'fiu-fiu-visit-form';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const FORMS_STORE = 'forms';
-const IMAGES_STORE = 'images';
-const IMAGES_BY_FORM_INDEX = 'formKey';
+/** Store da versão 1, com as fotos ainda não enviadas. Só existe para ser apagado. */
+const LEGACY_IMAGES_STORE = 'images';
 
 /** Muda quando o formato salvo deixa de ser compatível; cópias antigas são ignoradas. */
 export const VISIT_FORM_SNAPSHOT_VERSION = 1;
 
-export type VisitFormImageInput = {
-  id: string;
-  /** URL de uma foto que já está no servidor; `null` para foto nova. */
-  existingValue: string | null;
-  /** Arquivo de uma foto ainda não enviada; `null` para foto já salva. */
-  file: File | null;
-};
-
 export type VisitFormSnapshot<TValues, TClient> = {
   values: TValues;
   selectedClient: TClient | null;
-  beforeImages: VisitFormImageInput[];
-  afterImages: VisitFormImageInput[];
 };
 
 export type StoredVisitFormSnapshot<TValues, TClient> = VisitFormSnapshot<TValues, TClient> & {
   /** Momento do último salvamento local (ms desde epoch). */
   savedAt: number;
-};
-
-type StoredImageRef = {
-  id: string;
-  existingValue: string | null;
-  hasFile: boolean;
 };
 
 type FormRecord = {
@@ -54,19 +33,6 @@ type FormRecord = {
   savedAt: number;
   values: unknown;
   selectedClient: unknown;
-  beforeImages: StoredImageRef[];
-  afterImages: StoredImageRef[];
-};
-
-type ImageRecord = {
-  /** `${formKey}::${imageId}`, para a mesma foto não colidir entre formulários. */
-  storageId: string;
-  formKey: string;
-  imageId: string;
-  data: ArrayBuffer;
-  name: string;
-  type: string;
-  lastModified: number;
 };
 
 export type VisitFormStorage = {
@@ -109,46 +75,6 @@ function transactionDone(transaction: IDBTransaction) {
   });
 }
 
-function getImageStorageId(formKey: string, imageId: string) {
-  return `${formKey}::${imageId}`;
-}
-
-function toImageRefs(images: VisitFormImageInput[]): StoredImageRef[] {
-  return images.map((image) => ({
-    id: image.id,
-    existingValue: image.existingValue,
-    hasFile: Boolean(image.file),
-  }));
-}
-
-function toLoadedImages(refs: StoredImageRef[], recordsById: Map<string, ImageRecord>): VisitFormImageInput[] {
-  const images: VisitFormImageInput[] = [];
-
-  for (const ref of refs) {
-    if (!ref.hasFile) {
-      if (ref.existingValue) {
-        images.push({ id: ref.id, existingValue: ref.existingValue, file: null });
-      }
-      continue;
-    }
-
-    const record = recordsById.get(ref.id);
-
-    // Foto sem conteúdo salvo (gravação interrompida): melhor perder a foto que quebrar a recuperação.
-    if (!record) {
-      continue;
-    }
-
-    images.push({
-      id: ref.id,
-      existingValue: ref.existingValue,
-      file: new File([record.data], record.name, { type: record.type, lastModified: record.lastModified }),
-    });
-  }
-
-  return images;
-}
-
 function resolveIndexedDB(option: IDBFactory | null | undefined) {
   if (option !== undefined) {
     return option;
@@ -189,9 +115,9 @@ export function createVisitFormStorage(options: VisitFormStorageOptions = {}): V
             db.createObjectStore(FORMS_STORE, { keyPath: 'key' });
           }
 
-          if (!db.objectStoreNames.contains(IMAGES_STORE)) {
-            const imagesStore = db.createObjectStore(IMAGES_STORE, { keyPath: 'storageId' });
-            imagesStore.createIndex(IMAGES_BY_FORM_INDEX, 'formKey', { unique: false });
+          // Versão 1 guardava fotos; os campos (store `forms`) continuam recuperáveis.
+          if (db.objectStoreNames.contains(LEGACY_IMAGES_STORE)) {
+            db.deleteObjectStore(LEGACY_IMAGES_STORE);
           }
         };
         request.onsuccess = () => {
@@ -223,70 +149,20 @@ export function createVisitFormStorage(options: VisitFormStorageOptions = {}): V
     return result;
   };
 
-  const getStoredImageIds = async (db: IDBDatabase, key: string) => {
-    const transaction = db.transaction(IMAGES_STORE, 'readonly');
-    const done = transactionDone(transaction);
-    const index = transaction.objectStore(IMAGES_STORE).index(IMAGES_BY_FORM_INDEX);
-    const storageIds = (await requestToPromise(index.getAllKeys(IDBKeyRange.only(key)))) as string[];
-    await done;
-
-    return new Set(storageIds);
-  };
-
   const save: VisitFormStorage['save'] = (key, snapshot) =>
     enqueue(async () => {
       const db = await openDatabase();
-      const storedIds = await getStoredImageIds(db, key);
-      const allImages = [...snapshot.beforeImages, ...snapshot.afterImages];
-      const currentIds = new Set(allImages.filter((image) => image.file).map((image) => getImageStorageId(key, image.id)));
-
-      // Lê os arquivos antes de abrir a transação de escrita: uma transação do
-      // IndexedDB fecha sozinha se esperarmos uma Promise que não seja dela.
-      const newImageRecords: ImageRecord[] = [];
-
-      for (const image of allImages) {
-        if (!image.file) {
-          continue;
-        }
-
-        const storageId = getImageStorageId(key, image.id);
-
-        if (storedIds.has(storageId)) {
-          continue;
-        }
-
-        newImageRecords.push({
-          storageId,
-          formKey: key,
-          imageId: image.id,
-          data: await image.file.arrayBuffer(),
-          name: image.file.name,
-          type: image.file.type,
-          lastModified: image.file.lastModified,
-        });
-      }
-
       const formRecord: FormRecord = {
         key,
         version: VISIT_FORM_SNAPSHOT_VERSION,
         savedAt: now(),
         values: snapshot.values,
         selectedClient: snapshot.selectedClient,
-        beforeImages: toImageRefs(snapshot.beforeImages),
-        afterImages: toImageRefs(snapshot.afterImages),
       };
 
-      const transaction = db.transaction([FORMS_STORE, IMAGES_STORE], 'readwrite');
+      const transaction = db.transaction(FORMS_STORE, 'readwrite');
       const done = transactionDone(transaction);
-      const imagesStore = transaction.objectStore(IMAGES_STORE);
-
       transaction.objectStore(FORMS_STORE).put(formRecord);
-      newImageRecords.forEach((record) => imagesStore.put(record));
-      storedIds.forEach((storageId) => {
-        if (!currentIds.has(storageId)) {
-          imagesStore.delete(storageId);
-        }
-      });
 
       await done;
     });
@@ -294,13 +170,9 @@ export function createVisitFormStorage(options: VisitFormStorageOptions = {}): V
   const load: VisitFormStorage['load'] = <TValues, TClient>(key: string) =>
     enqueue(async () => {
       const db = await openDatabase();
-      const transaction = db.transaction([FORMS_STORE, IMAGES_STORE], 'readonly');
+      const transaction = db.transaction(FORMS_STORE, 'readonly');
       const done = transactionDone(transaction);
-      const formRequest = requestToPromise(transaction.objectStore(FORMS_STORE).get(key));
-      const imagesRequest = requestToPromise(
-        transaction.objectStore(IMAGES_STORE).index(IMAGES_BY_FORM_INDEX).getAll(IDBKeyRange.only(key))
-      );
-      const [formRecord, imageRecords] = await Promise.all([formRequest, imagesRequest]);
+      const formRecord = await requestToPromise(transaction.objectStore(FORMS_STORE).get(key));
       await done;
 
       const record = formRecord as FormRecord | undefined;
@@ -309,30 +181,19 @@ export function createVisitFormStorage(options: VisitFormStorageOptions = {}): V
         return null;
       }
 
-      const recordsById = new Map((imageRecords as ImageRecord[]).map((image) => [image.imageId, image]));
-
       return {
         savedAt: record.savedAt,
         values: record.values as TValues,
         selectedClient: (record.selectedClient ?? null) as TClient | null,
-        beforeImages: toLoadedImages(record.beforeImages, recordsById),
-        afterImages: toLoadedImages(record.afterImages, recordsById),
       } satisfies StoredVisitFormSnapshot<TValues, TClient>;
     });
 
   const clear: VisitFormStorage['clear'] = (key) =>
     enqueue(async () => {
       const db = await openDatabase();
-      const transaction = db.transaction([FORMS_STORE, IMAGES_STORE], 'readwrite');
+      const transaction = db.transaction(FORMS_STORE, 'readwrite');
       const done = transactionDone(transaction);
-      const imagesStore = transaction.objectStore(IMAGES_STORE);
-
       transaction.objectStore(FORMS_STORE).delete(key);
-      const keysRequest = imagesStore.index(IMAGES_BY_FORM_INDEX).getAllKeys(IDBKeyRange.only(key));
-      // Apaga dentro do próprio callback, com a transação ainda ativa.
-      keysRequest.onsuccess = () => {
-        (keysRequest.result as string[]).forEach((storageId) => imagesStore.delete(storageId));
-      };
 
       await done;
     });

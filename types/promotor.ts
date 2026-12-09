@@ -5,14 +5,6 @@ export type PromotorVisitProduct = {
   expirationDate: string;
 };
 
-export type PromotorVisitImageUpload = {
-  filename: string;
-  contentType: string;
-  base64: string;
-};
-
-export type PromotorVisitImageArrayInput = Array<string | PromotorVisitImageUpload>;
-
 import type { OpaqueId } from '@/types/auth';
 
 export type { OpaqueId } from '@/types/auth';
@@ -86,8 +78,6 @@ export type PromotorVisitPayload = {
   establishment?: OpaqueId | null;
   visitDate?: string | null;
   products: PromotorVisitProduct[];
-  beforeImages?: PromotorVisitImageArrayInput;
-  afterImages?: PromotorVisitImageArrayInput;
   observation?: string | null;
   isDraft?: boolean;
 };

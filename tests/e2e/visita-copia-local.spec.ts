@@ -5,37 +5,27 @@ import { expect, login, test } from './fixtures';
 // Promotor usa o app no celular, em campo.
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-// PNG 1x1 transparente.
-const PHOTO = {
-  name: 'antes.png',
-  mimeType: 'image/png',
-  buffer: Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
-    'base64'
-  ),
-};
-
-/** Quantos formulários e fotos estão gravados no IndexedDB do aparelho. */
+/** Quantos formulários estão gravados no IndexedDB do aparelho, e quais object stores o banco tem. */
 function readLocalCopy(page: Page) {
   return page.evaluate(async () => {
     const databases = await indexedDB.databases();
 
     // Não abre o banco antes do app: abrir cria um banco vazio, sem os object stores.
     if (!databases.some((database) => database.name === 'fiu-fiu-visit-form')) {
-      return { forms: 0, images: 0 };
+      return { forms: 0, stores: [] as string[] };
     }
 
-    return new Promise<{ forms: number; images: number }>((resolve, reject) => {
+    return new Promise<{ forms: number; stores: string[] }>((resolve, reject) => {
       const request = indexedDB.open('fiu-fiu-visit-form');
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
         const db = request.result;
-        const transaction = db.transaction(['forms', 'images'], 'readonly');
+        const transaction = db.transaction('forms', 'readonly');
         const forms = transaction.objectStore('forms').count();
-        const images = transaction.objectStore('images').count();
         transaction.oncomplete = () => {
+          const stores = Array.from(db.objectStoreNames);
           db.close();
-          resolve({ forms: forms.result, images: images.result });
+          resolve({ forms: forms.result, stores });
         };
       };
     });
@@ -48,15 +38,14 @@ async function openNewVisit(page: Page) {
   await page.waitForLoadState('networkidle');
 }
 
-async function fillVisitWithPhoto(page: Page) {
+async function fillVisit(page: Page) {
   await page.locator('#observation').fill('Faltando etiqueta de preço na gôndola.');
   await page.getByRole('button', { name: 'Adicionar produto' }).click();
   await page.locator('select').first().selectOption('ICE Cajalemon');
   await page.locator('input[type="number"]').first().fill('4');
-  await page.locator('#before-images-input').setInputFiles(PHOTO);
-  await expect(page.getByText('Nova foto')).toHaveCount(1);
 
-  await expect.poll(() => readLocalCopy(page)).toEqual({ forms: 1, images: 1 });
+  // FIUFIU-69: só os campos ficam no aparelho; não existe mais store de fotos.
+  await expect.poll(() => readLocalCopy(page)).toEqual({ forms: 1, stores: ['forms'] });
 }
 
 test.describe('Cópia local do formulário de visita', () => {
@@ -65,9 +54,9 @@ test.describe('Cópia local do formulário de visita', () => {
     await page.waitForURL('/promotor');
   });
 
-  test('fechar e reabrir a aba recupera campos e fotos', async ({ page, context }) => {
+  test('fechar e reabrir a aba recupera os campos', async ({ page, context }) => {
     await openNewVisit(page);
-    await fillVisitWithPhoto(page);
+    await fillVisit(page);
 
     await page.close();
     const reopened = await context.newPage();
@@ -75,7 +64,7 @@ test.describe('Cópia local do formulário de visita', () => {
 
     const banner = reopened.getByRole('region', { name: 'Visita não enviada encontrada' });
     await expect(banner).toBeVisible();
-    await expect(banner).toContainText('com 1 foto.');
+    await expect(banner).not.toContainText('foto');
 
     await banner.getByRole('button', { name: 'Continuar de onde parou' }).click();
 
@@ -83,17 +72,11 @@ test.describe('Cópia local do formulário de visita', () => {
     await expect(reopened.locator('#observation')).toHaveValue('Faltando etiqueta de preço na gôndola.');
     await expect(reopened.locator('select').first()).toHaveValue('ICE Cajalemon');
     await expect(reopened.locator('input[type="number"]').first()).toHaveValue('4');
-    await expect(reopened.getByText('Nova foto')).toHaveCount(1);
-    await expect(reopened.getByRole('img', { name: 'Antes 1' })).toHaveAttribute('src', /^blob:/);
-    // A foto restaurada precisa carregar de verdade, não só ter um src.
-    await expect
-      .poll(() => reopened.getByRole('img', { name: 'Antes 1' }).evaluate((image: HTMLImageElement) => image.naturalWidth))
-      .toBe(1);
   });
 
   test('descartar começa um formulário vazio e apaga a cópia do aparelho', async ({ page }) => {
     await openNewVisit(page);
-    await fillVisitWithPhoto(page);
+    await fillVisit(page);
 
     page.once('dialog', (dialog) => dialog.accept());
     await page.reload();
@@ -105,7 +88,7 @@ test.describe('Cópia local do formulário de visita', () => {
     await expect(banner).toHaveCount(0);
     await expect(page.locator('#observation')).toHaveValue('');
     await expect(page.getByText('Nenhum produto adicionado ainda.')).toBeVisible();
-    await expect.poll(() => readLocalCopy(page)).toEqual({ forms: 0, images: 0 });
+    await expect.poll(async () => (await readLocalCopy(page)).forms).toBe(0);
 
     await page.reload();
     await page.waitForLoadState('networkidle');
@@ -137,7 +120,7 @@ test.describe('Cópia local do formulário de visita', () => {
 
     // Maior que o intervalo do salvamento automático.
     await page.waitForTimeout(1500);
-    expect(await readLocalCopy(page)).toEqual({ forms: 0, images: 0 });
+    expect((await readLocalCopy(page)).forms).toBe(0);
 
     await page.getByRole('link', { name: /Voltar/ }).first().click();
     await expect(page).not.toHaveURL(/editar/);

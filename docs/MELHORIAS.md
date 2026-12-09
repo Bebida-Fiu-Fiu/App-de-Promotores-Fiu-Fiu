@@ -54,7 +54,6 @@ Comparação com o `serverless.yml` da API (commit `82e4190`):
 
 ### 4. ✅ Erros de tipo nos testes (resolvido em FIUFIU-31)
 
-- `tests/lib/file-utils.test.ts` não importa `describe/it/expect`. Importar de `vitest` ou adicionar `"types": ["vitest/globals"]` ao `tsconfig`.
 - `tests/lib/actions.test.ts:153` chama `searchClients({ clientName })`. O tipo de entrada deveria ser `z.input<typeof clientSearchSchema>` em vez de `z.infer` (os campos têm `default`).
 - `tests/lib/api-client.test.ts:48` usa `toMatchObject` sobre um tipo que exige todos os campos. Basta tipar o objeto esperado de forma parcial.
 
@@ -86,7 +85,7 @@ Comparação com o `serverless.yml` da API (commit `82e4190`):
 
 ### Arquivos grandes
 
-19. `components/visits/new-visit-form.tsx` (~1700 linhas) pode ser dividido em `client-search`, `product-list`, `image-gallery-field` e `visit-submit` (lógica de upload).
+19. `components/visits/new-visit-form.tsx` (~1250 linhas) pode ser dividido em `client-search`, `product-list` e `visit-submit`.
 20. `lib/actions.ts` (~1200 linhas) pode ser dividido por domínio em `lib/actions/{auth,visits,agenda,commercial,mileage}.ts`, cada um com `'use server'`.
 
 ### Código morto

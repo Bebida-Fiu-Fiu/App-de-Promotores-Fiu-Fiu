@@ -392,8 +392,6 @@ describe('actions flows', () => {
           expirationDate: '2026-06-10',
         },
       ],
-      beforeImages: [],
-      afterImages: [],
       observation: 'Cadastro via teste',
       isDraft: false,
     });
@@ -411,6 +409,10 @@ describe('actions flows', () => {
         isDraft: false,
       })
     );
+    // FIUFIU-69: a visita vai sem fotos.
+    const [, sentPayload] = createPromotorVisit.mock.calls[0];
+    expect(sentPayload).not.toHaveProperty('beforeImages');
+    expect(sentPayload).not.toHaveProperty('afterImages');
     expect(revalidatePath).toHaveBeenCalledWith('/visitas/nova');
   });
 
@@ -431,8 +433,6 @@ describe('actions flows', () => {
       establishment: 999,
       visitDate: '2026-05-20',
       products: [],
-      beforeImages: [],
-      afterImages: [],
       observation: null,
       isDraft: false,
     });
@@ -469,8 +469,6 @@ describe('actions flows', () => {
           expirationDate: 'indefinido',
         },
       ],
-      beforeImages: [],
-      afterImages: [],
       observation: 'Rascunho',
       isDraft: true,
     });

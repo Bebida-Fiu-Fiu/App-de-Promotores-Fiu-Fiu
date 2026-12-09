@@ -241,6 +241,9 @@ describe('promotor api', () => {
     expect(parsedBody.visitDate).toBe('2026-05-20');
     expect(parsedBody).not.toHaveProperty('beforeImage');
     expect(parsedBody).not.toHaveProperty('afterImage');
+    // FIUFIU-69: visita sem fotos; sem os campos, a API não apaga fotos de visitas antigas.
+    expect(parsedBody).not.toHaveProperty('beforeImages');
+    expect(parsedBody).not.toHaveProperty('afterImages');
   });
 
   it('keeps indefinido as expirationDate when creating a visit', async () => {

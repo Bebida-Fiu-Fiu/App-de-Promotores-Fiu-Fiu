@@ -20,7 +20,6 @@ export const MESSAGES = {
   visit: {
     saveFailed: 'Não foi possível salvar a visita.',
     invalid: 'Visita inválida.',
-    uploadPrepareFailed: 'Não foi possível preparar o upload das imagens.',
     draftSaveFailed: 'Não foi possível salvar o rascunho.',
     draftDeleteFailed: 'Não foi possível excluir o rascunho.',
     draftDeleted: 'Rascunho excluído com sucesso.',

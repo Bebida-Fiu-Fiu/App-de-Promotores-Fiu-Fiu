@@ -23,6 +23,16 @@ const DEFAULT_CONTROL = { visitsStatus: 200, agendaPatchRouteExists: true };
 const dateKey = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(date);
 const daysAgo = (days) => dateKey(new Date(Date.now() - days * 86_400_000));
 
+// Visita registrada antes da FIUFIU-69, quando o formulário ainda pedia fotos.
+// Arquivos servidos pelo próprio app (public/), para a página carregar sem erro de rede.
+const LEGACY_PHOTO_VISIT_ID = 1005; // repetido em tests/e2e/visita-sem-fotos.spec.ts
+// Produto do catálogo real, para a visita passar na validação do formulário ao ser editada.
+const LEGACY_PHOTOS = {
+  beforeImages: ['/icon-192.png'],
+  afterImages: ['/logo.svg'],
+  products: [{ name: 'Cajazinha', quantity: 6, unit: 'unidade', expirationDate: 'indefinido' }],
+};
+
 function initialVisits() {
   // 23 visitas da Ana, mais recentes primeiro: as 2 primeiras são rascunhos.
   return Array.from({ length: 23 }, (_, index) => ({
@@ -38,9 +48,37 @@ function initialVisits() {
       { name: 'Produto A', quantity: 12, unit: 'un', expirationDate: daysAgo(-60) },
       { name: 'Produto B', quantity: 4, unit: 'cx', expirationDate: 'indefinido' },
     ],
-    beforeImages: [],
-    afterImages: [],
+    ...(1000 + 23 - index === LEGACY_PHOTO_VISIT_ID ? LEGACY_PHOTOS : { beforeImages: [], afterImages: [] }),
   }));
+}
+
+/**
+ * O app manda a visita como multipart, com o JSON no campo `payload` (igual à fiu-fiu-api,
+ * `normalizeVisitPayload`). Devolve esse JSON, ou o próprio corpo se já vier em JSON.
+ */
+function readVisitPayload(body) {
+  if (typeof body !== 'string') return body ?? {};
+  const match = body.match(/name="payload"\r?\n\r?\n([\s\S]*?)\r?\n--/);
+  try {
+    return match ? JSON.parse(match[1]) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Igual à fiu-fiu-api: campos de foto são opcionais; ausentes, não mexem nas fotos salvas. */
+function applyVisitPayload(visit, payload) {
+  const { establishment, establishmentId, visitDate, products, observation, isDraft } = payload;
+  Object.assign(visit, {
+    ...(establishment ?? establishmentId) !== undefined && { establishmentId: establishment ?? establishmentId },
+    ...(visitDate !== undefined && { visitDate }),
+    ...(products !== undefined && { products }),
+    ...(observation !== undefined && { observation }),
+    ...(isDraft !== undefined && { isDraft }),
+    ...(payload.beforeImages !== undefined && { beforeImages: payload.beforeImages ?? [] }),
+    ...(payload.afterImages !== undefined && { afterImages: payload.afterImages ?? [] }),
+  });
+  return visit;
 }
 
 function initialStores() {
@@ -149,7 +187,23 @@ function route(method, path, body, req, url) {
     return visible ? [200, { visit }] : [404, { message: 'Visit not found' }];
   }
 
+  if (path === '/promotor/visit' && method === 'POST') {
+    const id = Math.max(0, ...state.visits.map((visit) => visit.id)) + 1;
+    const visit = applyVisitPayload(
+      { id, promotorId: user.id, establishment: 'Loja da visita nova', canEdit: true, isDraft: false, observation: null, products: [], beforeImages: [], afterImages: [] },
+      readVisitPayload(body)
+    );
+    state.visits.unshift(visit);
+    return [201, { visit }];
+  }
+
   match = path.match(/^\/promotor\/visit\/(\d+)$/);
+  if (match && method === 'PUT') {
+    const visit = state.visits.find((item) => item.id === Number(match[1]) && item.promotorId === user.id);
+    if (!visit) return [404, { message: 'Visit not found' }];
+    return [200, { visit: applyVisitPayload(visit, readVisitPayload(body)) }];
+  }
+
   if (match && method === 'DELETE') {
     const index = state.visits.findIndex((item) => item.id === Number(match[1]));
     if (index === -1) return [404, { message: 'Visit not found' }];

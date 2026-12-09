@@ -143,19 +143,13 @@ const visitProductSchema = z.object({
   ),
 });
 
-const visitImageSchema = z.object({
-  filename: z.string().trim().min(1),
-  contentType: z.string().trim().min(1),
-  base64: z.string().trim().min(1),
-});
-
+// FIUFIU-69: visitas não levam foto. Sem `beforeImages`/`afterImages` no payload, a API
+// grava a visita nova sem imagens e, numa edição, mantém as fotos de visitas antigas.
 const visitSchema = z.object({
   establishment: z.union([z.string().min(1), z.number().int().nonnegative()]).nullable().optional(),
   visitDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   products: z.array(visitProductSchema).optional().default([]),
   isDraft: z.boolean().optional(),
-  beforeImages: z.array(z.union([z.string().trim(), visitImageSchema])).optional(),
-  afterImages: z.array(z.union([z.string().trim(), visitImageSchema])).optional(),
   observation: z.string().trim().nullable().optional(),
 }).superRefine((visit, ctx) => {
   if (!visit.visitDate) {
@@ -718,8 +712,6 @@ export async function createVisit(data: z.infer<typeof visitSchema>, visitId?: n
       establishment: validation.data.establishment,
       visitDate: validation.data.visitDate,
       products: validation.data.products,
-      beforeImages: validation.data.beforeImages ?? [],
-      afterImages: validation.data.afterImages ?? [],
       observation: validation.data.observation ?? null,
       isDraft: false,
     };
@@ -780,8 +772,6 @@ export async function saveVisitDraft(
       establishment: validation.data.establishment ?? null,
       visitDate: validation.data.visitDate ?? null,
       products: draftProducts,
-      beforeImages: validation.data.beforeImages ?? [],
-      afterImages: validation.data.afterImages ?? [],
       observation: validation.data.observation ?? null,
       isDraft: true,
     };

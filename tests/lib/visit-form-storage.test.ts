@@ -6,7 +6,6 @@ import {
   createDebouncedTask,
   createVisitFormStorage,
   getVisitFormStorageKey,
-  type VisitFormImageInput,
   type VisitFormSnapshot,
 } from '@/lib/visit-form-storage';
 
@@ -20,18 +19,7 @@ type Values = {
 type Client = { id: string; client_name: string };
 
 const KEY = getVisitFormStorageKey('ana@teste.local');
-
-function makeFile(content: string, name = 'foto.jpg', type = 'image/jpeg') {
-  return new File([content], name, { type, lastModified: 1_700_000_000_000 });
-}
-
-function newImage(id: string, content: string): VisitFormImageInput {
-  return { id, existingValue: null, file: makeFile(content, `${id}.jpg`) };
-}
-
-function savedImage(id: string, url: string): VisitFormImageInput {
-  return { id, existingValue: url, file: null };
-}
+const DB_NAME = 'fiu-fiu-visit-form';
 
 function makeSnapshot(overrides: Partial<VisitFormSnapshot<Values, Client>> = {}): VisitFormSnapshot<Values, Client> {
   return {
@@ -42,8 +30,6 @@ function makeSnapshot(overrides: Partial<VisitFormSnapshot<Values, Client>> = {}
       products: [{ name: 'ICE Cajalemon', quantity: 3, unit: 'pack', expirationDate: '10/05/2027' }],
     },
     selectedClient: { id: '42', client_name: 'Mercado Teste' },
-    beforeImages: [],
-    afterImages: [],
     ...overrides,
   };
 }
@@ -55,20 +41,47 @@ function setup(now = () => 1_763_380_800_000) {
   return { factory, storage };
 }
 
-async function countImageRecords(factory: IDBFactory) {
-  const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = factory.open('fiu-fiu-visit-form');
+function openRaw(factory: IDBFactory, version?: number, onUpgrade?: (db: IDBDatabase) => void) {
+  return new Promise<IDBDatabase>((resolve, reject) => {
+    const request = version === undefined ? factory.open(DB_NAME) : factory.open(DB_NAME, version);
+    request.onupgradeneeded = () => onUpgrade?.(request.result);
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
-  const count = await new Promise<number>((resolve, reject) => {
-    const request = db.transaction('images', 'readonly').objectStore('images').count();
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+}
+
+/** Cria o banco como a versão 1 (FIUFIU-34) deixava: formulário + fotos no store `images`. */
+async function seedVersion1Database(factory: IDBFactory) {
+  const db = await openRaw(factory, 1, (upgradeDb) => {
+    upgradeDb.createObjectStore('forms', { keyPath: 'key' });
+    const images = upgradeDb.createObjectStore('images', { keyPath: 'storageId' });
+    images.createIndex('formKey', 'formKey', { unique: false });
+  });
+
+  await new Promise<void>((resolve, reject) => {
+    const transaction = db.transaction(['forms', 'images'], 'readwrite');
+    transaction.objectStore('forms').put({
+      key: KEY,
+      version: 1,
+      savedAt: 1_700_000_000_000,
+      values: makeSnapshot().values,
+      selectedClient: makeSnapshot().selectedClient,
+      beforeImages: [{ id: 'a', existingValue: null, hasFile: true }],
+      afterImages: [],
+    });
+    transaction.objectStore('images').put({
+      storageId: `${KEY}::a`,
+      formKey: KEY,
+      imageId: 'a',
+      data: new ArrayBuffer(8),
+      name: 'a.jpg',
+      type: 'image/jpeg',
+      lastModified: 1,
+    });
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
   });
   db.close();
-
-  return count;
 }
 
 describe('getVisitFormStorageKey', () => {
@@ -97,104 +110,64 @@ describe('createVisitFormStorage', () => {
     expect(loaded).toEqual({ ...snapshot, savedAt: 1_763_380_800_000 });
   });
 
-  it('recupera as fotos não enviadas com conteúdo, nome e tipo, na ordem certa', async () => {
+  it('um salvamento novo substitui o anterior', async () => {
     const { storage } = setup();
-    const before = [newImage('a', 'conteudo-a'), savedImage('b', 'https://cdn.teste/b.jpg'), newImage('c', 'conteudo-c')];
-    const after = [newImage('d', 'conteudo-d')];
 
-    await storage.save(KEY, makeSnapshot({ beforeImages: before, afterImages: after }));
-    const loaded = await storage.load<Values, Client>(KEY);
+    await storage.save(KEY, makeSnapshot());
+    await storage.save(KEY, makeSnapshot({ values: { ...makeSnapshot().values, observation: 'nova' } }));
 
-    expect(loaded?.beforeImages.map((image) => image.id)).toEqual(['a', 'b', 'c']);
-    expect(loaded?.beforeImages[1]).toEqual({ id: 'b', existingValue: 'https://cdn.teste/b.jpg', file: null });
-
-    const restoredFile = loaded?.beforeImages[0].file;
-    expect(restoredFile).toBeInstanceOf(File);
-    expect(restoredFile?.name).toBe('a.jpg');
-    expect(restoredFile?.type).toBe('image/jpeg');
-    expect(restoredFile?.lastModified).toBe(1_700_000_000_000);
-    expect(await restoredFile?.text()).toBe('conteudo-a');
-    expect(await loaded?.afterImages[0].file?.text()).toBe('conteudo-d');
-  });
-
-  it('não regrava fotos que já estão salvas', async () => {
-    const { storage } = setup();
-    const image = newImage('a', 'conteudo-a');
-    const readSpy = vi.spyOn(image.file as File, 'arrayBuffer');
-
-    await storage.save(KEY, makeSnapshot({ beforeImages: [image] }));
-    await storage.save(KEY, makeSnapshot({ beforeImages: [image], values: { ...makeSnapshot().values, observation: 'nova' } }));
-
-    expect(readSpy).toHaveBeenCalledTimes(1);
     expect((await storage.load<Values, Client>(KEY))?.values.observation).toBe('nova');
-  });
-
-  it('apaga do aparelho a foto removida do formulário', async () => {
-    const { factory, storage } = setup();
-    const first = newImage('a', 'conteudo-a');
-    const second = newImage('b', 'conteudo-b');
-
-    await storage.save(KEY, makeSnapshot({ beforeImages: [first, second] }));
-    expect(await countImageRecords(factory)).toBe(2);
-
-    await storage.save(KEY, makeSnapshot({ beforeImages: [second] }));
-
-    expect(await countImageRecords(factory)).toBe(1);
-    expect((await storage.load<Values, Client>(KEY))?.beforeImages.map((image) => image.id)).toEqual(['b']);
   });
 
   it('mantém formulários de chaves diferentes separados', async () => {
     const { storage } = setup();
     const otherKey = getVisitFormStorageKey('ana@teste.local', 7);
 
-    await storage.save(KEY, makeSnapshot({ beforeImages: [newImage('a', 'nova-visita')] }));
-    await storage.save(otherKey, makeSnapshot({ beforeImages: [newImage('a', 'edicao')] }));
+    await storage.save(KEY, makeSnapshot());
+    await storage.save(otherKey, makeSnapshot({ values: { ...makeSnapshot().values, observation: 'edicao' } }));
     await storage.clear(KEY);
 
     expect(await storage.load(KEY)).toBeNull();
-    const other = await storage.load<Values, Client>(otherKey);
-    expect(await other?.beforeImages[0].file?.text()).toBe('edicao');
-  });
-
-  it('clear apaga o formulário e todas as fotos dele', async () => {
-    const { factory, storage } = setup();
-
-    await storage.save(KEY, makeSnapshot({ beforeImages: [newImage('a', 'x')], afterImages: [newImage('b', 'y')] }));
-    await storage.clear(KEY);
-
-    expect(await storage.load(KEY)).toBeNull();
-    expect(await countImageRecords(factory)).toBe(0);
+    expect((await storage.load<Values, Client>(otherKey))?.values.observation).toBe('edicao');
   });
 
   it('um clear pedido depois de um save sempre vence, mesmo sem esperar o save', async () => {
     const { storage } = setup();
 
-    const pendingSave = storage.save(KEY, makeSnapshot({ beforeImages: [newImage('a', 'x')] }));
+    const pendingSave = storage.save(KEY, makeSnapshot());
     const pendingClear = storage.clear(KEY);
     await Promise.all([pendingSave, pendingClear]);
 
     expect(await storage.load(KEY)).toBeNull();
   });
 
-  it('ignora foto cujo conteúdo não foi gravado, sem perder o resto', async () => {
+  it('não guarda foto nenhuma no aparelho (FIUFIU-69)', async () => {
     const { factory, storage } = setup();
 
-    await storage.save(KEY, makeSnapshot({ beforeImages: [newImage('a', 'x'), newImage('b', 'y')] }));
+    await storage.save(KEY, makeSnapshot());
 
-    const db = await new Promise<IDBDatabase>((resolve) => {
-      const request = factory.open('fiu-fiu-visit-form');
-      request.onsuccess = () => resolve(request.result);
-    });
-    await new Promise<void>((resolve) => {
-      const transaction = db.transaction('images', 'readwrite');
-      transaction.objectStore('images').delete(`${KEY}::a`);
-      transaction.oncomplete = () => resolve();
-    });
+    const db = await openRaw(factory);
+    expect(Array.from(db.objectStoreNames)).toEqual(['forms']);
     db.close();
+  });
+
+  it('atualiza o banco da versão com fotos: apaga as fotos e mantém os campos recuperáveis', async () => {
+    const factory = new IDBFactory();
+    await seedVersion1Database(factory);
+    const storage = createVisitFormStorage({ indexedDB: factory });
 
     const loaded = await storage.load<Values, Client>(KEY);
-    expect(loaded?.beforeImages.map((image) => image.id)).toEqual(['b']);
-    expect(loaded?.values.observation).toBe('Gondola reorganizada');
+
+    expect(loaded).toEqual({
+      savedAt: 1_700_000_000_000,
+      values: makeSnapshot().values,
+      selectedClient: makeSnapshot().selectedClient,
+    });
+
+    const db = await openRaw(factory);
+    expect(db.version).toBe(2);
+    expect(Array.from(db.objectStoreNames)).toEqual(['forms']);
+    db.close();
   });
 
   it('sem IndexedDB, não salva nem quebra', async () => {
@@ -211,10 +184,7 @@ describe('createVisitFormStorage', () => {
 
     await storage.save(KEY, makeSnapshot());
 
-    const db = await new Promise<IDBDatabase>((resolve) => {
-      const request = factory.open('fiu-fiu-visit-form');
-      request.onsuccess = () => resolve(request.result);
-    });
+    const db = await openRaw(factory);
     await new Promise<void>((resolve) => {
       const transaction = db.transaction('forms', 'readwrite');
       const store = transaction.objectStore('forms');
