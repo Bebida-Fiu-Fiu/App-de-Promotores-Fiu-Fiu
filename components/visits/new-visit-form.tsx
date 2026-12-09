@@ -13,6 +13,8 @@ import { VisitRecoveryBanner } from '@/components/visits/visit-recovery-banner';
 import { formatVisitCopyText } from '@/lib/visit-copy';
 import { VisitSuccessDialog } from '@/components/visits/visit-success-dialog';
 import { getSessionHomePath, searchClients } from '@/lib/actions';
+import { isBrowserOffline, searchStoresOnDevice, submitNewVisit } from '@/lib/offline/offline-client';
+import { submitVisit } from '@/lib/offline/visit-sender';
 import { UNSAVED_VISIT_CHANGES_MESSAGE } from '@/lib/unsaved-changes';
 import {
   createDebouncedTask,
@@ -317,54 +319,48 @@ function getFriendlyApiMessage(error: string | null | undefined) {
   return error;
 }
 
-function buildVisitSubmitFormData(params: {
-  establishment: OpaqueId | null;
-  visitDate: string | null;
-  products: PromotorVisitProduct[];
-  observation: string | null;
-  isDraft: boolean;
-}) {
-  const formData = new FormData();
-  // FIUFIU-69: a visita vai sem `beforeImages`/`afterImages`. A API trata os campos como
-  // opcionais; numa edição, sem eles, mantém as fotos que uma visita antiga já tinha.
-  const payload = {
-    establishment: params.establishment,
-    visitDate: params.visitDate,
-    products: params.products,
-    observation: params.observation,
-    isDraft: params.isDraft,
-  };
-
-  formData.append('payload', JSON.stringify(payload));
-
-  return formData;
+function formatDeviceSyncDate(timestamp: number) {
+  return new Date(timestamp).toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
-async function submitVisitFormData(formData: FormData, visitId?: number) {
-  const endpoint = visitId ? `/api/promotor/visit/${visitId}` : '/api/promotor/visit';
-  const response = await fetch(endpoint, {
-    method: visitId ? 'PUT' : 'POST',
-    body: formData,
-  });
-  const payload = await response.json().catch(() => null);
+type SubmitOutcome =
+  | { kind: 'sent'; visitId: number | null }
+  | { kind: 'queued' }
+  | { kind: 'failed'; message: string; shouldRedirectToLogin?: boolean };
 
-  if (
-    payload &&
-    typeof payload === 'object' &&
-    'success' in payload &&
-    typeof payload.success === 'boolean'
-  ) {
-    return payload as {
-      success: boolean;
-      error?: string;
-      visitId?: number;
-      shouldRedirectToLogin?: boolean;
-    };
+/**
+ * Loja vinda da URL (`/visitas/nova?clientId=...&clientName=...`). O servidor já
+ * preenche com isso; aqui serve para a tela aberta do cache, sem sinal (FIUFIU-70).
+ */
+function readClientFromUrl(): ClientSearchResult | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const clientId = params.get('clientId');
+  const clientName = params.get('clientName');
+
+  if (!clientId || !clientName) {
+    return null;
   }
 
   return {
-    success: false,
-    error: response.ok ? MESSAGES.visit.saveFailed : `Erro ${response.status}.`,
+    id: clientId,
+    nickname: params.get('nickname') ?? '',
+    client_name: clientName,
+    fantasy_name: params.get('fantasyName') ?? '',
+    document: params.get('document') ?? '',
+    city: params.get('city') ?? '',
+    address: params.get('address') ?? '',
+    address_number: params.get('addressNumber'),
+    neighborhood: params.get('neighborhood') ?? '',
+    state: params.get('state') ?? '',
   };
 }
 
@@ -384,6 +380,7 @@ export function NewVisitForm({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [submitMode, setSubmitMode] = useState<'draft' | 'final' | null>(null);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [savedOnDevice, setSavedOnDevice] = useState(false);
   const [visitConfirmationText, setVisitConfirmationText] = useState('');
   const [searchFilters, setSearchFilters] = useState<ClientSearchFilters>({
     clientId: '',
@@ -398,6 +395,7 @@ export function NewVisitForm({
   });
   const [searchResults, setSearchResults] = useState<ClientSearchResult[]>([]);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [searchNotice, setSearchNotice] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [clientSearchMode, setClientSearchMode] = useState<'agenda' | 'general'>('agenda');
   const [showAdvancedAgendaSearch, setShowAdvancedAgendaSearch] = useState(false);
@@ -452,11 +450,14 @@ export function NewVisitForm({
   useEffect(() => {
     let isMounted = true;
 
-    void getSessionHomePath().then((path) => {
-      if (isMounted && path) {
-        setHomePath(path);
-      }
-    });
+    void getSessionHomePath()
+      .then((path) => {
+        if (isMounted && path) {
+          setHomePath(path);
+        }
+      })
+      // Sem sinal a Server Action falha: fica o caminho padrão do promotor.
+      .catch(() => undefined);
 
     return () => {
       isMounted = false;
@@ -525,6 +526,16 @@ export function NewVisitForm({
           return;
         }
 
+        // Tela aberta do cache, sem sinal (FIUFIU-70): o servidor não viu a loja que
+        // veio na URL. Aplica antes de contar alterações: não é edição do promotor.
+        const clientFromUrl = !snapshot && !getValues('establishmentId') ? readClientFromUrl() : null;
+
+        if (clientFromUrl) {
+          setSelectedClient(clientFromUrl);
+          setValue('establishmentId', clientFromUrl.id);
+          setValue('establishmentLabel', buildEstablishmentLabel(clientFromUrl));
+        }
+
         isTrackingChangesRef.current = true;
         setLocalSnapshot(snapshot);
         setLocalRecoveryState(snapshot ? 'prompt' : 'ready');
@@ -551,7 +562,7 @@ export function NewVisitForm({
       void autosave.flush();
       localAutosaveRef.current = null;
     };
-  }, [getValues, localCopyKey]);
+  }, [getValues, localCopyKey, setValue]);
 
   useEffect(() => {
     // Enquanto a pergunta "continuar ou descartar" estiver aberta, nao sobrescreve a copia antiga.
@@ -650,11 +661,44 @@ export function NewVisitForm({
     setSearchResults([]);
   };
 
+  /** Sem sinal (FIUFIU-70): busca nas lojas da agenda guardadas no aparelho. */
+  const searchOnDevice = async (): Promise<{ success: boolean; error?: string; clients: ClientSearchResult[] }> => {
+    if (clientSearchMode !== 'agenda') {
+      return { success: false, error: MESSAGES.offline.generalSearchNeedsConnection, clients: [] };
+    }
+
+    try {
+      const found = await searchStoresOnDevice(localDraftOwner ?? '', searchFilters);
+
+      if (!found) {
+        return { success: false, error: MESSAGES.offline.noStoresSaved, clients: [] };
+      }
+
+      setSearchNotice(`Sem sinal: lojas guardadas neste aparelho (atualizadas em ${formatDeviceSyncDate(found.syncedAt)}).`);
+      return { success: true, clients: found.clients };
+    } catch (error) {
+      console.warn('Não foi possível ler as lojas guardadas no aparelho.', error);
+      return { success: false, error: MESSAGES.offline.noStoresSaved, clients: [] };
+    }
+  };
+
   const handleSearchClients = async () => {
     setSearchError(null);
+    setSearchNotice(null);
     setIsSearching(true);
 
-    const result = await searchClients(searchFilters, clientSearchMode);
+    let result: { success: boolean; error?: string; clients: ClientSearchResult[] };
+
+    if (isBrowserOffline()) {
+      result = await searchOnDevice();
+    } else {
+      try {
+        result = await searchClients(searchFilters, clientSearchMode);
+      } catch {
+        // A Server Action falhou por falta de rede: usa o que está no aparelho.
+        result = await searchOnDevice();
+      }
+    }
 
     startTransition(() => {
       setIsSearching(false);
@@ -665,7 +709,7 @@ export function NewVisitForm({
         return;
       }
 
-      setSearchResults(result.clients as ClientSearchResult[]);
+      setSearchResults(result.clients);
 
       if (result.clients.length === 0) {
         setSearchError(
@@ -752,21 +796,48 @@ export function NewVisitForm({
           : (displayDateToIso(product.expirationDate) ?? product.expirationDate),
       })) as PromotorVisitProduct[];
     const observation = values.observation.trim() || null;
+    const payload = {
+      establishment: values.establishmentId,
+      visitDate: visitDateIso,
+      products: normalizedProducts,
+      observation,
+    };
+
+    const sendVisit = async (): Promise<SubmitOutcome> => {
+      // Visita nova e final: passa pela fila do aparelho, funciona sem sinal (FIUFIU-70).
+      if (!visitId && mode === 'final') {
+        const outcome = await submitNewVisit({
+          owner: localDraftOwner ?? '',
+          establishmentLabel: values.establishmentLabel,
+          payload,
+        });
+
+        if (outcome.outcome === 'sent') return { kind: 'sent', visitId: outcome.visitId };
+        if (outcome.outcome === 'queued') return { kind: 'queued' };
+        return {
+          kind: 'failed',
+          message: outcome.message,
+          shouldRedirectToLogin: outcome.outcome === 'unauthorized',
+        };
+      }
+
+      // Rascunho e edição continuam só com sinal; sem ele, a cópia local guarda tudo.
+      const result = await submitVisit({ ...payload, isDraft: mode === 'draft' }, visitId);
+
+      if (result.kind === 'sent') return { kind: 'sent', visitId: result.visitId };
+      if (result.kind === 'retry') return { kind: 'failed', message: MESSAGES.offline.noConnectionKeepEditing };
+      return { kind: 'failed', message: result.message, shouldRedirectToLogin: result.kind === 'unauthorized' };
+    };
 
     try {
-      const result = await submitVisitFormData(
-        buildVisitSubmitFormData({
-          establishment: values.establishmentId,
-          visitDate: visitDateIso,
-          products: normalizedProducts,
-          observation,
-          isDraft: mode === 'draft',
-        }),
-        visitId
-      );
+      const result = await sendVisit();
 
-      if (!result.success) {
-        setFormError(getFriendlyApiMessage(result.error));
+      if (result.kind === 'failed') {
+        setFormError(
+          result.message === MESSAGES.offline.noConnectionKeepEditing
+            ? result.message
+            : getFriendlyApiMessage(result.message)
+        );
 
         if (result.shouldRedirectToLogin) {
           router.replace('/login');
@@ -775,8 +846,23 @@ export function NewVisitForm({
         return;
       }
 
-      // Enviado ao servidor: a copia local nao e mais necessaria.
+      // Enviado ao servidor (ou guardado na fila do aparelho): a copia local nao e mais necessaria.
       await discardLocalCopy();
+
+      if (result.kind === 'queued') {
+        setVisitConfirmationText(
+          formatVisitCopyText({
+            visitDate: values.visitDate,
+            userFullName,
+            establishment: values.establishmentLabel,
+            establishmentId: values.establishmentId,
+            products: values.products.filter((product) => isCompleteProduct(product)),
+          })
+        );
+        setSavedOnDevice(true);
+        setShowSuccessDialog(true);
+        return;
+      }
 
       const successCopy =
         mode === 'draft' ? 'Rascunho salvo com sucesso.' : 'Visita salva com sucesso.';
@@ -1063,6 +1149,7 @@ export function NewVisitForm({
               </div>
             )}
 
+            {searchNotice && <p className="mt-4 text-xs text-amber-100">{searchNotice}</p>}
             {searchError && <p className="mt-4 text-sm text-red-200">{searchError}</p>}
 
             {searchResults.length > 0 && (
@@ -1415,6 +1502,7 @@ export function NewVisitForm({
         homePath={homePath}
         visitText={visitConfirmationText}
         visitDate={watchedVisitDate}
+        savedOnDevice={savedOnDevice}
       />
     </section>
   );

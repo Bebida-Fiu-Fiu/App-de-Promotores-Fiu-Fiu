@@ -23,7 +23,8 @@
 
 # production
 /build
-/public/sw.js
+# public/sw.js é escrito à mão (não há next-pwa) e precisa ir para o git: sem ele o
+# PWA não funciona offline (FIUFIU-70).
 /public/workbox-*.js
 
 # misc

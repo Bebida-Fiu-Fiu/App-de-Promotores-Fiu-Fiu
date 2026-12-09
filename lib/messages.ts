@@ -26,6 +26,14 @@ export const MESSAGES = {
     establishmentsSearchFailed: 'Não foi possível buscar os estabelecimentos.',
     storeNotFoundHint: 'Loja não encontrada? Peça ao seu gestor para cadastrar.',
   },
+  offline: {
+    syncFailed: 'Não foi possível baixar as lojas para usar sem sinal.',
+    savedOnDevice: 'Sem sinal: a visita ficou guardada neste aparelho e será enviada quando a conexão voltar.',
+    noConnectionKeepEditing:
+      'Sem conexão. O que você preencheu continua salvo neste aparelho; tente de novo quando o sinal voltar.',
+    noStoresSaved: 'Sem sinal e sem lojas guardadas neste aparelho. Abra o app com internet uma vez para baixar a agenda.',
+    generalSearchNeedsConnection: 'A busca geral precisa de internet. Sem sinal, use a busca pela Agenda.',
+  },
   agenda: {
     clientsSearchFailed: 'Não foi possível pesquisar os clientes.',
     storeUpdateFailed: 'Não foi possível atualizar a loja atendida.',

@@ -5,6 +5,7 @@
 //   POST /__reset    restaura os dados iniciais e o comportamento normal
 //   POST /__control  muda o comportamento, ex.: { "visitsStatus": 500 }
 //   GET  /__requests lista as requisições recebidas desde o último reset
+//   GET  /__visits   lista as visitas gravadas (para conferir que não duplicou)
 import http from 'node:http';
 
 const PORT = Number(process.env.MOCK_API_PORT ?? 4010);
@@ -18,7 +19,7 @@ const users = {
 };
 const usersById = Object.fromEntries(Object.values(users).map((user) => [user.id, user]));
 
-const DEFAULT_CONTROL = { visitsStatus: 200, agendaPatchRouteExists: true };
+const DEFAULT_CONTROL = { visitsStatus: 200, agendaPatchRouteExists: true, visitCreateFailAfterSave: 0 };
 
 const dateKey = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(date);
 const daysAgo = (days) => dateKey(new Date(Date.now() - days * 86_400_000));
@@ -139,6 +140,7 @@ function route(method, path, body, req, url) {
     return [200, state.control];
   }
   if (path === '/__requests' && method === 'GET') return [200, state.requests];
+  if (path === '/__visits' && method === 'GET') return [200, state.visits];
 
   if (path === '/promotor/signin' && method === 'POST') {
     const user = users[body?.email];
@@ -188,12 +190,27 @@ function route(method, path, body, req, url) {
   }
 
   if (path === '/promotor/visit' && method === 'POST') {
+    const payload = readVisitPayload(body);
+
+    // Igual à fiu-fiu-api (FIUFIU-70): mesmo clientVisitId do mesmo promotor não duplica.
+    const existing = payload.clientVisitId
+      ? state.visits.find((visit) => visit.promotorId === user.id && visit.clientVisitId === payload.clientVisitId)
+      : null;
+    if (existing) return [200, { visit: existing, duplicate: true }];
+
     const id = Math.max(0, ...state.visits.map((visit) => visit.id)) + 1;
     const visit = applyVisitPayload(
-      { id, promotorId: user.id, establishment: 'Loja da visita nova', canEdit: true, isDraft: false, observation: null, products: [], beforeImages: [], afterImages: [] },
-      readVisitPayload(body)
+      { id, promotorId: user.id, establishment: 'Loja da visita nova', canEdit: true, isDraft: false, observation: null, products: [], beforeImages: [], afterImages: [], clientVisitId: payload.clientVisitId ?? null },
+      payload
     );
     state.visits.unshift(visit);
+
+    // Simula resposta perdida: a API grava, mas o app recebe erro e tenta de novo.
+    if (state.control.visitCreateFailAfterSave > 0) {
+      state.control.visitCreateFailAfterSave -= 1;
+      return [503, { message: 'Service Unavailable' }];
+    }
+
     return [201, { visit }];
   }
 

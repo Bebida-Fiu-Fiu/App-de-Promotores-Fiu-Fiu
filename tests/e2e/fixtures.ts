@@ -8,7 +8,12 @@ export const ACCOUNTS = {
   comercial: { email: 'carlos@teste.local', password: 'senha-teste' },
 } as const;
 
-type MockControl = { visitsStatus?: number; agendaPatchRouteExists?: boolean };
+type MockControl = {
+  visitsStatus?: number;
+  agendaPatchRouteExists?: boolean;
+  /** Quantos POST /promotor/visit gravam a visita mas respondem 503 (resposta perdida). */
+  visitCreateFailAfterSave?: number;
+};
 
 export type MockRequest = { method: string; path: string; search: string; body: unknown };
 
@@ -25,6 +30,7 @@ export const mockApi = {
   control: (flags: MockControl) => postToMock('/__control', flags),
   reset: () => postToMock('/__reset'),
   requests: async (): Promise<MockRequest[]> => (await fetch(`${MOCK_API_URL}/__requests`)).json(),
+  visits: async (): Promise<Array<Record<string, unknown>>> => (await fetch(`${MOCK_API_URL}/__visits`)).json(),
 };
 
 export async function login(page: Page, account: keyof typeof ACCOUNTS) {
@@ -44,6 +50,15 @@ const IGNORED_CONSOLE_ERRORS = [
   /\.hot-update\.(json|js)/, // recarregamento do webpack no modo dev; não existe no build de produção
   /Home visits lookup API error/, // log do servidor (repassado ao console em dev) quando o teste derruba a API
 ];
+
+/**
+ * Tira da lista os erros que o teste provoca de propósito (ex.: sem sinal, as
+ * buscas ao servidor falham). Chame no fim do teste, com padrões bem específicos.
+ */
+export function discardExpectedErrors(errors: string[], patterns: RegExp[]) {
+  const unexpected = errors.filter((error) => !patterns.some((pattern) => pattern.test(error)));
+  errors.splice(0, errors.length, ...unexpected);
+}
 
 /**
  * Fixture padrão: cada teste começa com a API simulada nos dados iniciais

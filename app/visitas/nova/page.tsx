@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { OfflineStatusBar } from '@/components/offline/offline-status-bar';
 import { NewVisitForm } from '@/components/visits/new-visit-form';
 import { getHomePath, getSession } from '@/lib/auth';
 import { getVisitConfirmationFullName } from '@/lib/header-user';
@@ -61,6 +62,7 @@ export default async function NewVisitPage({ searchParams }: NewVisitPageProps) 
           Voltar para o início
         </Link>
       </div>
+      <OfflineStatusBar owner={session.user.email} />
       <NewVisitForm
         initialClient={initialClient}
         userFullName={userFullName}

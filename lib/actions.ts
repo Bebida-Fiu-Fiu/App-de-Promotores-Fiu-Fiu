@@ -33,6 +33,7 @@ import { createCommercialVisit, updateCommercialVisit } from '@/lib/api/comercia
 import type { AttendedStore } from '@/types/promotor';
 import type { AttendedStorePatch } from '@/lib/api/promotor';
 import { MESSAGES } from '@/lib/messages';
+import { filterAttendedStoresForVisit } from '@/lib/attended-store-search';
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -251,71 +252,6 @@ function normalizeDigits(value: string) {
   return value.replace(/\D/g, '');
 }
 
-function normalizeTextSearch(value: string) {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-}
-
-function matchesAttendedStoreFilter(value: string | null | undefined, query: string) {
-  return normalizeTextSearch(value ?? '').includes(normalizeTextSearch(query.trim()));
-}
-
-function matchesAnyAttendedStoreFilter(values: Array<string | null | undefined>, query: string) {
-  return !query.trim() || values.some((value) => matchesAttendedStoreFilter(value, query));
-}
-
-function filterAttendedStoresForVisit(
-  stores: AttendedStore[],
-  filters: z.infer<typeof clientSearchSchema>
-) {
-  const normalizedDocument = normalizeDigits(filters.document);
-
-  return stores
-    .filter((store) =>
-      [
-        matchesAnyAttendedStoreFilter(
-          store.clientId === null ? [] : [String(store.clientId)],
-          filters.clientId
-        ),
-        matchesAnyAttendedStoreFilter(
-          [store.nickname, store.clientName, store.fantasyName],
-          filters.clientName
-        ),
-        matchesAnyAttendedStoreFilter(
-          [store.clientName, store.fantasyName, store.nickname],
-          filters.fantasyName
-        ),
-        matchesAttendedStoreFilter(normalizeDigits(store.document), normalizedDocument),
-        matchesAttendedStoreFilter(store.city, filters.city),
-        matchesAttendedStoreFilter(store.address, filters.address),
-        matchesAttendedStoreFilter(store.addressNumber, filters.addressNumber),
-        matchesAttendedStoreFilter(store.neighborhood, filters.neighborhood),
-        matchesAttendedStoreFilter(store.state, filters.state),
-      ].every(Boolean)
-    )
-    .slice(0, 30)
-    .flatMap((store) =>
-      store.clientId === null
-        ? []
-        : [
-            {
-              id: store.clientId,
-              nickname: store.nickname,
-              client_name: store.clientName,
-              fantasy_name: store.fantasyName,
-              document: store.document,
-              city: store.city,
-              address: store.address,
-              address_number: store.addressNumber,
-              neighborhood: store.neighborhood,
-              state: store.state,
-            },
-          ]
-    );
-}
-
 function decodeJwtPayload(token: string) {
   const parts = token.split('.');
 
@@ -455,6 +391,39 @@ export async function getSessionHomePath() {
   const session = await getSession();
 
   return getHomePath(session?.user.role);
+}
+
+/**
+ * Dados que o app guarda no aparelho para cadastrar visitas sem sinal (FIUFIU-70):
+ * as lojas da agenda do promotor e o nome usado no resumo da visita.
+ */
+export async function getOfflineVisitData(): Promise<{
+  success: boolean;
+  error?: string;
+  shouldRedirectToLogin?: boolean;
+  stores?: AttendedStore[];
+  userFullName?: string | null;
+}> {
+  const session = await getSession();
+  const promotorId = getPromotorOpaqueIdFromSession(session);
+
+  if (!session || promotorId === null) {
+    return { success: false, error: MESSAGES.common.sessionExpired, shouldRedirectToLogin: true };
+  }
+
+  try {
+    const stores = await listPromotorAgendaByPromotorId(session.accessToken, promotorId);
+
+    return { success: true, stores, userFullName: session.user.fullName ?? null };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      await clearSession();
+      return { success: false, error: MESSAGES.common.sessionExpired, shouldRedirectToLogin: true };
+    }
+
+    console.error('Offline visit data error:', error);
+    return { success: false, error: MESSAGES.offline.syncFailed };
+  }
 }
 
 export async function searchClients(
