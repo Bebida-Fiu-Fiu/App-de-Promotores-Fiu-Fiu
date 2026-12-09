@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({ redirect }));
 
 vi.mock('@/lib/api/promotor', () => ({ listVisitsReportByPromotorId }));
 
-import { HOME_VISITS_ERRORS, loadHomeVisitsPage, VISITS_PAGE_SIZE } from '@/lib/home-visits';
+import { HOME_VISITS_ERRORS, loadHomeVisitsPage, PINNED_DRAFTS_LIMIT, VISITS_PAGE_SIZE } from '@/lib/home-visits';
 
 function buildSession(id: SessionData['user']['id'] = 42): SessionData {
   return {
@@ -36,18 +36,49 @@ const visit = {
 describe('loadHomeVisitsPage', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    listVisitsReportByPromotorId.mockReset();
   });
 
-  it('busca a página pedida das visitas do promotor da sessão', async () => {
+  it('busca a página pedida das visitas enviadas; rascunhos só na primeira página', async () => {
     listVisitsReportByPromotorId.mockResolvedValue({ items: [visit], hasNextPage: true, total: 23 });
 
     const result = await loadHomeVisitsPage(buildSession(), 2);
 
+    expect(listVisitsReportByPromotorId).toHaveBeenCalledTimes(1);
     expect(listVisitsReportByPromotorId).toHaveBeenCalledWith('token-abc', 42, {
       page: 2,
       pageSize: VISITS_PAGE_SIZE,
+      search: undefined,
+      isDraft: false,
     });
-    expect(result).toEqual({ visits: [visit], hasNextPage: true, totalVisits: 23, loadError: null });
+    expect(result).toEqual({ visits: [visit], drafts: [], hasNextPage: true, totalVisits: 23, loadError: null });
+  });
+
+  it('na primeira página fixa os rascunhos no topo e aplica a busca nas duas listas (FIUFIU-38)', async () => {
+    const draft = { ...visit, id: 8, isDraft: true };
+    listVisitsReportByPromotorId.mockImplementation(async (_token: string, _id: unknown, options: { isDraft: boolean }) =>
+      options.isDraft
+        ? { items: [draft], hasNextPage: false, total: 1 }
+        : { items: [visit], hasNextPage: false, total: 1 }
+    );
+
+    const result = await loadHomeVisitsPage(buildSession(), 1, '  Centro ');
+
+    expect(listVisitsReportByPromotorId).toHaveBeenCalledWith('token-abc', 42, expect.objectContaining({ search: 'Centro', isDraft: false }));
+    expect(listVisitsReportByPromotorId).toHaveBeenCalledWith(
+      'token-abc',
+      42,
+      expect.objectContaining({ page: 1, pageSize: PINNED_DRAFTS_LIMIT, search: 'Centro', isDraft: true })
+    );
+    expect(result).toMatchObject({ visits: [visit], drafts: [draft], totalVisits: 1 });
+  });
+
+  it('API sem o campo isDraft: não fixa nada como rascunho', async () => {
+    listVisitsReportByPromotorId.mockResolvedValue({ items: [visit], hasNextPage: false, total: 1 });
+
+    const result = await loadHomeVisitsPage(buildSession(), 1);
+
+    expect(result.drafts).toEqual([]);
   });
 
   it('aceita ID opaco (string) do promotor', async () => {
@@ -76,6 +107,7 @@ describe('loadHomeVisitsPage', () => {
 
     expect(result).toEqual({
       visits: [],
+      drafts: [],
       hasNextPage: false,
       totalVisits: null,
       loadError: HOME_VISITS_ERRORS.unavailable,

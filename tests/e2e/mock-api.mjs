@@ -87,6 +87,8 @@ function initialStores() {
   return [
     { id: 900, ...ana, clientId: 500, clientName: 'Mercado Teste Centro LTDA', fantasyName: 'Mercado Centro', nickname: 'Centro', city: 'Goiânia', state: 'GO', document: '00000000000100', address: 'Rua Teste', addressNumber: '10', neighborhood: 'Centro', daysBetweenVisits: 7, lastVisitDate: daysAgo(0), notes: null },
     { id: 901, ...ana, clientId: 501, clientName: 'Supermercado Teste Norte LTDA', fantasyName: 'Super Norte', nickname: 'Norte', city: 'Goiânia', state: 'GO', document: '00000000000200', address: 'Av. Teste', addressNumber: '200', neighborhood: 'Norte', daysBetweenVisits: 7, lastVisitDate: daysAgo(12), notes: 'Entrega às terças' },
+    // Sem visita no histórico e última visita há 20 dias: vencida (aparece em "Para visitar").
+    { id: 903, ...ana, clientId: 503, clientName: 'Atacado Teste Sul LTDA', fantasyName: 'Atacado Sul', nickname: 'Sul', city: 'Aparecida', state: 'GO', document: '00000000000300', address: 'Rua Sul', addressNumber: '30', neighborhood: 'Sul', daysBetweenVisits: 7, lastVisitDate: daysAgo(20), notes: null },
     { id: 902, promotorId: null, promotorName: null, promotorEmail: null, clientId: null, clientName: '', fantasyName: '', nickname: 'Loja Independente', city: '', state: '', document: '', address: '', addressNumber: null, neighborhood: '', daysBetweenVisits: 14, lastVisitDate: null, notes: null },
   ];
 }
@@ -174,8 +176,19 @@ function route(method, path, body, req, url) {
 
     const promotorId = isStaff ? Number(url.searchParams.get('promotorId')) : user.id;
     const page = Number(url.searchParams.get('page') ?? 1);
-    const limit = Number(url.searchParams.get('limit') ?? 10);
-    const mine = state.visits.filter((visit) => visit.promotorId === promotorId);
+    // Igual à fiu-fiu-api: `pageSize`, com `limit` como sinônimo; filtros `isDraft` e `search`.
+    const limit = Number(url.searchParams.get('pageSize') ?? url.searchParams.get('limit') ?? 50);
+    const isDraft = url.searchParams.get('isDraft');
+    const search = (url.searchParams.get('search') ?? '').toLowerCase();
+    const mine = state.visits.filter(
+      (visit) =>
+        visit.promotorId === promotorId &&
+        (isDraft === null || visit.isDraft === (isDraft === 'true')) &&
+        (!search ||
+          [visit.establishment, visit.observation, ...(visit.products ?? []).map((product) => product.name)]
+            .filter(Boolean)
+            .some((value) => String(value).toLowerCase().includes(search)))
+    );
     return [200, {
       visits: mine.slice((page - 1) * limit, page * limit),
       pagination: { page, pageSize: limit, total: mine.length, totalPages: Math.ceil(mine.length / limit) },

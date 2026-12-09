@@ -6,6 +6,7 @@ import {
   listAllVisitsReportByPromotorId,
   listAllPromotorAgendas,
   listPromotorAgendaByPromotorId,
+  listVisitsReportByPromotorId,
   signInPromotor,
   updatePromotorAgendaEntry,
   updatePromotorVisit,
@@ -203,9 +204,36 @@ describe('promotor api', () => {
       visitDate: '2026-11-01',
     });
     expect(vi.mocked(fetch).mock.calls.map(([url]) => String(url))).toEqual([
-      'https://api.example.com/visits/report?promotorId=0017&page=1&limit=100',
-      'https://api.example.com/visits/report?promotorId=0017&page=2&limit=100',
+      'https://api.example.com/visits/report?promotorId=0017&page=1&pageSize=100&limit=100',
+      'https://api.example.com/visits/report?promotorId=0017&page=2&pageSize=100&limit=100',
     ]);
+  });
+
+  it('sends search and isDraft to the report (FIUFIU-38) and reads isDraft back', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ reports: [{ id: 3, establishment: 'Centro', isDraft: true }], pagination: { total: 1 } }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      )
+    );
+
+    const result = await listVisitsReportByPromotorId('token-123', 42, {
+      page: 1,
+      pageSize: 50,
+      search: '  Centro ',
+      isDraft: true,
+    });
+
+    const url = new URL(String(vi.mocked(fetch).mock.calls[0][0]));
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      promotorId: '42',
+      page: '1',
+      pageSize: '50',
+      limit: '50',
+      search: 'Centro',
+      isDraft: 'true',
+    });
+    expect(result.items[0]).toMatchObject({ id: 3, isDraft: true });
   });
 
   it('builds the visit payload with establishmentId and forwards the token', async () => {

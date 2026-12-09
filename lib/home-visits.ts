@@ -9,6 +9,8 @@ import type { SessionData } from '@/types/auth';
 import type { PromotorVisit } from '@/types/promotor';
 
 export const VISITS_PAGE_SIZE = 10;
+/** Rascunhos fixados no topo da primeira página (FIUFIU-38). */
+export const PINNED_DRAFTS_LIMIT = 50;
 
 export const HOME_VISITS_ERRORS = {
   missingPromotor: 'Não foi possível identificar o promotor da sessão. Saia e entre novamente.',
@@ -16,39 +18,65 @@ export const HOME_VISITS_ERRORS = {
 } as const;
 
 export type HomeVisitsPage = {
+  /** Visitas enviadas, paginadas. */
   visits: PromotorVisit[];
+  /** Rascunhos, fixados no topo (só na primeira página). */
+  drafts: PromotorVisit[];
   hasNextPage: boolean;
   totalVisits: number | null;
   loadError: string | null;
 };
 
 function failedPage(loadError: string): HomeVisitsPage {
-  return { visits: [], hasNextPage: false, totalVisits: null, loadError };
+  return { visits: [], drafts: [], hasNextPage: false, totalVisits: null, loadError };
 }
 
 /**
- * Carrega uma página das visitas do promotor logado para a home.
+ * Carrega uma página das visitas do promotor logado para a home: as enviadas,
+ * paginadas, e (na primeira página) os rascunhos, fixados no topo. `search`
+ * filtra as duas listas pela busca da API (loja, observação, produtos...).
+ *
  * Falhas viram `loadError` para a tela mostrar uma mensagem e um "Tentar novamente",
  * em vez de uma lista vazia que parece "nenhuma visita cadastrada".
  * Sessão recusada pela API (401) limpa a sessão e leva ao login.
  */
-export async function loadHomeVisitsPage(session: SessionData, page: number): Promise<HomeVisitsPage> {
+export async function loadHomeVisitsPage(
+  session: SessionData,
+  page: number,
+  search = ''
+): Promise<HomeVisitsPage> {
   const promotorId = getPromotorOpaqueIdFromSession(session);
 
   if (promotorId === null) {
     return failedPage(HOME_VISITS_ERRORS.missingPromotor);
   }
 
+  const query = search.trim() || undefined;
+
   try {
-    const result = await listVisitsReportByPromotorId(session.accessToken, promotorId, {
-      page,
-      pageSize: VISITS_PAGE_SIZE,
-    });
+    const [sent, drafts] = await Promise.all([
+      listVisitsReportByPromotorId(session.accessToken, promotorId, {
+        page,
+        pageSize: VISITS_PAGE_SIZE,
+        search: query,
+        isDraft: false,
+      }),
+      page === 1
+        ? listVisitsReportByPromotorId(session.accessToken, promotorId, {
+            page: 1,
+            pageSize: PINNED_DRAFTS_LIMIT,
+            search: query,
+            isDraft: true,
+          })
+        : null,
+    ]);
 
     return {
-      visits: result.items,
-      hasNextPage: result.hasNextPage,
-      totalVisits: result.total,
+      visits: sent.items,
+      // Versão da API sem o campo `isDraft` devolve tudo como não rascunho: nada é fixado.
+      drafts: drafts?.items.filter((visit) => visit.isDraft) ?? [],
+      hasNextPage: sent.hasNextPage,
+      totalVisits: sent.total,
       loadError: null,
     };
   } catch (error) {

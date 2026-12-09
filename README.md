@@ -22,7 +22,7 @@ O Next roda no servidor como **BFF**: as páginas e Server Actions leem a sessã
 | --- | --- | --- |
 | todos | `/login`, `/promotor/signin`, `/signup`, `/forgot-password` | Login, cadastro e recuperação de senha em 3 etapas (e-mail → código de 6 dígitos → nova senha) |
 | promotor | `/checkin` | Registro semanal de quilometragem com foto (semana de domingo a sábado, fuso de São Paulo). Pulado se já houver registro na semana. |
-| promotor | `/promotor` | Lista paginada das visitas |
+| promotor | `/promotor` | Home do dia (FIUFIU-38): bloco "Para visitar" com as lojas vencidas, com prazo próximo ou nunca visitadas, cada uma com "Iniciar visita" (abre a nova visita com a loja escolhida); rascunhos fixados no topo; lista paginada das visitas enviadas com busca por loja (`?q=`). |
 | promotor | `/visitas/nova`, `/visitas/[id]`, `/visitas/[id]/editar` | Cadastro de visita com produtos, validade e observação, sem fotos (FIUFIU-69; visitas antigas continuam mostrando as fotos que já têm). Suporta rascunho, cópia do resumo e exclusão de rascunho. Visita nova funciona sem sinal (FIUFIU-70): fica no aparelho e sobe quando a conexão volta. |
 | promotor | `/visitas/pendentes` | Visitas feitas neste aparelho e o status de envio de cada uma (aguardando, enviando, enviada, erro), com reenvio. |
 | ambos | `/agenda`, `/agenda/novo` | Lojas atendidas com frequência de visita e status (em dia, prazo próximo, vencido, primeira visita). O comercial vê todos os promotores e pode editar. |

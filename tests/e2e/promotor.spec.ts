@@ -3,6 +3,9 @@ import { expect, login, mockApi, test } from './fixtures';
 // Promotor usa o app no celular, em campo.
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
+// API simulada: 23 visitas da Ana, das quais as 2 mais recentes (Loja Teste 23 e 22) são
+// rascunhos. Desde a FIUFIU-38 os rascunhos ficam fixados no topo da primeira página e a
+// lista paginada traz só as 21 visitas enviadas.
 test.describe('Home do promotor', () => {
   test.beforeEach(async ({ page }) => {
     await login(page, 'promotor');
@@ -10,11 +13,16 @@ test.describe('Home do promotor', () => {
   });
 
   test('lista as visitas do promotor com paginação', async ({ page }) => {
+    const drafts = page.getByRole('list', { name: 'Rascunhos' });
+    const sent = page.getByRole('list', { name: 'Visitas enviadas' });
+
     await expect(page.getByRole('heading', { name: 'Visitas', exact: true })).toBeVisible();
-    await expect(page.locator('article')).toHaveCount(10);
-    await expect(page.getByText('Loja Teste 23')).toBeVisible();
-    await expect(page.getByText('Página 1 de 3 · 23 visitas')).toBeVisible();
-    await expect(page.getByText('Rascunho', { exact: true }).first()).toBeVisible();
+    await expect(drafts.locator('article')).toHaveCount(2);
+    await expect(drafts.getByText('Loja Teste 23')).toBeVisible();
+    await expect(drafts.getByText('Rascunho', { exact: true }).first()).toBeVisible();
+    await expect(sent.locator('article')).toHaveCount(10);
+    await expect(sent.getByText('Loja Teste 21')).toBeVisible();
+    await expect(page.getByText('Página 1 de 3 · 21 visitas enviadas')).toBeVisible();
     await expect(page.getByText('Gôndola reorganizada; falta etiqueta de preço.')).toBeVisible();
     await expect(page.getByText('Nenhuma visita cadastrada ainda.')).toHaveCount(0);
   });
@@ -23,21 +31,23 @@ test.describe('Home do promotor', () => {
     await page.getByRole('link', { name: 'Próxima' }).click();
     await page.waitForURL('/promotor?page=2');
 
-    await expect(page.getByText('Página 2 de 3 · 23 visitas')).toBeVisible();
-    await expect(page.getByText('Loja Teste 13')).toBeVisible();
+    await expect(page.getByText('Página 2 de 3 · 21 visitas enviadas')).toBeVisible();
+    await expect(page.getByText('Loja Teste 11')).toBeVisible();
     // Os itens da página 1 não podem ficar presos no estado da lista.
+    await expect(page.getByText('Loja Teste 21')).toHaveCount(0);
+    // Rascunhos ficam fixados só na primeira página.
     await expect(page.getByText('Loja Teste 23')).toHaveCount(0);
-    await expect(page.locator('article')).toHaveCount(10);
+    await expect(page.getByRole('list', { name: 'Visitas enviadas' }).locator('article')).toHaveCount(10);
   });
 
   test('a última página desabilita "Próxima" e "Anterior" volta', async ({ page }) => {
     await page.goto('/promotor?page=3');
-    await expect(page.locator('article')).toHaveCount(3);
+    await expect(page.getByRole('list', { name: 'Visitas enviadas' }).locator('article')).toHaveCount(1);
     await expect(page.getByRole('link', { name: 'Próxima' })).toHaveAttribute('aria-disabled', 'true');
 
     await page.getByRole('link', { name: 'Anterior' }).click();
     await page.waitForURL('/promotor?page=2');
-    await expect(page.getByText('Loja Teste 13')).toBeVisible();
+    await expect(page.getByText('Loja Teste 11')).toBeVisible();
   });
 
   test('uma página além do fim mostra estado vazio específico', async ({ page }) => {
@@ -57,11 +67,11 @@ test.describe('Home do promotor', () => {
     await mockApi.control({ visitsStatus: 200 });
     await page.getByRole('button', { name: 'Tentar novamente' }).click();
 
-    await expect(page.locator('article')).toHaveCount(10);
+    await expect(page.getByRole('list', { name: 'Visitas enviadas' }).locator('article')).toHaveCount(10);
     await expect(error).toHaveCount(0);
   });
 
-  test('excluir rascunho tira o card e atualiza o total', async ({ page }) => {
+  test('excluir rascunho tira o card e atualiza a contagem de rascunhos', async ({ page }) => {
     const draft = page.locator('article', { hasText: 'Loja Teste 23' });
 
     page.once('dialog', (dialog) => dialog.accept());
@@ -70,7 +80,9 @@ test.describe('Home do promotor', () => {
     await expect(page.getByText('Rascunho excluído com sucesso.')).toBeVisible();
     await expect(draft).toHaveCount(0);
     await expect(page.getByText('Loja Teste 22')).toBeVisible();
-    await expect(page.getByText(/· 22 visitas/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Rascunhos (1)' })).toBeVisible();
+    // Rascunho não entra no total de visitas enviadas.
+    await expect(page.getByText(/· 21 visitas enviadas/)).toBeVisible();
 
     const requests = await mockApi.requests();
     expect(requests).toContainEqual(expect.objectContaining({ method: 'DELETE', path: '/promotor/visit/1023' }));
@@ -104,7 +116,8 @@ test.describe('Agenda do promotor', () => {
   test('mostra as lojas do promotor, sem permissão de edição', async ({ page }) => {
     await login(page, 'promotor');
     await page.waitForURL('/promotor');
-    await page.getByRole('link', { name: 'Agenda' }).click();
+    // exact: a home também tem o link "Ver agenda" no bloco "Para visitar".
+    await page.getByRole('link', { name: 'Agenda', exact: true }).click();
     await page.waitForURL('/agenda');
 
     await expect(page.locator('article', { hasText: 'Centro' }).first()).toBeVisible();

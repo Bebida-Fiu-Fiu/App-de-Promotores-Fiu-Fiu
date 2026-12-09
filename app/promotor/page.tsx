@@ -6,6 +6,7 @@ import { getSession } from '@/lib/auth';
 type PromotorHomePageProps = {
   searchParams?: Promise<{
     page?: string;
+    q?: string;
   }>;
 };
 
@@ -19,6 +20,7 @@ export default async function PromotorHomePage({ searchParams }: PromotorHomePag
   const resolvedSearchParams = await searchParams;
   const pageValue = Number(resolvedSearchParams?.page);
   const page = Number.isFinite(pageValue) && pageValue > 0 ? Math.floor(pageValue) : 1;
+  const search = resolvedSearchParams?.q?.trim().slice(0, 100) ?? '';
 
-  return <HomePageContent session={session} page={page} />;
+  return <HomePageContent session={session} page={page} search={search} />;
 }

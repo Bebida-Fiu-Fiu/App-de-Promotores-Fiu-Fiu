@@ -659,6 +659,10 @@ export async function listVisitsReportByPromotorId(
   options?: {
     page?: number;
     pageSize?: number;
+    /** Busca da API: loja, observação, produtos, data... */
+    search?: string;
+    /** Só rascunhos (true) ou só visitas enviadas (false). */
+    isDraft?: boolean;
   }
 ) {
   const page = options?.page && options.page > 0 ? options.page : 1;
@@ -666,8 +670,19 @@ export async function listVisitsReportByPromotorId(
   const searchParams = new URLSearchParams({
     promotorId: String(promotorId),
     page: String(page),
+    // A fiu-fiu-api lê `pageSize`; `limit` fica para versões que só conheciam ele.
+    pageSize: String(pageSize),
     limit: String(pageSize),
   });
+  const search = options?.search?.trim();
+
+  if (search) {
+    searchParams.set('search', search);
+  }
+
+  if (options?.isDraft !== undefined) {
+    searchParams.set('isDraft', String(options.isDraft));
+  }
   const response = await apiRequest(`/visits/report?${searchParams.toString()}`, {
     token,
   });
