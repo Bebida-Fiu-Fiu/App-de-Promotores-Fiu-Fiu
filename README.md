@@ -76,19 +76,22 @@ DATABASE_URL="postgresql://user:password@host:port/database?sslmode=require"
 | `npm run lint` | ESLint |
 | `npm test` | Testes (Vitest) |
 | `npm run test:watch` | Testes em modo watch |
-| `npm run test:coverage` | Cobertura de `lib/` |
+| `npm run test:coverage` | Testes com cobertura de `lib/`; falha abaixo do mínimo de `vitest.config.ts` |
+| `npm run test:contract:update` | Atualiza a cópia das rotas da `fiu-fiu-api` (`tests/contract/fiu-fiu-api-routes.json`) a partir de `../fiu-fiu-api/serverless.yml` |
 | `npm run typecheck` | Typecheck (`tsc --noEmit`) |
 | `npm run test:e2e` | Testes de navegador (Playwright) com a API simulada, servidor em modo dev |
 | `npm run test:e2e:prod` | Os mesmos testes contra o build de produção (faz o build antes) |
-| `npm run verify` | Typecheck, lint, testes unitários e testes de navegador no build de produção: o mesmo que o CI |
+| `npm run verify` | Typecheck, lint, testes unitários com cobertura mínima e testes de navegador no build de produção: o mesmo que o CI |
 
 Antes de abrir PR: `npm run verify`.
 
 ## Testes automáticos
 
-Todo push e pull request roda o workflow [CI](.github/workflows/ci.yml) no GitHub Actions: typecheck, lint, testes unitários, build e testes de navegador. Se algo falhar, o relatório do Playwright (com screenshots e trace) fica disponível como artefato da execução.
+Todo push e pull request roda o workflow [CI](.github/workflows/ci-app-promotores.yml) no GitHub Actions: typecheck, lint, testes unitários com cobertura mínima de `lib/`, build e testes de navegador. Se algo falhar, o relatório do Playwright (com screenshots e trace) fica disponível como artefato da execução.
 
 Os testes de navegador (`tests/e2e/`) sobem sozinhos uma API simulada (`tests/e2e/mock-api.mjs`, só dados fictícios) e o app na porta 3101, então não interferem no `npm run dev` da porta 3001 e nunca usam a API real. Na primeira vez, instale o navegador: `npx playwright install chromium`.
+
+O teste de contrato (`tests/contract/`) confere se toda rota que o app chama na `fiu-fiu-api` (método + caminho, em `lib/` e `app/`) existe no `serverless.yml` dela. Com o repositório da API ao lado do app (`../fiu-fiu-api`, ou a variável `FIU_FIU_API_DIR`), compara com o arquivo real e exige que a cópia `tests/contract/fiu-fiu-api-routes.json` esteja igual a ele (`npm run test:contract:update` atualiza). No CI, sem a API, compara só com a cópia.
 
 ## Autenticação
 

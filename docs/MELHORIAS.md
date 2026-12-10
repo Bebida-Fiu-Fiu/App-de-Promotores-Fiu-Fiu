@@ -108,6 +108,7 @@ Comparação com o `serverless.yml` da API (commit `82e4190`):
 25. `.env.example`: adicionar `FIU_FIU_API_BASE_URL` e remover `OPENAI_*` (não usados).
 26. `next-pwa` em `dependencies` sem uso (ver item 7).
 27. Faltam testes para: Route Handlers de visita, `lib/visit-copy.ts`, `lib/weekly-vehicle-check.ts` (virada de semana e fuso) e o fluxo de recuperação de senha.
+    > FIUFIU-71 (10/12/2026): Route Handlers, `visit-copy`, `weekly-vehicle-check(-api)`, `header-user` e `offline-client` ganharam testes; cobertura mínima de `lib/` no CI e teste de contrato com a `fiu-fiu-api`. Continua sem teste o fluxo de recuperação de senha.
 
 ---
 

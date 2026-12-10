@@ -10,10 +10,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:contract:update": "vitest run tests/contract -u",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "test:e2e:prod": "next build --webpack && playwright test",
-    "verify": "npm run typecheck && npm run lint && npm test && npm run test:e2e:prod"
+    "verify": "npm run typecheck && npm run lint && npm run test:coverage && npm run test:e2e:prod"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

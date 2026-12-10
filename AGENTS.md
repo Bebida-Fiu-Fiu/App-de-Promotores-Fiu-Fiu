@@ -24,6 +24,8 @@ Perfis de usuário (`types/auth.ts`):
 npm install
 npm run dev            # http://localhost:3001 (webpack)
 npm test               # vitest run
+npm run test:coverage  # vitest com cobertura mínima de lib/ (vitest.config.ts)
+npm run test:contract:update  # atualiza a cópia das rotas da fiu-fiu-api (tests/contract/)
 npm run lint           # eslint
 npm run typecheck      # tsc --noEmit
 npm run build          # build de produção (webpack)
@@ -31,7 +33,7 @@ npm run test:e2e       # testes de navegador (Playwright) contra a API simulada
 npm run verify         # tudo acima, na ordem do CI (e2e no build de produção)
 ```
 
-**Antes de concluir qualquer tarefa:** `npm run verify` precisa passar. É o mesmo que o CI (`.github/workflows/ci.yml`) roda em todo push e PR.
+**Antes de concluir qualquer tarefa:** `npm run verify` precisa passar. É o mesmo que o CI (`.github/workflows/ci-app-promotores.yml`) roda em todo push e PR.
 
 ## Mapa do código
 
@@ -105,7 +107,9 @@ npm run verify         # tudo acima, na ordem do CI (e2e no build de produção)
 - Para mockar a API, use `vi.mock('@/lib/api/client')` ou `vi.stubGlobal('fetch', ...)`, como em `tests/lib/api-promotor.test.ts`.
 - Componentes React: `// @vitest-environment jsdom` no topo do arquivo de teste.
 - Fluxos de tela (navegação, formulários, estados de erro): teste de navegador em `tests/e2e/*.spec.ts`, importando `test`/`expect` de `tests/e2e/fixtures.ts`. A fixture reinicia a API simulada a cada teste e reprova o teste se houver erro de console ou resposta HTTP de erro inesperada.
-- A API simulada fica em `tests/e2e/mock-api.mjs`, só com dados fictícios. Endpoint novo usado pelo app precisa de rota lá. Para forçar cenários (API fora do ar, sessão expirada), use `mockApi.control(...)`.
+- A API simulada fica em `tests/e2e/mock-api.mjs`, só com dados fictícios. Endpoint novo usado pelo app precisa de rota lá. Para forçar cenários (API fora do ar, sessão expirada, sem check-in na semana), use `mockApi.control(...)`.
+- **Cobertura mínima** de `lib/` em `vitest.config.ts` (`coverage.thresholds`): `npm run verify` e o CI falham abaixo dela. Não baixe os números para passar; ao subir a cobertura, suba-os.
+- **Teste de contrato** (`tests/contract/`): toda chamada `apiRequest`/`apiRequestWithMeta` precisa existir no `serverless.yml` da `fiu-fiu-api`. Use caminho literal (string ou template) como primeiro argumento, senão a chamada não é conferida. Rota nova na API: rode `npm run test:contract:update` com o repositório da API em `../fiu-fiu-api` e commite a cópia `fiu-fiu-api-routes.json`.
 
 ## Variáveis de ambiente
 

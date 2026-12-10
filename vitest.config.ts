@@ -13,6 +13,14 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       include: ['lib/**/*.ts'],
+      // Mínimo de cobertura de lib/ (FIUFIU-71): `npm run test:coverage` (verify e CI) falha abaixo disso.
+      // Ao subir a cobertura, suba estes números também; não os baixe para fazer o CI passar.
+      thresholds: {
+        statements: 68,
+        branches: 60,
+        functions: 75,
+        lines: 68,
+      },
     },
   },
   resolve: {

@@ -3,7 +3,7 @@
 //
 // Endpoints de controle (usados pelos testes, não existem na API real):
 //   POST /__reset    restaura os dados iniciais e o comportamento normal
-//   POST /__control  muda o comportamento, ex.: { "visitsStatus": 500 }
+//   POST /__control  muda o comportamento, ex.: { "visitsStatus": 500 } ou { "weeklyVehicleCheckDone": false }
 //   GET  /__requests lista as requisições recebidas desde o último reset
 //   GET  /__visits   lista as visitas gravadas (para conferir que não duplicou)
 import http from 'node:http';
@@ -19,7 +19,13 @@ const users = {
 };
 const usersById = Object.fromEntries(Object.values(users).map((user) => [user.id, user]));
 
-const DEFAULT_CONTROL = { visitsStatus: 200, agendaPatchRouteExists: true, visitCreateFailAfterSave: 0 };
+const DEFAULT_CONTROL = {
+  visitsStatus: 200,
+  agendaPatchRouteExists: true,
+  visitCreateFailAfterSave: 0,
+  // false: o promotor não tem quilometragem registrada nesta semana (só na semana passada).
+  weeklyVehicleCheckDone: true,
+};
 
 const dateKey = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(date);
 const daysAgo = (days) => dateKey(new Date(Date.now() - days * 86_400_000));
@@ -95,7 +101,14 @@ function initialStores() {
 
 let state;
 function reset() {
-  state = { control: { ...DEFAULT_CONTROL }, visits: initialVisits(), stores: initialStores(), commercialVisits: [], requests: [] };
+  state = {
+    control: { ...DEFAULT_CONTROL },
+    visits: initialVisits(),
+    stores: initialStores(),
+    commercialVisits: [],
+    mileageChecks: [],
+    requests: [],
+  };
 }
 reset();
 
@@ -165,8 +178,24 @@ function route(method, path, body, req, url) {
   }
 
   if (path === '/promotor/mileage' && method === 'GET') {
-    // Check-in da semana já feito, para o login seguir direto para a home.
-    return [200, { checks: [{ id: 1, promotorId: user.id, mileage: 12345, checkDate: dateKey(new Date()), imageUrl: null }] }];
+    // Por padrão o check-in da semana já foi feito, para o login seguir direto para a home.
+    // Sem ele, só há o registro de 8 dias atrás (semana passada), e o app leva a /checkin.
+    const previous = state.control.weeklyVehicleCheckDone
+      ? { id: 1, promotorId: user.id, mileage: 12345, checkDate: dateKey(new Date()), imageUrl: null }
+      : { id: 1, promotorId: user.id, mileage: 12000, checkDate: daysAgo(8), imageUrl: null };
+    return [200, { checks: [previous, ...state.mileageChecks.filter((check) => check.promotorId === user.id)] }];
+  }
+
+  if (path === '/promotor/mileage' && method === 'POST') {
+    const check = {
+      id: state.mileageChecks.length + 2,
+      promotorId: user.id,
+      mileage: Number(body?.mileage ?? 0),
+      checkDate: body?.checkDate ?? dateKey(new Date()),
+      imageUrl: null,
+    };
+    state.mileageChecks.push(check);
+    return [201, { mileageCheck: check }];
   }
 
   if (path === '/visits/report' && method === 'GET') {

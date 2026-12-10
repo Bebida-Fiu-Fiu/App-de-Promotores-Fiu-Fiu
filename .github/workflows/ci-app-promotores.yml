@@ -25,7 +25,9 @@ jobs:
 
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test
+      # Testes unitários com o mínimo de cobertura de lib/ (vitest.config.ts) e o teste de contrato,
+      # que aqui compara com a cópia das rotas da fiu-fiu-api em tests/contract/fiu-fiu-api-routes.json.
+      - run: npm run test:coverage
 
       # Build de produção com valores fictícios: o app só aponta para a API simulada.
       - run: npm run build

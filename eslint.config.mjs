@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     // Saídas geradas pelo Playwright (já no .gitignore).
     "test-results/**",
     "playwright-report/**",
+    // Relatório HTML de `npm run test:coverage` (já no .gitignore).
+    "coverage/**",
   ]),
 ]);
 
