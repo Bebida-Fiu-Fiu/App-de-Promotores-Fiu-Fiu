@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <main
-      className="flex min-h-screen items-center justify-center bg-[var(--background)] p-4"
+      className="flex min-h-screen items-center justify-center bg-bg p-4"
       style={{
         backgroundColor: '#0c2432',
         backgroundImage: "url('/Texture/Dots.svg')",

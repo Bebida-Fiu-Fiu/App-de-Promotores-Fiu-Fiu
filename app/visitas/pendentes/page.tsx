@@ -19,7 +19,7 @@ export default async function PendingVisitsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--background)] pb-28">
+    <main className="min-h-screen bg-bg pb-28">
       <div className="mx-auto w-full max-w-4xl px-4 pt-10">
         <Link
           href={getHomePath(session.user.role)}

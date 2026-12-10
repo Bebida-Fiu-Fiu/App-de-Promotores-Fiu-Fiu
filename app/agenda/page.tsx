@@ -140,7 +140,7 @@ export default async function AgendaPage({
   }
 
   const content = (
-    <main className="min-h-screen bg-[var(--background)] px-4 pt-15">
+    <main className="min-h-screen bg-bg px-4 pt-15">
       <Header />
       <AppTabs current="agenda" role={session.user.role} />
 

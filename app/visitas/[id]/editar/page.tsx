@@ -117,7 +117,7 @@ export default async function EditVisitPage({
   }
 
   return (
-    <main className="min-h-screen bg-[var(--background)] pb-28">
+    <main className="min-h-screen bg-bg pb-28">
       <div className="mx-auto w-full max-w-xs px-4 pt-10">
         <Link
           href={`/visitas/${id}`}
