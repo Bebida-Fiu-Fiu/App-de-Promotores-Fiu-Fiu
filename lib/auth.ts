@@ -61,9 +61,7 @@ function isJwtExpired(token: string) {
   return expiresAt <= nowInSeconds;
 }
 
-export function getHomePath(role: UserRole | null | undefined) {
-  return role === 'comercial' ? '/comercial' : '/promotor';
-}
+export { getHomePath } from '@/lib/home-path';
 
 export function getAppEntryPath(role: UserRole | null | undefined) {
   return role === 'comercial' ? '/comercial' : '/checkin';
