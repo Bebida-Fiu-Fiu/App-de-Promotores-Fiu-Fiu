@@ -42,7 +42,7 @@ const TEXT_PAIRS = [
   ['fg', 'bg'], ['fg', 'surface'], ['fg', 'surface-muted'], ['fg-muted', 'bg'], ['fg-muted', 'surface'],
   ['fg-muted', 'surface-muted'], ['on-primary', 'primary'], ['on-primary', 'primary-hover'], ['primary', 'bg'],
   ['primary', 'surface'], ['primary', 'primary-soft'], ['success', 'surface'], ['on-success-soft', 'success-soft'],
-  ['warning', 'surface'], ['on-warning-soft', 'warning-soft'], ['danger', 'surface'], ['on-danger-soft', 'danger-soft'],
+  ['warning', 'surface'], ['on-warning-soft', 'warning-soft'], ['danger', 'surface'], ['on-danger-soft', 'danger-soft'], ['surface', 'danger'], ['fg', 'primary-soft'],
 ] as const;
 const UI_PAIRS = [['border-strong', 'surface'], ['border-strong', 'bg'], ['focus', 'bg'], ['focus', 'surface']] as const;
 
