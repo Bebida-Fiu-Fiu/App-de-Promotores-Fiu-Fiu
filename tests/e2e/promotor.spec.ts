@@ -96,7 +96,7 @@ test.describe('Home do promotor', () => {
     await expect(page.getByRole('img', { name: 'Fiu-Fiu' })).toBeVisible();
   });
 
-  test('o detalhe compartilha a visita pelo aparelho, com o botão embaixo do Voltar', async ({ page }) => {
+  test('o detalhe compartilha ou copia a visita, com os botões embaixo do Voltar', async ({ page }) => {
     await page.locator('article').first().getByRole('link', { name: 'Ver' }).click();
     await page.waitForURL(/\/visitas\/\d+$/);
     // O "Ver" navega sem recarregar: o compartilhamento simulado entra já na página do detalhe.
@@ -104,6 +104,10 @@ test.describe('Home do promotor', () => {
       (window as unknown as { __shared: unknown[] }).__shared = [];
       navigator.share = async (data) => {
         (window as unknown as { __shared: unknown[] }).__shared.push(data);
+      };
+      (window as unknown as { __copied: string[] }).__copied = [];
+      navigator.clipboard.writeText = async (text) => {
+        (window as unknown as { __copied: string[] }).__copied.push(text);
       };
     });
 
@@ -116,6 +120,13 @@ test.describe('Home do promotor', () => {
     const shared = await page.evaluate(() => (window as unknown as { __shared: Array<{ text: string }> }).__shared);
     expect(shared).toHaveLength(1);
     expect(shared[0].text).toContain('Loja Teste 23');
+
+    // Copiar vai direto para a área de transferência, sem abrir o compartilhamento.
+    await page.getByRole('button', { name: 'Copiar para a área de transferência' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Informações copiadas para a área de transferência.' })).toBeVisible();
+    const copied = await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied);
+    expect(copied).toEqual([shared[0].text]);
+    expect(await page.evaluate(() => (window as unknown as { __shared: unknown[] }).__shared)).toHaveLength(1);
   });
 
   test('sessão recusada pela API limpa a sessão e avisa no login', async ({ page, context }) => {
