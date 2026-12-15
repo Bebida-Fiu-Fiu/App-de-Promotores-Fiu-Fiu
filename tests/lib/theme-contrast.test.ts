@@ -46,6 +46,9 @@ const TEXT_PAIRS = [
 ] as const;
 const UI_PAIRS = [
   ['border-strong', 'surface'], ['border-strong', 'bg'], ['focus', 'bg'], ['focus', 'surface'], ['logo-fg', 'logo-bg'],
+  // Exceção pedida (verde principal do manual no "Copiado"): nenhum texto da marca passa de 4,5:1 sobre
+  // #568D00; o estado dura 2,5 s e tem ícone de confirmação, então exige ao menos 3:1.
+  ['on-green', 'green'],
 ] as const;
 
 /** Manual MKT-638: só as cores principais vão direto no logo. */

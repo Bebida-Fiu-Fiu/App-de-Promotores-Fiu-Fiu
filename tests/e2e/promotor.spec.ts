@@ -121,12 +121,21 @@ test.describe('Home do promotor', () => {
     expect(shared).toHaveLength(1);
     expect(shared[0].text).toContain('Loja Teste 23');
 
-    // Copiar vai direto para a área de transferência, sem abrir o compartilhamento.
-    await page.getByRole('button', { name: 'Copiar para a área de transferência' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Informações copiadas para a área de transferência.' })).toBeVisible();
+    // Copiar vai direto para a área de transferência, sem abrir o compartilhamento,
+    // e o próprio botão fica verde com "Copiado" (sem texto embaixo).
+    const copy = page.getByRole('button', { name: 'Copiar', exact: true });
+    expect(Math.abs((await copy.boundingBox())!.y - (await share.boundingBox())!.y)).toBeLessThan(2); // mesma linha
+    await copy.click();
+    const copiedButton = page.getByRole('button', { name: 'Copiado', exact: true });
+    await expect(copiedButton).toBeVisible();
+    await expect(copiedButton).toHaveCSS('background-color', 'rgb(86, 141, 0)'); // #568D00
+    await expect(page.locator('p', { hasText: 'Informações copiadas' })).toHaveCount(0);
     const copied = await page.evaluate(() => (window as unknown as { __copied: string[] }).__copied);
     expect(copied).toEqual([shared[0].text]);
     expect(await page.evaluate(() => (window as unknown as { __shared: unknown[] }).__shared)).toHaveLength(1);
+
+    // Volta ao normal depois de alguns segundos.
+    await expect(page.getByRole('button', { name: 'Copiar', exact: true })).toBeVisible({ timeout: 5000 });
   });
 
   test('sessão recusada pela API limpa a sessão e avisa no login', async ({ page, context }) => {

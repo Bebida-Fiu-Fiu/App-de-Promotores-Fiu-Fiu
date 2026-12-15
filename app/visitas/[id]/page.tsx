@@ -139,7 +139,7 @@ export default async function VisitDetailsPage({
               </div>
             </div>
 
-            <div className="flex w-full flex-col gap-2 sm:w-64 sm:shrink-0">
+            <div className="flex w-full flex-col gap-2 sm:w-80 sm:shrink-0">
               {canContinueVisit(visit) && (
                 <Link href={`/visitas/${id}/editar`} className={buttonClasses({ variant: 'primary', fullWidth: true })}>
                   Continuar rascunho

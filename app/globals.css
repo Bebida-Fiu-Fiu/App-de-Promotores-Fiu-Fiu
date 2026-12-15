@@ -21,6 +21,9 @@
   --ff-on-primary: #FAEEE2;
   --ff-primary-soft: #E9DDF6;
   --ff-success: #3F6900;
+  /* Verde principal do manual (#568D00), usado no "Copiado". Texto grafite: 3,8:1. */
+  --ff-green: #568D00;
+  --ff-on-green: #252526;
   --ff-success-soft: #E6F2B8;
   --ff-on-success-soft: #2D4A00;
   --ff-warning: #995100;
@@ -54,6 +57,8 @@
   --ff-on-primary: #1B1125;
   --ff-primary-soft: #3A2756;
   --ff-success: #94CC01;
+  --ff-green: #568D00;
+  --ff-on-green: #252526;
   --ff-success-soft: #26330A;
   --ff-on-success-soft: #D2EA6C;
   --ff-warning: #FCB435;
@@ -86,6 +91,8 @@
     --ff-on-primary: #1B1125;
     --ff-primary-soft: #3A2756;
     --ff-success: #94CC01;
+    --ff-green: #568D00;
+    --ff-on-green: #252526;
     --ff-success-soft: #26330A;
     --ff-on-success-soft: #D2EA6C;
     --ff-warning: #FCB435;
@@ -121,6 +128,8 @@
   --color-on-primary: var(--ff-on-primary);
   --color-primary-soft: var(--ff-primary-soft);
   --color-success: var(--ff-success);
+  --color-green: var(--ff-green);
+  --color-on-green: var(--ff-on-green);
   --color-success-soft: var(--ff-success-soft);
   --color-on-success-soft: var(--ff-on-success-soft);
   --color-warning: var(--ff-warning);
