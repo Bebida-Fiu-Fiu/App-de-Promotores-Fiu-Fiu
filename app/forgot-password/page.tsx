@@ -12,7 +12,7 @@ export default async function ForgotPasswordPage() {
   }
 
   return (
-    <AuthShell title="Recuperar Senha" description="Siga os passos para redefinir sua senha.">
+    <AuthShell title="Recuperar Senha">
       <ForgotPasswordForm />
     </AuthShell>
   );

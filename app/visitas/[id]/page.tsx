@@ -125,9 +125,6 @@ export default async function VisitDetailsPage({
         <div className="rounded-[28px] border border-border bg-surface p-6 ">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-fg-muted">
-                Detalhes da visita
-              </p>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-3xl text-fg font-display uppercase leading-none font-bold">{visit.establishment}</h2>
                 {visit.isDraft && (

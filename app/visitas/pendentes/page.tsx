@@ -31,7 +31,7 @@ export default async function PendingVisitsPage() {
         </Link>
         <h1 className="mt-6 text-3xl text-fg font-display uppercase leading-none font-bold">Visitas pendentes</h1>
         <p className="mt-2 text-sm text-fg-muted">
-          Visitas registradas neste aparelho. As que estão aguardando são enviadas sozinhas quando a conexão voltar.
+          As que estão aguardando são enviadas sozinhas quando a conexão voltar.
         </p>
       </div>
       <OfflineStatusBar owner={session.user.email} showPendingLink={false} />

@@ -29,9 +29,7 @@ export async function HomePageContent({ session, page, search }: HomePageContent
   return (
     <AppPage session={session}>
       <PageHeader
-        eyebrow="Painel de visitas"
         light="Visitas"
-        description="Acompanhe rascunhos e relatórios recentes em uma lista mais clara e rápida de usar."
         actions={
           <Link href="/visitas/nova" className={buttonClasses({ variant: 'primary', size: 'lg' })}>
             Nova Visita

@@ -29,9 +29,6 @@ export function VisitImageThumbnailGallery({
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-fg-muted">
             {sectionTitle}
           </p>
-          <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-fg-muted">
-            Clique para ampliar
-          </span>
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">

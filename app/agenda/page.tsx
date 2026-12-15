@@ -143,7 +143,7 @@ export default async function AgendaPage({
   const content = (
     <AppPage session={session}>
       <section>
-        <PageHeader eyebrow="Lojas atendidas" light="Lojas e" strong="frequência de visitas" />
+        <PageHeader light="Lojas e" strong="frequência de visitas" />
         <form
           className={`mt-6 grid gap-3 rounded-2xl border border-border bg-surface p-4 ${
             isAdminView

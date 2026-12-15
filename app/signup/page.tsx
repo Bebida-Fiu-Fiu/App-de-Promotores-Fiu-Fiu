@@ -12,7 +12,7 @@ export default async function SignupPage() {
   }
 
   return (
-    <AuthShell title="Criar conta" description="Cadastre-se para acessar a home do sistema.">
+    <AuthShell title="Criar conta">
       <SignupForm />
     </AuthShell>
   );

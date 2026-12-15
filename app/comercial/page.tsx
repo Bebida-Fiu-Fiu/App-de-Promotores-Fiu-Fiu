@@ -53,13 +53,7 @@ export default async function ComercialHomePage({
       <section className="w-full">
         <div className="flex flex-col gap-4 rounded-[2rem] border border-border bg-surface p-6 md:flex-row md:items-end md:justify-between md:p-8">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">
-              Comercial
-            </p>
-            <h1 className="mt-3 text-3xl text-fg font-display uppercase leading-none font-bold">Clientes cadastrados</h1>
-            <p className="mt-3 text-sm leading-6 text-fg-muted">
-              Acompanhe cada cliente, veja o resumo das visitas e abra rapidamente um novo cadastro.
-            </p>
+            <h1 className="text-3xl text-fg font-display uppercase leading-none font-bold">Clientes cadastrados</h1>
           </div>
 
           <Link

@@ -12,7 +12,7 @@ export default async function PromotorSigninPage() {
   }
 
   return (
-    <AuthShell title="Login Promotor" description="Acesso exclusivo para promotores Fiu Fiu.">
+    <AuthShell title="Login Promotor">
       <PromoterLoginForm />
     </AuthShell>
   );

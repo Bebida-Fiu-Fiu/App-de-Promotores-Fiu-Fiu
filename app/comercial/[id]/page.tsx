@@ -55,15 +55,8 @@ export default async function CommercialClientPage({
         <div className="mt-6 rounded-[2rem] border border-border bg-surface p-6 md:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
             <div className="max-w-3xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">
-                Relatório geral
-              </p>
-              <h1 className="mt-3 text-3xl text-fg font-display uppercase leading-none font-bold">{submission.clientName}</h1>
+              <h1 className="text-3xl text-fg font-display uppercase leading-none font-bold">{submission.clientName}</h1>
               <p className="mt-2 text-lg text-fg-muted">{submission.fantasyName}</p>
-              <p className="mt-4 max-w-2xl text-sm leading-6 text-fg-muted">
-                Veja os dados principais do cliente, acompanhe o histórico de visitas e atualize esse
-                cadastro sempre que precisar.
-              </p>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">

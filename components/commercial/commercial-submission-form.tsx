@@ -165,9 +165,7 @@ const inputClassName =
 function getFormCopy(mode: CommercialFormMode) {
   if (mode === 'edit') {
     return {
-      eyebrow: 'Editar cliente',
       title: 'Atualizar cadastro do comercial',
-      description: 'Revise os dados do cliente e mantenha o histórico de visitas atualizado.',
       submitLabel: 'Salvar alterações',
       submittingLabel: 'Salvando alterações...',
       successLabel: 'Cadastro atualizado com sucesso.',
@@ -175,9 +173,7 @@ function getFormCopy(mode: CommercialFormMode) {
   }
 
   return {
-    eyebrow: 'Comercial',
     title: 'Novo cadastro de cliente',
-    description: 'Preencha os dados abaixo para registrar um novo cliente do comercial.',
     submitLabel: 'Salvar cadastro',
     submittingLabel: 'Salvando cadastro...',
     successLabel: 'Cadastro salvo com sucesso.',
@@ -287,11 +283,7 @@ export function CommercialSubmissionForm({
     <section className="mx-auto w-full max-w-4xl pt-6">
       <div className="rounded-[2rem] border border-border bg-surface p-6 md:p-8">
         <div className="max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">
-            {copy.eyebrow}
-          </p>
-          <h1 className="mt-3 text-3xl text-fg font-display uppercase leading-none font-bold">{copy.title}</h1>
-          <p className="mt-3 text-sm leading-6 text-fg-muted">{copy.description}</p>
+          <h1 className="text-3xl text-fg font-display uppercase leading-none font-bold">{copy.title}</h1>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-6">
@@ -418,9 +410,6 @@ export function CommercialSubmissionForm({
             <div className="flex items-center justify-between gap-4">
               <div>
                 <label className="text-sm font-semibold text-fg">Datas das visitas</label>
-                <p className="mt-1 text-xs text-fg-muted">
-                  Adicione quantas datas forem necessárias para esse cliente.
-                </p>
               </div>
 
               <button

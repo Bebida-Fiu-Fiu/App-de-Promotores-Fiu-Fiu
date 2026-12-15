@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   }
 
   return (
-    <AuthShell title="Login" description="Entre para acessar a home do sistema.">
+    <AuthShell title="Login">
       {sessionExpired ? (
         <p
           role="status"

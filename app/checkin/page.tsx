@@ -31,15 +31,11 @@ export default async function CheckinPage() {
     >
       <main className="min-h-screen overflow-y-auto px-4 py-10 pb-28 text-fg">
         <section className="mx-auto w-full max-w-3xl rounded-[28px] border border-border bg-surface p-6 ">
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-fg-muted">
-            Check-in do app
-          </p>
-          <h1 className="mt-4 text-3xl font-display uppercase leading-none font-bold">
+          <h1 className="text-3xl font-display uppercase leading-none font-bold">
             Confirme a quilometragem semanal
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-fg-muted">
-            Antes de entrar no app, registre a quilometragem do veículo. Se já houver registro nesta semana,
-            esta etapa será pulada automaticamente.
+            Registre a quilometragem do veículo para continuar.
           </p>
         </section>
       </main>

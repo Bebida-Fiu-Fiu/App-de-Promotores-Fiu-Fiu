@@ -917,15 +917,9 @@ export function NewVisitForm({
     <section className="mx-auto w-full max-w-4xl pt-6">
       <div className="rounded-[2rem] border border-border bg-surface p-6 md:p-8">
         <div className="max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">
-            {visitId ? 'Editar visita' : 'Nova visita'}
-          </p>
-          <h1 className="mt-3 text-3xl text-fg font-display uppercase leading-none font-bold">
+          <h1 className="text-3xl text-fg font-display uppercase leading-none font-bold">
             {isDraft ? 'Continuar rascunho' : visitId ? 'Atualizar visita' : 'Registrar visita'}
           </h1>
-          <p className="mt-3 text-sm leading-6 text-fg-muted">
-            Preencha os dados abaixo para salvar a visita do promotor como rascunho ou envio final.
-          </p>
         </div>
 
         {localRecoveryState === 'prompt' && localSnapshot && (
@@ -1263,9 +1257,6 @@ export function NewVisitForm({
           <div className="rounded-2xl border border-border bg-surface p-4">
             <div>
               <h2 className="text-lg font-bold text-fg">Produtos</h2>
-              <p className="mt-1 text-sm text-fg-muted">
-                Adicione os produtos encontrados na visita. A lista começa vazia por padrão.
-              </p>
             </div>
 
             <div className="mt-4 space-y-4">
