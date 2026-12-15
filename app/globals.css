@@ -30,6 +30,14 @@
   --ff-danger-soft: #FBD9E3;
   --ff-on-danger-soft: #7E0B32;
   --ff-focus: #805CC4;
+  /* Logo: cor e bloco de fundo (manual: logo só com cores principais e fora de ambiente escuro). */
+  --ff-logo-fg: #62388E;
+  --ff-logo-bg: #FAEEE2;
+  /* Fundo das telas de acesso (capas do manual): roxo principal com logo creme. */
+  --ff-brand: #62388E;
+  --ff-on-brand: #FAEEE2;
+  /* Fundo de sobreposição (diálogos, visualizador de foto): grafite da marca, não preto. */
+  --ff-scrim: #252526;
 }
 
 :root[data-theme="dark"] {
@@ -55,6 +63,11 @@
   --ff-danger-soft: #3E1226;
   --ff-on-danger-soft: #FFB8DA;
   --ff-focus: #D2EA6C;
+  --ff-logo-fg: #FAEEE2;
+  --ff-logo-bg: #62388E;
+  --ff-brand: #62388E;
+  --ff-on-brand: #FAEEE2;
+  --ff-scrim: #0D0812;
 }
 
 /* Mesmo tema escuro quando o aparelho pede e o usuário não escolheu o claro. */
@@ -82,6 +95,11 @@
     --ff-danger-soft: #3E1226;
     --ff-on-danger-soft: #FFB8DA;
     --ff-focus: #D2EA6C;
+    --ff-logo-fg: #FAEEE2;
+    --ff-logo-bg: #62388E;
+    --ff-brand: #62388E;
+    --ff-on-brand: #FAEEE2;
+    --ff-scrim: #0D0812;
   }
 }
 
@@ -112,6 +130,11 @@
   --color-danger-soft: var(--ff-danger-soft);
   --color-on-danger-soft: var(--ff-on-danger-soft);
   --color-focus: var(--ff-focus);
+  --color-logo-fg: var(--ff-logo-fg);
+  --color-logo-bg: var(--ff-logo-bg);
+  --color-scrim: var(--ff-scrim);
+  --color-brand: var(--ff-brand);
+  --color-on-brand: var(--ff-on-brand);
   --font-display: var(--font-antonio), "Arial Narrow", sans-serif;
   --font-sans: var(--font-hanken), system-ui, sans-serif;
 }

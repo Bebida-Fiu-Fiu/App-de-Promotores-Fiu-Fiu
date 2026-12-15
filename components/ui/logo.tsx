@@ -9,8 +9,9 @@ export function Logo({ className, title = 'Fiu-Fiu' }: { className?: string; tit
   return (
     <svg viewBox="0 0 218 142" role="img" className={className} preserveAspectRatio="xMidYMid meet">
       <title>{title}</title>
-      {LOGO_PATHS.map((d) => (
-        <path key={d.slice(0, 24)} d={d} fill="currentColor" />
+      {/* Lista fixa: o índice é uma chave estável (vários traçados começam igual). */}
+      {LOGO_PATHS.map((d, index) => (
+        <path key={index} d={d} fill="currentColor" />
       ))}
     </svg>
   );

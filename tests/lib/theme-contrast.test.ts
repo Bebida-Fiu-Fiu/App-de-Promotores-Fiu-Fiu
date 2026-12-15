@@ -42,9 +42,14 @@ const TEXT_PAIRS = [
   ['fg', 'bg'], ['fg', 'surface'], ['fg', 'surface-muted'], ['fg-muted', 'bg'], ['fg-muted', 'surface'],
   ['fg-muted', 'surface-muted'], ['on-primary', 'primary'], ['on-primary', 'primary-hover'], ['primary', 'bg'],
   ['primary', 'surface'], ['primary', 'primary-soft'], ['success', 'surface'], ['on-success-soft', 'success-soft'],
-  ['warning', 'surface'], ['on-warning-soft', 'warning-soft'], ['danger', 'surface'], ['on-danger-soft', 'danger-soft'], ['surface', 'danger'], ['fg', 'primary-soft'],
+  ['warning', 'surface'], ['on-warning-soft', 'warning-soft'], ['danger', 'surface'], ['on-danger-soft', 'danger-soft'], ['surface', 'danger'], ['fg', 'primary-soft'], ['on-brand', 'brand'],
 ] as const;
-const UI_PAIRS = [['border-strong', 'surface'], ['border-strong', 'bg'], ['focus', 'bg'], ['focus', 'surface']] as const;
+const UI_PAIRS = [
+  ['border-strong', 'surface'], ['border-strong', 'bg'], ['focus', 'bg'], ['focus', 'surface'], ['logo-fg', 'logo-bg'],
+] as const;
+
+/** Manual MKT-638: só as cores principais vão direto no logo. */
+const PRINCIPAL_COLORS = ['#FAEEE2', '#62388E', '#B41148', '#FC8801', '#568D00'];
 
 describe.each(['light', 'dark'] as const)('tema %s', (theme) => {
   const tokens = themes[theme];
@@ -59,6 +64,16 @@ describe.each(['light', 'dark'] as const)('tema %s', (theme) => {
     expect(tokens[fg], `--ff-${fg} no tema ${theme}`).toMatch(/^#/);
     expect(contrast(tokens[fg], tokens[bg])).toBeGreaterThanOrEqual(3);
   });
+
+  it('o logo usa só cores principais do manual', () => {
+    expect(PRINCIPAL_COLORS).toContain(tokens['logo-fg']?.toUpperCase());
+    expect(PRINCIPAL_COLORS).toContain(tokens['logo-bg']?.toUpperCase());
+  });
+});
+
+it('no tema escuro o logo fica sobre um bloco de cor da marca, não sobre o fundo escuro', () => {
+  expect(themes.dark['logo-bg']).not.toBe(themes.dark.bg);
+  expect(luminance(themes.dark['logo-bg'])).toBeGreaterThan(luminance(themes.dark.bg));
 });
 
 it('o tema escuro do aparelho e o escuro escolhido usam os mesmos valores', () => {

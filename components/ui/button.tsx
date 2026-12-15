@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '@/components/ui/cn';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-ghost';
 export type ButtonSize = 'md' | 'lg';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
@@ -10,6 +10,8 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary: 'border border-border-strong bg-surface text-fg hover:bg-surface-muted',
   ghost: 'text-fg hover:bg-surface-muted',
   danger: 'bg-danger text-surface hover:opacity-90',
+  /** Ação destrutiva secundária (ex.: excluir rascunho num cartão). */
+  'danger-ghost': 'border border-danger bg-transparent text-danger hover:bg-danger-soft',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -25,7 +27,7 @@ export function buttonClasses({
   className,
 }: { variant?: ButtonVariant; size?: ButtonSize; fullWidth?: boolean; className?: string } = {}) {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-full font-bold tracking-wide transition-colors duration-150',
+    'inline-flex items-center justify-center gap-2 rounded-full font-extrabold uppercase tracking-wide transition-colors duration-150',
     'disabled:cursor-not-allowed disabled:opacity-60',
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
