@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/field';
 import { StatusChip } from '@/components/ui/status-chip';
 import { DeleteDraftButton } from '@/components/visits/delete-draft-button';
 import type { PromotorVisit } from '@/types/promotor';
+import { canContinueVisit } from '@/lib/visit-permissions';
 import { MESSAGES } from '@/lib/messages';
 
 type VisitListProps = {
@@ -94,12 +95,12 @@ function VisitCard({ visit, onDeleted }: { visit: PromotorVisit; onDeleted: (vis
           >
             Ver
           </Link>
-          {visit.canEdit && (
+          {canContinueVisit(visit) && (
             <Link
               href={`/visitas/${visit.id}/editar`}
               className={buttonClasses({ variant: 'primary' })}
             >
-              {visit.isDraft ? 'Continuar' : 'Editar'}
+              Continuar
             </Link>
           )}
           {visit.isDraft && (

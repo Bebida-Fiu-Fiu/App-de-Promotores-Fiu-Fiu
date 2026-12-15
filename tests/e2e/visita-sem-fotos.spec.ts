@@ -52,31 +52,18 @@ test.describe('Visita sem fotos', () => {
     expect(requests.some((request) => request.path.includes('uploads'))).toBe(false);
   });
 
-  test('editar uma visita antiga mantém as fotos dela, em modo leitura', async ({ page }) => {
+  test('visita antiga com fotos continua mostrando as fotos, só leitura', async ({ page }) => {
+    // Visita concluída não volta para o formulário: o endereço de edição leva ao detalhe.
     await page.goto(`/visitas/${LEGACY_PHOTO_VISIT_ID}/editar`);
-    await page.waitForLoadState('networkidle');
+    await page.waitForURL(`/visitas/${LEGACY_PHOTO_VISIT_ID}`);
 
     await expect(page.locator('input[type="file"]')).toHaveCount(0);
-    await expect(page.getByText('Esta visita tem 2 fotos registradas antes da mudança.', { exact: false })).toBeVisible();
-
-    await page.locator('#observation').fill('Revisada depois da mudança');
-    await page.getByRole('button', { name: 'Salvar alterações' }).click();
-    await expect(page.getByRole('heading', { name: 'Visita salva com sucesso!' })).toBeVisible();
-
-    const requests = await mockApi.requests();
-    const payload = readVisitPayload(
-      requests.find((request) => request.method === 'PUT' && request.path === `/promotor/visit/${LEGACY_PHOTO_VISIT_ID}`)
-    );
-    expect(payload.observation).toBe('Revisada depois da mudança');
-    expect(payload).not.toHaveProperty('beforeImages');
-    expect(payload).not.toHaveProperty('afterImages');
-
-    await page.goto(`/visitas/${LEGACY_PHOTO_VISIT_ID}`);
-    await expect(page.getByText('Revisada depois da mudança')).toBeVisible();
     for (const name of ['Imagem de antes da visita 1', 'Imagem de depois da visita 1']) {
       const image = page.getByRole('img', { name });
       await expect(image).toBeVisible();
       await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
     }
+    const requests = await mockApi.requests();
+    expect(requests.some((request) => request.method === 'PUT')).toBe(false);
   });
 });

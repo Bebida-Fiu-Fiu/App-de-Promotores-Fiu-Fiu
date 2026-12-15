@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, login, mockApi, test } from './fixtures';
 
-// FIUFIU-71: validações do formulário de visita, rascunho e edição de visita enviada.
+// FIUFIU-71: validações do formulário de visita e rascunho. Visita enviada não é editada.
 
 // Promotor usa o app no celular, em campo.
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -90,20 +90,17 @@ test.describe('Formulário de visita', () => {
     expect(saved).toMatchObject({ isDraft: false, observation: 'Visita concluída à tarde' });
   });
 
-  test('editar uma visita enviada grava a alteração com PUT na mesma visita', async ({ page }) => {
+  test('visita concluída não tem Editar e não volta para o formulário', async ({ page }) => {
     await page.goto(`/visitas/${SENT_VISIT_ID}`);
-    await page.getByRole('link', { name: 'Editar' }).click();
-    await page.waitForURL(`/visitas/${SENT_VISIT_ID}/editar`);
-    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: /Editar|Continuar/ })).toHaveCount(0);
 
-    await page.locator('input[type="number"]').first().fill('10');
-    await page.getByRole('button', { name: 'Salvar alterações' }).click();
-    await expect(page.getByRole('heading', { name: 'Visita salva com sucesso!' })).toBeVisible();
+    await page.goto(`/visitas/${SENT_VISIT_ID}/editar`);
+    await page.waitForURL(`/visitas/${SENT_VISIT_ID}`);
 
-    const saved = (await mockApi.visits()).find((visit) => visit.id === SENT_VISIT_ID);
-    expect(saved).toMatchObject({ isDraft: false, products: [expect.objectContaining({ name: 'Cajazinha', quantity: 10 })] });
-    expect((await visitWrites()).map((request) => `${request.method} ${request.path}`)).toEqual([
-      `PUT /promotor/visit/${SENT_VISIT_ID}`,
-    ]);
+    await page.goto('/promotor');
+    await expect(page.getByRole('list', { name: 'Visitas enviadas' }).getByRole('link', { name: 'Ver' }).first()).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Visitas enviadas' }).getByRole('link', { name: 'Editar' })).toHaveCount(0);
+    expect(await visitWrites()).toEqual([]);
   });
 });

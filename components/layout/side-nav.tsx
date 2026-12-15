@@ -25,7 +25,7 @@ export function SideNav({ items, homeHref, userName, themePreference }: SideNavP
 
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-surface lg:flex">
-      <Link href={homeHref} className="mx-6 mt-6 mb-8 block w-fit rounded-2xl bg-logo-bg p-4 text-logo-fg" aria-label="Início">
+      <Link href={homeHref} className="mx-6 mt-6 mb-8 block w-fit rounded-2xl p-4 text-logo-fg" aria-label="Início">
         {/* Respiro do manual: ~ a largura do "u" do logo em volta dele. */}
         <Logo className="block h-auto w-28" />
       </Link>

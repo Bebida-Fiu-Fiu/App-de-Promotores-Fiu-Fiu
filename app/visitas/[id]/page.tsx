@@ -9,6 +9,7 @@ import { getHomePath, getSession } from '@/lib/auth';
 import { getVisitById } from '@/lib/api/promotor';
 import { getVisitConfirmationFullName } from '@/lib/header-user';
 import { formatVisitCopyText } from '@/lib/visit-copy';
+import { canContinueVisit } from '@/lib/visit-permissions';
 import type { OpaqueId, PromotorVisitProduct } from '@/types/promotor';
 import { MESSAGES } from '@/lib/messages';
 
@@ -143,12 +144,12 @@ export default async function VisitDetailsPage({
                 visitText={visitCopyText}
                 className="inline-flex h-11 items-center justify-center rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-fg transition hover:bg-surface-muted"
               />
-              {visit.canEdit && (
+              {canContinueVisit(visit) && (
                 <Link
                   href={`/visitas/${id}/editar`}
                   className="inline-flex h-11 items-center justify-center rounded-full border border-primary bg-primary-soft px-4 text-sm font-extrabold text-primary transition hover:bg-primary-soft uppercase tracking-wide"
                 >
-                  {visit.isDraft ? 'Continuar rascunho' : 'Editar'}
+                  Continuar rascunho
                 </Link>
               )}
               {visit.isDraft && (

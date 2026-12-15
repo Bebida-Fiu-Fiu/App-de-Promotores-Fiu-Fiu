@@ -7,6 +7,7 @@ import { NewVisitForm } from '@/components/visits/new-visit-form';
 import { getSession } from '@/lib/auth';
 import { getVisitById } from '@/lib/api/promotor';
 import { getVisitConfirmationFullName } from '@/lib/header-user';
+import { canContinueVisit } from '@/lib/visit-permissions';
 import type { OpaqueId, PromotorVisitProduct } from '@/types/promotor';
 
 const INDEFINITE_EXPIRATION_PRODUCTS = new Set(
@@ -113,7 +114,8 @@ export default async function EditVisitPage({
     notFound();
   }
 
-  if (!visit.canEdit) {
+  // Visita concluída não volta para o formulário: só rascunhos.
+  if (!canContinueVisit(visit)) {
     redirect(`/visitas/${id}`);
   }
 
