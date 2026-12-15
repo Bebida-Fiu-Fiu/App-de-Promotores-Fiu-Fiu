@@ -88,7 +88,14 @@ npm run verify         # tudo acima, na ordem do CI (e2e no build de produção)
 ### UI e textos
 
 - Interface em português do Brasil. Mensagens de erro ao usuário ficam nas actions ou nos componentes, nunca vêm da API sem fallback.
-- Tailwind com as cores da marca (`#009c6c`, `#0c2432`, variáveis em `app/globals.css`). Siga o padrão visual da tela vizinha.
+- Identidade visual do **Manual de Uso da Marca (MKT-638)**, FIUFIU-72:
+  - **Cores só por tokens** do tema (`bg-bg`, `bg-surface`, `text-fg`, `text-fg-muted`, `bg-primary`, `text-on-primary`, `*-success|warning|danger` e `*-soft`, `bg-brand`, `bg-scrim`...), definidos em `app/globals.css` para o tema claro e o escuro. Nada de cor hexadecimal, `rgb()`, degradê, paleta nomeada do Tailwind (`red-200`...) nem `white`/`black` em `app/` e `components/`: `tests/lib/style-guard.test.ts` reprova. Cor nova entra como token nos três blocos do `globals.css` e, se for texto, com par em `tests/lib/theme-contrast.test.ts` (AA).
+  - **Componentes base** em `components/ui/` (`Button`/`buttonClasses`, `Field`/`Input`/`Select`/`Textarea`, `Card`, `StatusChip`, `Alert`, `PageHeader`, `EmptyState`, `Skeleton`, `Dialog`, `SegmentedControl`, `Logo`), chapados (sem degradê nem sombra colorida). Use-os em telas novas.
+  - **Telas autenticadas** usam `<AppPage session={session}>` (`components/layout/app-page.tsx`), que monta o `AppShell`: barra superior + navegação inferior no celular, barra lateral a partir de 1024 px. Telas de acesso usam `AuthShell` (`components/auth/auth-shell.tsx`).
+  - **Tema**: segue o aparelho; a escolha Sistema/Claro/Escuro fica no cookie `ff_theme` (`lib/theme.ts`), lido no `RootLayout` (sem piscar).
+  - **Tipografia**: títulos em `font-display` (Antonio, substituta da Snug Sharp), caixa alta, padrão fino + forte do `PageHeader`; texto em Hanken Grotesk (substituta da Parry Grotesque); rótulos de botão em caixa alta e peso black. Campos com no mínimo 16 px.
+  - **Logo** só pelo `<Logo>`, com as cores `logo-fg`/`logo-bg` (só cores principais do manual), nunca distorcido, com efeito ou só em contorno, e nunca direto sobre fundo escuro (no tema escuro ele fica num bloco roxo).
+  - Alvos de toque de pelo menos 44 px, foco visível e sem rolagem horizontal a partir de 320 px.
 - Componentes interativos têm `'use client'` no topo. Formulários usam `react-hook-form` + `zod`.
 
 ### Regras de negócio sensíveis

@@ -7,7 +7,7 @@ PWA para promotores e comerciais da Fiu Fiu registrarem visitas em lojas, contro
 ## Stack
 
 - Next.js 16 (App Router, Server Actions), React 19, TypeScript strict
-- Tailwind CSS 4, lucide-react
+- Tailwind CSS 4 (tokens de tema claro/escuro do manual da marca em `app/globals.css`), lucide-react
 - React Hook Form + Zod
 - Vitest + jsdom
 - Backend: `fiu-fiu-api` (Serverless/AWS Lambda, repositório separado)
