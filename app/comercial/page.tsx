@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
-import { Header } from '@/components/home/header';
+import { AppPage } from '@/components/layout/app-page';
 import { getSession } from '@/lib/auth';
 import { listAllCommercialVisits } from '@/lib/api/comercial';
 
@@ -48,32 +48,31 @@ export default async function ComercialHomePage({
   });
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(0,156,108,0.12),_transparent_28%),linear-gradient(180deg,_#0f2d3d_0%,_var(--background)_46%,_#091c27_100%)]">
-      <Header />
+    <AppPage session={session}>
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-12 pt-24">
-        <div className="flex flex-col gap-4 rounded-[2rem] border border-white/10 bg-white/6 p-6 shadow-2xl shadow-black/20 backdrop-blur md:flex-row md:items-end md:justify-between md:p-8">
+      <section className="w-full">
+        <div className="flex flex-col gap-4 rounded-[2rem] border border-border bg-surface p-6 md:flex-row md:items-end md:justify-between md:p-8">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#7fe7c5]">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">
               Comercial
             </p>
-            <h1 className="mt-3 text-3xl font-black text-white">Clientes cadastrados</h1>
-            <p className="mt-3 text-sm leading-6 text-white/72">
+            <h1 className="mt-3 text-3xl text-fg font-display uppercase leading-none font-bold">Clientes cadastrados</h1>
+            <p className="mt-3 text-sm leading-6 text-fg-muted">
               Acompanhe cada cliente, veja o resumo das visitas e abra rapidamente um novo cadastro.
             </p>
           </div>
 
           <Link
             href="/comercial/novo"
-            className="inline-flex items-center justify-center rounded-full bg-[#009c6c] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#00805a]"
+            className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-extrabold text-on-primary transition hover:bg-primary-hover uppercase tracking-wide"
           >
             Abrir formulário
           </Link>
         </div>
 
-        <form className="mt-8 grid gap-4 rounded-[1.75rem] border border-white/10 bg-white/5 p-4 md:grid-cols-[1fr_auto] md:items-end">
+        <form className="mt-8 grid gap-4 rounded-[1.75rem] border border-border bg-surface p-4 md:grid-cols-[1fr_auto] md:items-end">
           <div>
-            <label htmlFor="q" className="text-sm font-semibold text-white">
+            <label htmlFor="q" className="text-sm font-semibold text-fg">
               Pesquisar cliente
             </label>
             <input
@@ -81,21 +80,21 @@ export default async function ComercialHomePage({
               name="q"
               defaultValue={query}
               placeholder="Buscar por cliente, fantasia, telefone ou email"
-              className="mt-2 block w-full rounded-2xl border border-white/12 bg-white px-4 py-3 text-gray-900 shadow-sm outline-none transition focus:border-[#009c6c] focus:ring-4 focus:ring-[#009c6c]/15"
+              className="mt-2 block w-full rounded-2xl border border-border-strong bg-surface px-4 py-3 text-fg shadow-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-focus/40"
             />
           </div>
 
           <div className="flex gap-3">
             <button
               type="submit"
-              className="inline-flex items-center justify-center rounded-full bg-[#009c6c] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#00805a]"
+              className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-extrabold text-on-primary transition hover:bg-primary-hover uppercase tracking-wide"
             >
               Filtrar
             </button>
 
             <Link
               href="/comercial"
-              className="inline-flex items-center justify-center rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+              className="inline-flex items-center justify-center rounded-full border border-border bg-surface px-6 py-3 text-sm font-extrabold text-fg transition hover:bg-surface-muted uppercase tracking-wide"
             >
               Limpar
             </Link>
@@ -103,11 +102,11 @@ export default async function ComercialHomePage({
         </form>
 
         {submissions.length === 0 ? (
-          <div className="mt-8 rounded-[2rem] border border-dashed border-white/15 bg-white/5 px-6 py-12 text-center text-white/72">
+          <div className="mt-8 rounded-[2rem] border border-dashed border-border bg-surface px-6 py-12 text-center text-fg-muted">
             Nenhum cliente cadastrado ainda. Use o botão acima para criar o primeiro.
           </div>
         ) : filteredSubmissions.length === 0 ? (
-          <div className="mt-8 rounded-[2rem] border border-dashed border-white/15 bg-white/5 px-6 py-12 text-center text-white/72">
+          <div className="mt-8 rounded-[2rem] border border-dashed border-border bg-surface px-6 py-12 text-center text-fg-muted">
             Nenhum cliente encontrado para os filtros atuais.
           </div>
         ) : (
@@ -116,36 +115,36 @@ export default async function ComercialHomePage({
               <Link
                 key={submission.id}
                 href={`/comercial/${submission.id}`}
-                className="group rounded-[1.75rem] border border-white/10 bg-white/7 p-6 shadow-xl shadow-black/15 transition hover:-translate-y-1 hover:border-[#7fe7c5]/35 hover:bg-white/10"
+                className="group rounded-[1.75rem] border border-border bg-surface p-6 transition hover:-translate-y-1 hover:border-border hover:bg-surface-muted"
               >
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#7fe7c5]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
                     Cliente
                   </p>
-                  <h2 className="mt-2 text-xl font-black text-white">{submission.clientName}</h2>
-                  <p className="mt-1 text-sm text-white/65">{submission.fantasyName}</p>
+                  <h2 className="mt-2 text-xl font-black text-fg">{submission.clientName}</h2>
+                  <p className="mt-1 text-sm text-fg-muted">{submission.fantasyName}</p>
                 </div>
 
-                <dl className="mt-6 space-y-3 text-sm text-white/72">
+                <dl className="mt-6 space-y-3 text-sm text-fg-muted">
                   <div className="flex items-center justify-between gap-3">
                     <dt>Telefone</dt>
-                    <dd className="font-semibold text-white">{submission.phone}</dd>
+                    <dd className="font-semibold text-fg">{submission.phone}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <dt>Valor</dt>
-                    <dd className="font-semibold text-white">{formatCurrency(submission.totalValue)}</dd>
+                    <dd className="font-semibold text-fg">{formatCurrency(submission.totalValue)}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <dt>Qtd visitas</dt>
-                    <dd className="font-semibold text-white">{submission.visitDates.length}</dd>
+                    <dd className="font-semibold text-fg">{submission.visitDates.length}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <dt>Qtd vendas</dt>
-                    <dd className="font-semibold text-white">{submission.salesQuantity}</dd>
+                    <dd className="font-semibold text-fg">{submission.salesQuantity}</dd>
                   </div>
                 </dl>
 
-                <p className="mt-6 text-sm font-semibold text-white transition group-hover:text-[#7fe7c5]">
+                <p className="mt-6 text-sm font-semibold text-fg transition group-hover:text-primary">
                   Abrir relatório
                 </p>
               </Link>
@@ -153,6 +152,6 @@ export default async function ComercialHomePage({
           </div>
         )}
       </section>
-    </main>
+    </AppPage>
   );
 }

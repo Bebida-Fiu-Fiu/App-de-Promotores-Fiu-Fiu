@@ -41,12 +41,12 @@ export function DeleteAgendaEntryButton({ agendaEntryId }: DeleteAgendaEntryButt
             router.refresh();
           });
         }}
-        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#ff8c8c]/35 bg-[#5c1f1f]/40 px-4 py-2 text-sm font-bold text-[#ffe2e2] transition hover:bg-[#5c1f1f]/60 disabled:cursor-not-allowed disabled:opacity-70"
+        className="inline-flex min-h-10 items-center justify-center border border-danger px-4 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-70 rounded-full bg-transparent text-danger hover:bg-danger-soft font-extrabold uppercase tracking-wide"
       >
         {isPending ? 'Excluindo...' : 'Excluir'}
       </button>
 
-      {error ? <p className="text-sm text-[#ffd1d1]">{error}</p> : null}
+      {error ? <p className="text-sm text-danger">{error}</p> : null}
     </div>
   );
 }

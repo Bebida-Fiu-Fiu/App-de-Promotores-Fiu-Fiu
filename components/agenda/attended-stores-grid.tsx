@@ -98,12 +98,12 @@ function VisitFrequency({
 
   if (status.kind === 'unavailable') {
     return (
-      <div className="rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-sm text-white">
+      <div className="rounded-xl border border-border-strong bg-surface px-3 py-2 text-sm text-fg">
         <p className="flex items-center gap-2 font-semibold">
           <AlertCircle size={17} aria-hidden="true" />
           Frequência indisponível
         </p>
-        <p className="mt-1 text-white/80">
+        <p className="mt-1 text-fg-muted">
           {visitHistoryAvailable
             ? 'A API não retornou uma data de última visita.'
             : 'Histórico de visitas indisponível.'}
@@ -114,13 +114,13 @@ function VisitFrequency({
 
   const presentation = {
     'on-time': {
-      className: 'border-emerald-300/50 bg-emerald-950/60 text-emerald-100',
+      className: 'border-success bg-success-soft text-on-success-soft',
       icon: <CircleCheck size={18} aria-hidden="true" />,
       title: 'Em dia',
       detail: `${status.daysRemaining} dias restantes`,
     },
     upcoming: {
-      className: 'border-amber-300/60 bg-amber-950/65 text-amber-100',
+      className: 'border-warning bg-warning-soft text-on-warning-soft',
       icon: <CalendarClock size={18} aria-hidden="true" />,
       title: status.daysRemaining === 0 ? 'Prazo hoje' : 'Prazo próximo',
       detail:
@@ -129,13 +129,13 @@ function VisitFrequency({
           : `${status.daysRemaining} ${status.daysRemaining === 1 ? 'dia' : 'dias'}`,
     },
     overdue: {
-      className: 'border-red-300/60 bg-red-950/65 text-red-100',
+      className: 'border-danger bg-danger-soft text-on-danger-soft',
       icon: <AlertCircle size={18} aria-hidden="true" />,
       title: 'Prazo vencido',
-      detail: `Venceu ha ${status.daysOverdue} ${status.daysOverdue === 1 ? 'dia' : 'dias'}`,
+      detail: `Venceu há ${status.daysOverdue} ${status.daysOverdue === 1 ? 'dia' : 'dias'}`,
     },
     'first-visit': {
-      className: 'border-sky-300/50 bg-sky-950/60 text-sky-100',
+      className: 'border-primary bg-primary-soft text-primary',
       icon: <CalendarClock size={18} aria-hidden="true" />,
       title: 'Primeira visita',
       detail: 'Sem visitas anteriores',
@@ -341,7 +341,7 @@ function StoreEditor({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-scrim/70 p-4"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !isSaving) onCancel();
@@ -350,22 +350,22 @@ function StoreEditor({
       <section
         aria-labelledby="attended-store-editor-title"
         aria-modal="true"
-        className="my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-[#12313f] p-5 shadow-2xl sm:p-7"
+        className="my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-border bg-surface p-5 sm:p-7"
         role="dialog"
       >
         <header className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <h2 id="attended-store-editor-title" className="text-xl font-bold text-white">
+            <h2 id="attended-store-editor-title" className="text-xl font-bold text-fg">
               Editar loja atendida
             </h2>
-            <p className="mt-1 text-sm text-white/65">Atualize os dados e salve para confirmar.</p>
+            <p className="mt-1 text-sm text-fg-muted">Atualize os dados e salve para confirmar.</p>
           </div>
           <button
             type="button"
             onClick={onCancel}
             disabled={isSaving}
             aria-label="Cancelar edição"
-            className="rounded-xl border border-white/15 p-2 text-white/75 transition hover:bg-white/10 disabled:opacity-50"
+            className="rounded-xl border border-border p-2 text-fg-muted transition hover:bg-surface-muted disabled:opacity-50"
           >
             <X size={20} />
           </button>
@@ -373,7 +373,7 @@ function StoreEditor({
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
-            <label htmlFor="edit-store-nickname" className="block text-sm font-semibold text-white">
+            <label htmlFor="edit-store-nickname" className="block text-sm font-semibold text-fg">
               Apelido da loja *
             </label>
             <input
@@ -381,12 +381,12 @@ function StoreEditor({
               value={nickname}
               onChange={(event) => setNickname(event.target.value)}
               required
-              className="mt-1 h-11 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-white outline-none focus:border-[#00c48c]"
+              className="mt-1 min-h-12 w-full rounded-xl border border-border-strong bg-surface px-3 text-fg outline-none focus:border-primary"
             />
           </div>
 
           <div>
-            <label htmlFor="edit-store-frequency" className="block text-sm font-semibold text-white">
+            <label htmlFor="edit-store-frequency" className="block text-sm font-semibold text-fg">
               Frequência entre visitas (dias) *
             </label>
             <input
@@ -397,13 +397,13 @@ function StoreEditor({
               value={frequency}
               onChange={(event) => setFrequency(event.target.value)}
               required
-              className="mt-1 h-11 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-white outline-none focus:border-[#00c48c]"
+              className="mt-1 min-h-12 w-full rounded-xl border border-border-strong bg-surface px-3 text-fg outline-none focus:border-primary"
             />
           </div>
 
           <div>
-            <label htmlFor="edit-store-client-search" className="block text-sm font-semibold text-white">
-              Cliente vinculado <span className="font-normal text-white/60">(opcional)</span>
+            <label htmlFor="edit-store-client-search" className="block text-sm font-semibold text-fg">
+              Cliente vinculado <span className="font-normal text-fg-muted">(opcional)</span>
             </label>
             <div className="mt-1 flex gap-2">
               <input
@@ -411,34 +411,34 @@ function StoreEditor({
                 value={clientSearch}
                 onChange={(event) => setClientSearch(event.target.value)}
                 placeholder="Buscar por nome ou apelido"
-                className="h-11 min-w-0 flex-1 rounded-xl border border-white/20 bg-white/10 px-3 text-white outline-none placeholder:text-white/45 focus:border-[#00c48c]"
+                className="min-h-12 min-w-0 flex-1 rounded-xl border border-border-strong bg-surface px-3 text-fg outline-none placeholder:text-fg-muted focus:border-primary"
               />
               <button
                 type="button"
                 onClick={handleClientSearch}
                 disabled={isSearching || !clientSearch.trim()}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-sm font-semibold text-white disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface px-3 text-sm font-extrabold text-fg disabled:opacity-50 uppercase tracking-wide"
               >
                 <Search size={16} />
                 {isSearching ? 'Buscando...' : 'Buscar'}
               </button>
             </div>
             {selectedClient ? (
-              <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-[#00c48c]/30 bg-[#009c6c]/10 px-3 py-2">
-                <span className="text-sm text-white">{clientLabel(selectedClient)}</span>
+              <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-primary bg-primary-soft px-3 py-2">
+                <span className="text-sm text-fg">{clientLabel(selectedClient)}</span>
                 <button
                   type="button"
                   onClick={() => setSelectedClient(null)}
-                  className="text-xs font-semibold text-white underline underline-offset-2"
+                  className="text-xs font-semibold text-fg underline underline-offset-2"
                 >
                   Desvincular cliente
                 </button>
               </div>
             ) : (
-              <p className="mt-2 text-xs text-white/60">Sem cliente vinculado.</p>
+              <p className="mt-2 text-xs text-fg-muted">Sem cliente vinculado.</p>
             )}
             {clientResults.length > 0 ? (
-              <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-xl border border-white/15 bg-black/20 p-2">
+              <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-xl border border-border bg-surface-muted p-2">
                 {clientResults.map((client) => (
                   <li key={getIdKey(client.id)}>
                     <button
@@ -448,10 +448,10 @@ function StoreEditor({
                         setClientResults([]);
                         setErrorMessage(null);
                       }}
-                      className="w-full rounded-lg px-3 py-2 text-left text-sm text-white hover:bg-white/10"
+                      className="w-full rounded-lg px-3 py-2 text-left text-sm text-fg hover:bg-surface-muted"
                     >
                       <span className="block font-semibold">{clientLabel(client)}</span>
-                      <span className="text-xs text-white/60">
+                      <span className="text-xs text-fg-muted">
                         {client.client_name} {client.id ? `• ID ${String(client.id)}` : ''}
                       </span>
                     </button>
@@ -462,14 +462,14 @@ function StoreEditor({
           </div>
 
           <div>
-            <label htmlFor="edit-store-promotor" className="block text-sm font-semibold text-white">
-              Promotor responsável <span className="font-normal text-white/60">(opcional)</span>
+            <label htmlFor="edit-store-promotor" className="block text-sm font-semibold text-fg">
+              Promotor responsável <span className="font-normal text-fg-muted">(opcional)</span>
             </label>
             <select
               id="edit-store-promotor"
               value={selectedPromotorKey}
               onChange={(event) => setSelectedPromotorKey(event.target.value)}
-              className="mt-1 h-11 w-full rounded-xl border border-white/20 bg-[#173746] px-3 text-white outline-none focus:border-[#00c48c]"
+              className="mt-1 min-h-12 w-full rounded-xl border border-border-strong bg-surface px-3 text-fg outline-none focus:border-primary"
             >
               <option value="">Sem promotor atribuido</option>
               {availablePromotors.map((promotor) => (
@@ -481,37 +481,37 @@ function StoreEditor({
           </div>
 
           <div>
-            <label htmlFor="edit-store-notes" className="block text-sm font-semibold text-white">
-              Observações <span className="font-normal text-white/60">(opcional)</span>
+            <label htmlFor="edit-store-notes" className="block text-sm font-semibold text-fg">
+              Observações <span className="font-normal text-fg-muted">(opcional)</span>
             </label>
             <textarea
               id="edit-store-notes"
               rows={3}
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
-              className="mt-1 w-full resize-y rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-white outline-none focus:border-[#00c48c]"
+              className="mt-1 w-full resize-y rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-fg outline-none focus:border-primary"
             />
           </div>
 
           {errorMessage ? (
-            <p role="alert" className="rounded-xl border border-red-300/30 bg-red-950/40 px-3 py-2 text-sm text-red-100">
+            <p role="alert" className="rounded-xl border border-danger bg-danger-soft px-3 py-2 text-sm text-on-danger-soft">
               {errorMessage}
             </p>
           ) : null}
 
-          <footer className="flex flex-col-reverse justify-end gap-2 border-t border-white/10 pt-4 sm:flex-row">
+          <footer className="flex flex-col-reverse justify-end gap-2 border-t border-border pt-4 sm:flex-row">
             <button
               type="button"
               onClick={onCancel}
               disabled={isSaving}
-              className="min-h-11 rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 disabled:opacity-50"
+              className="min-h-11 rounded-full border border-border-strong px-4 py-2 text-sm font-extrabold text-fg hover:bg-surface-muted disabled:opacity-50 uppercase tracking-wide"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="min-h-11 rounded-xl bg-[#009c6c] px-5 py-2 text-sm font-bold text-white hover:bg-[#007a55] disabled:cursor-wait disabled:opacity-60"
+              className="min-h-11 rounded-full bg-primary px-5 py-2 text-sm font-extrabold text-on-primary hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60 uppercase tracking-wide"
             >
               {isSaving ? 'Salvando...' : 'Salvar alterações'}
             </button>
@@ -548,7 +548,7 @@ export function AttendedStoresGrid({ entries, promotors, canEdit }: AttendedStor
   return (
     <>
       {successMessage ? (
-        <p role="status" className="rounded-xl border border-emerald-300/30 bg-emerald-950/50 px-4 py-3 text-sm font-semibold text-emerald-100">
+        <p role="status" className="rounded-xl border border-success bg-success-soft px-4 py-3 text-sm font-semibold text-on-success-soft">
           {successMessage}
         </p>
       ) : null}
@@ -560,21 +560,21 @@ export function AttendedStoresGrid({ entries, promotors, canEdit }: AttendedStor
           return (
             <article
               key={`${storeKey}-${index}`}
-              className="flex h-full flex-col rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.035))] p-5 shadow-[0_18px_40px_rgba(0,0,0,0.16)] transition hover:border-white/20 hover:bg-white/[0.07]"
+              className="flex h-full flex-col rounded-[1.5rem] border border-border bg-surface p-5 transition hover:border-border-strong hover:bg-surface-muted"
             >
               <header className="flex items-start gap-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-[#00c98b]/25 bg-[#009c6c]/15 text-[#83f0ca]">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-primary bg-primary-soft text-primary">
                   <Store size={21} aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="break-words text-lg font-bold leading-snug text-white">
+                  <h3 className="break-words text-lg font-bold leading-snug text-fg">
                     {formatEntryTitle(entry)}
                   </h3>
                   {entry.notes ? (
-                    <p className="mt-1 line-clamp-2 text-sm text-white/65">{entry.notes}</p>
+                    <p className="mt-1 line-clamp-2 text-sm text-fg-muted">{entry.notes}</p>
                   ) : null}
                 </div>
-                <span className="shrink-0 rounded-full border border-white/10 bg-black/15 px-2.5 py-1 text-xs font-semibold text-white/70">
+                <span className="shrink-0 rounded-full border border-border bg-surface-muted px-2.5 py-1 text-xs font-semibold text-fg-muted">
                   A cada {entry.daysBetweenVisits} dias
                 </span>
               </header>
@@ -587,11 +587,11 @@ export function AttendedStoresGrid({ entries, promotors, canEdit }: AttendedStor
                 />
               </div>
 
-              <footer className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+              <footer className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
                 {entry.clientId !== null ? (
                   <Link
                     href={buildVisitRegistrationHref(entry)}
-                    className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-[#009c6c] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#009c6c]/80"
+                    className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-extrabold text-on-primary transition hover:bg-primary-hover uppercase tracking-wide"
                   >
                     Registrar visita
                   </Link>
@@ -603,7 +603,7 @@ export function AttendedStoresGrid({ entries, promotors, canEdit }: AttendedStor
                       setSuccessMessage(null);
                       setEditingStoreKey(storeKey);
                     }}
-                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/15"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-extrabold text-fg transition hover:bg-surface-muted uppercase tracking-wide"
                   >
                     <Pencil size={15} aria-hidden="true" />
                     Editar

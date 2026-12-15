@@ -160,7 +160,7 @@ type CommercialSubmissionFormProps = {
 };
 
 const inputClassName =
-  'mt-2 block w-full rounded-2xl border border-white/12 bg-white px-4 py-3 text-gray-900 shadow-sm outline-none transition focus:border-[#009c6c] focus:ring-4 focus:ring-[#009c6c]/15';
+  'mt-2 block w-full min-h-12 rounded-xl border border-border-strong bg-surface px-4 py-3 text-base text-fg outline-none transition focus:border-primary focus:ring-4 focus:ring-focus/40';
 
 function getFormCopy(mode: CommercialFormMode) {
   if (mode === 'edit') {
@@ -284,68 +284,68 @@ export function CommercialSubmissionForm({
   };
 
   return (
-    <section className="mx-auto w-full max-w-4xl px-4 pb-12 pt-24">
-      <div className="rounded-[2rem] border border-white/10 bg-white/6 p-6 shadow-2xl shadow-black/20 backdrop-blur md:p-8">
+    <section className="mx-auto w-full max-w-4xl pt-6">
+      <div className="rounded-[2rem] border border-border bg-surface p-6 md:p-8">
         <div className="max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#7fe7c5]">
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">
             {copy.eyebrow}
           </p>
-          <h1 className="mt-3 text-3xl font-black text-white">{copy.title}</h1>
-          <p className="mt-3 text-sm leading-6 text-white/72">{copy.description}</p>
+          <h1 className="mt-3 text-3xl text-fg font-display uppercase leading-none font-bold">{copy.title}</h1>
+          <p className="mt-3 text-sm leading-6 text-fg-muted">{copy.description}</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-6">
           {serverError && (
-            <div className="rounded-2xl border border-red-300/35 bg-red-500/10 px-4 py-3 text-sm text-red-100">
+            <div className="rounded-2xl border border-danger bg-danger-soft px-4 py-3 text-sm text-on-danger-soft">
               {serverError}
             </div>
           )}
 
           {successMessage && (
-            <div className="rounded-2xl border border-emerald-300/35 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+            <div className="rounded-2xl border border-success bg-success-soft px-4 py-3 text-sm text-on-success-soft">
               {successMessage}
             </div>
           )}
 
           <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label htmlFor="clientName" className="text-sm font-semibold text-white">
+              <label htmlFor="clientName" className="text-sm font-semibold text-fg">
                 Cliente
               </label>
               <input id="clientName" className={inputClassName} {...register('clientName')} />
               {errors.clientName && (
-                <p className="mt-2 text-sm text-red-200">{errors.clientName.message}</p>
+                <p className="mt-2 text-sm text-danger">{errors.clientName.message}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="fantasyName" className="text-sm font-semibold text-white">
+              <label htmlFor="fantasyName" className="text-sm font-semibold text-fg">
                 Fantasia
               </label>
               <input id="fantasyName" className={inputClassName} {...register('fantasyName')} />
               {errors.fantasyName && (
-                <p className="mt-2 text-sm text-red-200">{errors.fantasyName.message}</p>
+                <p className="mt-2 text-sm text-danger">{errors.fantasyName.message}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="cnpj" className="text-sm font-semibold text-white">
+              <label htmlFor="cnpj" className="text-sm font-semibold text-fg">
                 CNPJ
               </label>
               <input id="cnpj" className={inputClassName} {...register('cnpj')} />
-              {errors.cnpj && <p className="mt-2 text-sm text-red-200">{errors.cnpj.message}</p>}
+              {errors.cnpj && <p className="mt-2 text-sm text-danger">{errors.cnpj.message}</p>}
             </div>
 
             <div>
-              <label htmlFor="email" className="text-sm font-semibold text-white">
+              <label htmlFor="email" className="text-sm font-semibold text-fg">
                 Email
               </label>
               <input id="email" type="email" className={inputClassName} {...register('email')} />
-              {errors.email && <p className="mt-2 text-sm text-red-200">{errors.email.message}</p>}
+              {errors.email && <p className="mt-2 text-sm text-danger">{errors.email.message}</p>}
             </div>
 
             <div>
-              <label htmlFor="phone" className="text-sm font-semibold text-white">
+              <label htmlFor="phone" className="text-sm font-semibold text-fg">
                 Telefone
               </label>
               <input
@@ -362,21 +362,21 @@ export function CommercialSubmissionForm({
                   });
                 }}
               />
-              {errors.phone && <p className="mt-2 text-sm text-red-200">{errors.phone.message}</p>}
+              {errors.phone && <p className="mt-2 text-sm text-danger">{errors.phone.message}</p>}
             </div>
 
             <div>
-              <label htmlFor="address" className="text-sm font-semibold text-white">
+              <label htmlFor="address" className="text-sm font-semibold text-fg">
                 Endereço
               </label>
               <input id="address" className={inputClassName} {...register('address')} />
               {errors.address && (
-                <p className="mt-2 text-sm text-red-200">{errors.address.message}</p>
+                <p className="mt-2 text-sm text-danger">{errors.address.message}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="value" className="text-sm font-semibold text-white">
+              <label htmlFor="value" className="text-sm font-semibold text-fg">
                 Valor
               </label>
               <input
@@ -393,11 +393,11 @@ export function CommercialSubmissionForm({
                   });
                 }}
               />
-              {errors.value && <p className="mt-2 text-sm text-red-200">{errors.value.message}</p>}
+              {errors.value && <p className="mt-2 text-sm text-danger">{errors.value.message}</p>}
             </div>
 
             <div>
-              <label htmlFor="salesQuantity" className="text-sm font-semibold text-white">
+              <label htmlFor="salesQuantity" className="text-sm font-semibold text-fg">
                 Qtd Vendas
               </label>
               <input
@@ -409,16 +409,16 @@ export function CommercialSubmissionForm({
                 {...register('salesQuantity', { valueAsNumber: true })}
               />
               {errors.salesQuantity && (
-                <p className="mt-2 text-sm text-red-200">{errors.salesQuantity.message}</p>
+                <p className="mt-2 text-sm text-danger">{errors.salesQuantity.message}</p>
               )}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="rounded-2xl border border-border bg-surface p-4">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <label className="text-sm font-semibold text-white">Datas das visitas</label>
-                <p className="mt-1 text-xs text-white/65">
+                <label className="text-sm font-semibold text-fg">Datas das visitas</label>
+                <p className="mt-1 text-xs text-fg-muted">
                   Adicione quantas datas forem necessárias para esse cliente.
                 </p>
               </div>
@@ -426,7 +426,7 @@ export function CommercialSubmissionForm({
               <button
                 type="button"
                 onClick={() => append({ value: '' })}
-                className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/10"
+                className="rounded-full border border-border-strong px-4 py-2 text-xs font-extrabold text-fg transition hover:bg-surface-muted uppercase tracking-wide"
               >
                 Adicionar data
               </button>
@@ -497,7 +497,7 @@ export function CommercialSubmissionForm({
 
                           calendarInput.click();
                         }}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-[#0f2d3d] transition hover:bg-[#0f2d3d]/8"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-fg transition hover:bg-surface-muted"
                         aria-label={`Abrir calendário da data ${index + 1}`}
                       >
                         <CalendarDays size={18} />
@@ -508,7 +508,7 @@ export function CommercialSubmissionForm({
                       type="button"
                       onClick={() => remove(index)}
                       disabled={visitDateFields.length === 1}
-                      className="rounded-full border border-red-300/20 px-4 py-3 text-xs font-semibold text-red-100 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-45"
+                      className="rounded-full border border-danger px-4 py-3 text-xs font-semibold text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       Remover
                     </button>
@@ -518,7 +518,7 @@ export function CommercialSubmissionForm({
             </div>
 
             {errors.visitDates?.root?.message && (
-              <p className="mt-3 text-sm text-red-200">{errors.visitDates.root.message}</p>
+              <p className="mt-3 text-sm text-danger">{errors.visitDates.root.message}</p>
             )}
 
             {Array.isArray(errors.visitDates) &&
@@ -528,15 +528,15 @@ export function CommercialSubmissionForm({
                 }
 
                 return (
-                  <p key={index} className="mt-3 text-sm text-red-200">
+                  <p key={index} className="mt-3 text-sm text-danger">
                     Data {index + 1}: {error.value.message}
                   </p>
                 );
               })}
           </div>
 
-          <label className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-sm text-white">
-            <input type="checkbox" className="h-4 w-4 accent-[#009c6c]" {...register('sold')} />
+          <label className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-4 text-sm text-fg">
+            <input type="checkbox" className="h-4 w-4 accent-primary" {...register('sold')} />
             Vendido
           </label>
 
@@ -544,7 +544,7 @@ export function CommercialSubmissionForm({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-full bg-[#009c6c] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#00805a] disabled:cursor-not-allowed disabled:bg-[#5c6b72]"
+              className="rounded-full bg-primary px-6 py-3 text-sm font-extrabold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-surface-muted uppercase tracking-wide"
             >
               {isSubmitting ? copy.submittingLabel : copy.submitLabel}
             </button>

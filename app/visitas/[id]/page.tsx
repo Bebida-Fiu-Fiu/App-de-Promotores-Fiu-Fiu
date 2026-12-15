@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 
-import { Header } from '@/components/home/header';
+import { AppPage } from '@/components/layout/app-page';
 import { CopyVisitButton } from '@/components/visits/copy-visit-button';
 import { DeleteDraftButton } from '@/components/visits/delete-draft-button';
 import { VisitImageThumbnailGallery } from '@/components/visits/visit-image-thumbnail-gallery';
@@ -119,25 +119,24 @@ export default async function VisitDetailsPage({
   });
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(0,156,108,0.12),_transparent_32%),linear-gradient(180deg,_#0f2d3d_0%,_var(--background)_42%,_#091c27_100%)] px-4 py-10 pb-28">
-      <Header />
+    <AppPage session={session}>
 
-      <section className="mx-auto w-full max-w-4xl px-6 pt-24">
-        <div className="rounded-[28px] border border-white/10 bg-[linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))] p-6 shadow-[0_20px_50px_rgba(0,0,0,0.2)]">
+      <section className="mx-auto w-full max-w-4xl">
+        <div className="rounded-[28px] border border-border bg-surface p-6 ">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#8eb4c4]">
+              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-fg-muted">
                 Detalhes da visita
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-3xl font-bold tracking-tight text-white">{visit.establishment}</h2>
+                <h2 className="text-3xl text-fg font-display uppercase leading-none font-bold">{visit.establishment}</h2>
                 {visit.isDraft && (
-                  <span className="rounded-full border border-[#ffe39d]/25 bg-[#ffe39d]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#ffe39d]">
+                  <span className="rounded-full border border-warning bg-warning-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-on-warning-soft">
                     Rascunho
                   </span>
                 )}
               </div>
-              <div className="inline-flex items-center rounded-full border border-white/10 bg-black/10 px-3 py-1 text-xs font-medium text-[#b9d0d9]">
+              <div className="inline-flex items-center rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-fg-muted">
                 Data da visita: {visit.visitDate}
               </div>
             </div>
@@ -145,12 +144,12 @@ export default async function VisitDetailsPage({
             <div className="flex flex-wrap gap-2 lg:max-w-[360px] lg:justify-end">
               <CopyVisitButton
                 visitText={visitCopyText}
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-4 text-sm font-semibold text-white transition hover:bg-white/[0.1]"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-fg transition hover:bg-surface-muted"
               />
               {visit.canEdit && (
                 <Link
                   href={`/visitas/${id}/editar`}
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-[#00c487]/35 bg-[#009c6c]/18 px-4 text-sm font-semibold text-[#dcfff3] transition hover:bg-[#009c6c]/28"
+                  className="inline-flex h-11 items-center justify-center rounded-full border border-primary bg-primary-soft px-4 text-sm font-extrabold text-primary transition hover:bg-primary-soft uppercase tracking-wide"
                 >
                   {visit.isDraft ? 'Continuar rascunho' : 'Editar'}
                 </Link>
@@ -159,12 +158,12 @@ export default async function VisitDetailsPage({
                 <DeleteDraftButton
                   visitId={Number(id)}
                   redirectTo={getHomePath(session.user.role)}
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-[#ff8c8c]/30 bg-[#5c1f1f]/35 px-4 text-sm font-semibold text-[#ffd6d6] transition hover:bg-[#6f2626]/45"
+                  className="inline-flex h-11 items-center justify-center border border-danger px-4 text-sm transition rounded-full bg-transparent text-danger hover:bg-danger-soft font-extrabold uppercase tracking-wide"
                 />
               )}
               <Link
                 href={getHomePath(session.user.role)}
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-4 text-sm font-semibold text-white transition hover:bg-white/[0.1]"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-surface px-4 text-sm font-extrabold text-fg transition hover:bg-surface-muted uppercase tracking-wide"
               >
                 Voltar
               </Link>
@@ -174,11 +173,11 @@ export default async function VisitDetailsPage({
 
         <div className="mt-6">
           {visit.observation && (
-            <div className="mb-6 rounded-[24px] border border-white/10 bg-white/[0.04] p-5 shadow-[0_16px_35px_rgba(0,0,0,0.16)]">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/55">
+            <div className="mb-6 rounded-[24px] border border-border bg-surface p-5 ">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-fg-muted">
                 Observação
               </p>
-              <p className="mt-3 text-sm leading-6 text-white/80">{visit.observation}</p>
+              <p className="mt-3 text-sm leading-6 text-fg-muted">{visit.observation}</p>
             </div>
           )}
 
@@ -203,7 +202,7 @@ export default async function VisitDetailsPage({
           )}
 
           {visit.products.length === 0 ? (
-            <div className="rounded-[24px] border border-white/10 bg-white/[0.04] px-5 py-7 text-sm text-white/75 shadow-[0_16px_35px_rgba(0,0,0,0.16)]">
+            <div className="rounded-[24px] border border-border bg-surface px-5 py-7 text-sm text-fg-muted ">
               Nenhum produto registrado nesta visita.
             </div>
           ) : (
@@ -211,27 +210,27 @@ export default async function VisitDetailsPage({
               {visit.products.map((product, index) => (
                 <article
                   key={`${product.name}-${index}`}
-                  className="rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.07),rgba(255,255,255,0.03))] p-5 shadow-[0_20px_45px_rgba(0,0,0,0.18)]"
+                  className="rounded-[24px] border border-border bg-surface p-5 "
                 >
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/55">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-fg-muted">
                     Produto {index + 1}
                   </p>
-                  <h3 className="mt-2 text-lg font-bold text-white">{product.name || 'Produto sem nome'}</h3>
+                  <h3 className="mt-2 text-lg font-bold text-fg">{product.name || 'Produto sem nome'}</h3>
 
                   <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                    <div className="rounded-xl border border-white/10 bg-black/10 px-3 py-3">
-                      <p className="text-xs uppercase tracking-[0.18em] text-white/50">Quantidade</p>
-                      <p className="mt-2 text-sm font-semibold text-white">{product.quantity ?? 0}</p>
+                    <div className="rounded-xl border border-border bg-surface-muted px-3 py-3">
+                      <p className="text-xs uppercase tracking-[0.18em] text-fg-muted">Quantidade</p>
+                      <p className="mt-2 text-sm font-semibold text-fg">{product.quantity ?? 0}</p>
                     </div>
 
-                    <div className="rounded-xl border border-white/10 bg-black/10 px-3 py-3">
-                      <p className="text-xs uppercase tracking-[0.18em] text-white/50">Unidade</p>
-                      <p className="mt-2 text-sm font-semibold text-white">{product.unit || '-'}</p>
+                    <div className="rounded-xl border border-border bg-surface-muted px-3 py-3">
+                      <p className="text-xs uppercase tracking-[0.18em] text-fg-muted">Unidade</p>
+                      <p className="mt-2 text-sm font-semibold text-fg">{product.unit || '-'}</p>
                     </div>
 
-                    <div className="rounded-xl border border-white/10 bg-black/10 px-3 py-3">
-                      <p className="text-xs uppercase tracking-[0.18em] text-white/50">Validade</p>
-                      <p className="mt-2 text-sm font-semibold text-white">{product.expirationDate || '-'}</p>
+                    <div className="rounded-xl border border-border bg-surface-muted px-3 py-3">
+                      <p className="text-xs uppercase tracking-[0.18em] text-fg-muted">Validade</p>
+                      <p className="mt-2 text-sm font-semibold text-fg">{product.expirationDate || '-'}</p>
                     </div>
                   </div>
                 </article>
@@ -240,6 +239,6 @@ export default async function VisitDetailsPage({
           )}
         </div>
       </section>
-    </main>
+    </AppPage>
   );
 }

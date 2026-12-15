@@ -1,8 +1,9 @@
 import { redirect } from 'next/navigation';
 
+import { AppPage } from '@/components/layout/app-page';
+import { Alert } from '@/components/ui/alert';
+import { PageHeader } from '@/components/ui/page-header';
 import { AttendedStoresGrid } from '@/components/agenda/attended-stores-grid';
-import { AppTabs } from '@/components/home/app-tabs';
-import { Header } from '@/components/home/header';
 import { ApiError } from '@/lib/api/client';
 import { filterAgendaEntriesByPromotor } from '@/lib/agenda-frequency';
 import {
@@ -140,22 +141,11 @@ export default async function AgendaPage({
   }
 
   const content = (
-    <main className="min-h-screen bg-bg px-4 pt-15">
-      <Header />
-      <AppTabs current="agenda" role={session.user.role} />
-
-      <section className="mx-auto w-full max-w-6xl px-6 pt-8">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/60">
-              Lojas atendidas
-            </p>
-            <h2 className="mt-2 text-2xl font-bold text-white">Lojas e frequência de visitas</h2>
-          </div>
-        </div>
-
+    <AppPage session={session}>
+      <section>
+        <PageHeader eyebrow="Lojas atendidas" light="Lojas e" strong="frequência de visitas" />
         <form
-          className={`mt-6 grid gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 ${
+          className={`mt-6 grid gap-3 rounded-2xl border border-border bg-surface p-4 ${
             isAdminView
               ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_auto]'
               : 'sm:grid-cols-[minmax(0,1fr)_auto]'
@@ -166,14 +156,14 @@ export default async function AgendaPage({
             name="q"
             defaultValue={query}
             placeholder="Filtrar por apelido, cliente ou observação"
-            className="h-10 rounded-md border border-[#707070] bg-white/10 px-3 text-sm text-white outline-none placeholder:text-white/45"
+            className="min-h-12 rounded-xl border border-border-strong bg-surface px-3 text-base text-fg outline-none placeholder:text-fg-muted"
           />
           {isAdminView ? (
             <select
               name="promotorId"
               defaultValue={selectedPromotorId}
               aria-label="Filtrar por promotor"
-              className="h-10 rounded-md border border-[#707070] bg-[#173746] px-3 text-sm text-white outline-none"
+              className="min-h-12 rounded-xl border border-border-strong bg-surface px-3 text-base text-fg outline-none"
             >
               <option value="">Todos os promotores e lojas sem responsável</option>
               <option value="unassigned">Sem promotor atribuido</option>
@@ -207,7 +197,7 @@ export default async function AgendaPage({
           ) : null}
           <button
             type="submit"
-            className="rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15"
+            className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-extrabold text-fg transition hover:bg-surface-muted uppercase tracking-wide"
           >
             Filtrar
           </button>
@@ -215,15 +205,13 @@ export default async function AgendaPage({
 
         <div className="mt-6 space-y-4">
           {agendaUnavailableMessage ? (
-            <div className="rounded-2xl border border-[#ffb3b3]/30 bg-[#5c1f1f]/45 px-4 py-6 text-sm text-[#ffe2e2]">
-              {agendaUnavailableMessage}
-            </div>
+            <Alert tone="danger">{agendaUnavailableMessage}</Alert>
           ) : null}
 
           {agendaEntries.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-6 text-sm text-white/75">
+            <div className="rounded-2xl border border-border bg-surface px-4 py-6 text-sm text-fg-muted">
               <p>Nenhuma loja atendida encontrada para os filtros atuais.</p>
-              {!isAdminView && <p className="mt-2 text-white/60">{MESSAGES.visit.storeNotFoundHint}</p>}
+              {!isAdminView && <p className="mt-2 text-fg-muted">{MESSAGES.visit.storeNotFoundHint}</p>}
             </div>
           ) : (
             <AttendedStoresGrid
@@ -244,23 +232,23 @@ export default async function AgendaPage({
           {agendaEntries.length > 0 ? (
             <aside
               aria-label="Legenda da frequência de visitas"
-              className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-xs leading-relaxed text-white/80 sm:text-sm"
+              className="rounded-xl border border-border bg-surface px-4 py-3 text-xs leading-relaxed text-fg-muted sm:text-sm"
             >
-              <p className="font-bold text-white">Legenda da frequência</p>
+              <p className="font-bold text-fg">Legenda da frequência</p>
               <p className="mt-1">
-                <span className="font-semibold text-emerald-200">● Em dia</span>: mais de 3 dias restantes
+                <span className="font-semibold text-success">● Em dia</span>: mais de 3 dias restantes
                 {' · '}
-                <span className="font-semibold text-amber-200">● Prazo próximo</span>: vence em até 3 dias
+                <span className="font-semibold text-warning">● Prazo próximo</span>: vence em até 3 dias
                 {' · '}
-                <span className="font-semibold text-red-200">● Prazo vencido</span>: passou da data limite
+                <span className="font-semibold text-danger">● Prazo vencido</span>: passou da data limite
                 {' · '}
-                <span className="font-semibold text-sky-200">● Primeira visita</span>: sem visita anterior
+                <span className="font-semibold text-primary">● Primeira visita</span>: sem visita anterior
               </p>
             </aside>
           ) : null}
         </div>
       </section>
-    </main>
+    </AppPage>
   );
 
   return content;

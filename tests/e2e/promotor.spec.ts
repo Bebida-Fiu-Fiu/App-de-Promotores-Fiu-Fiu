@@ -93,7 +93,7 @@ test.describe('Home do promotor', () => {
     await page.waitForURL(/\/visitas\/\d+$/);
 
     await expect(page.getByText('Loja Teste 23').first()).toBeVisible();
-    await expect(page.locator('header img[alt=Logo]')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Fiu-Fiu' })).toBeVisible();
   });
 
   test('sessão recusada pela API limpa a sessão e avisa no login', async ({ page, context }) => {

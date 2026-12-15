@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
 
+import { AppPage } from '@/components/layout/app-page';
 import { NewVisitForm } from '@/components/visits/new-visit-form';
 import { getSession } from '@/lib/auth';
 import { getVisitById } from '@/lib/api/promotor';
@@ -117,11 +118,11 @@ export default async function EditVisitPage({
   }
 
   return (
-    <main className="min-h-screen bg-bg pb-28">
-      <div className="mx-auto w-full max-w-xs px-4 pt-10">
+    <AppPage session={session}>
+      <div className="mx-auto w-full max-w-4xl">
         <Link
           href={`/visitas/${id}`}
-          className="flex w-fit items-center gap-2 text-sm font-medium text-white/70 transition hover:text-white"
+          className="flex w-fit items-center gap-2 text-sm font-medium text-fg-muted transition hover:text-fg"
         >
           <ArrowLeft size={18} />
           Voltar para a visita
@@ -141,6 +142,6 @@ export default async function EditVisitPage({
           products: visit.products,
         }}
       />
-    </main>
+    </AppPage>
   );
 }

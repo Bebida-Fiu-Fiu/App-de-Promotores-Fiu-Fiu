@@ -225,7 +225,7 @@ export function WeeklyVehicleCheckGate({
       {children}
 
       {shouldShowGate && (
-        <div className="fixed inset-0 z-[100] flex min-h-screen items-start justify-center overflow-y-auto bg-[#091c27] px-4 py-8">
+        <div className="fixed inset-0 z-[100] flex min-h-screen items-start justify-center overflow-y-auto bg-surface px-4 py-8">
           <section className="">
             <div className="">
               <h2 className="mx-auto max-w-[14rem] text-center text-[1.75rem] font-semibold leading-tight">
@@ -241,11 +241,11 @@ export function WeeklyVehicleCheckGate({
                   setMileage(event.target.value.replace(/[^\d]/g, ''));
                   setErrorMessage(null);
                 }}
-                className="mt-7 h-12 w-full rounded-2xl border border-[#5a6b74] bg-white px-4 text-center text-lg text-[#1c2428]"
+                className="mt-7 h-12 w-full rounded-2xl border border-border-strong bg-surface px-4 text-center text-lg text-fg"
               />
 
-              <div className="mt-6 overflow-hidden rounded-[1.75rem] border border-[#5a6b74] bg-white">
-                <div className="relative flex aspect-[4/5] items-center justify-center bg-[linear-gradient(180deg,_#ffffff_0%,_#f2ede2_100%)] p-4">
+              <div className="mt-6 overflow-hidden rounded-[1.75rem] border border-border-strong bg-surface">
+                <div className="relative flex aspect-[4/5] items-center justify-center bg-surface p-4">
                   {isCameraOpen ? (
                     <video
                       ref={videoRef}
@@ -263,7 +263,7 @@ export function WeeklyVehicleCheckGate({
                       className="h-full w-full rounded-[1.25rem] object-cover"
                     />
                   ) : (
-                    <div className="flex flex-col items-center gap-3 text-center text-[#48565d]">
+                    <div className="flex flex-col items-center gap-3 text-center text-fg">
                       <Camera size={42} strokeWidth={1.8} />
                       <p className="text-xl font-medium">Preview da imagem</p>
                     </div>
@@ -275,13 +275,13 @@ export function WeeklyVehicleCheckGate({
                 <button
                   type="button"
                   onClick={() => void (isCameraOpen ? handleTakePhoto() : handleOpenCamera())}
-                  className="flex h-28 w-28 items-center justify-center rounded-full border border-[#354f5d] bg-white text-lg font-semibold text-[#1c2428] shadow-[0_10px_24px_rgba(0,0,0,0.08)] transition hover:bg-[#f3efe6]"
+                  className="flex h-28 w-28 items-center justify-center rounded-full border border-border-strong bg-surface text-lg font-semibold text-fg transition hover:bg-border"
                 >
                   {isCameraOpen ? 'Tirar foto' : 'Câmera'}
                 </button>
 
                 {!requirePhoto && !selectedImage && (
-                  <p className="max-w-[16rem] text-center text-xs font-medium text-white/70">
+                  <p className="max-w-[16rem] text-center text-xs font-medium text-fg-muted">
                     Visao de teste: a foto pode ser pulada nesta tela.
                   </p>
                 )}
@@ -290,7 +290,7 @@ export function WeeklyVehicleCheckGate({
                   type="button"
                   onClick={() => void handleConfirm()}
                   disabled={isSaving}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#0d8b62] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0a724f] disabled:cursor-not-allowed disabled:opacity-70"
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-extrabold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70 uppercase tracking-wide"
                 >
                   <CheckCircle2 size={18} />
                   {isSaving ? 'Salvando...' : 'Confirmar e continuar'}
@@ -301,7 +301,7 @@ export function WeeklyVehicleCheckGate({
                     type="button"
                     onClick={() => void handleSkip()}
                     disabled={isSaving}
-                    className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+                    className="inline-flex items-center rounded-full border border-border-strong bg-surface px-5 py-3 text-sm font-extrabold text-fg transition hover:bg-surface-muted uppercase tracking-wide"
                   >
                     Pular quilometragem
                   </button>
@@ -309,7 +309,7 @@ export function WeeklyVehicleCheckGate({
               </div>
 
               {errorMessage && (
-                <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-[#a34034]">
+                <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-danger">
                   <CircleAlert size={16} />
                   {errorMessage}
                 </p>

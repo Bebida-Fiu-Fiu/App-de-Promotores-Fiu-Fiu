@@ -2,7 +2,7 @@ import { ArrowLeft, CalendarDays, ClipboardList, PencilLine } from 'lucide-react
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 
-import { Header } from '@/components/home/header';
+import { AppPage } from '@/components/layout/app-page';
 import { getSession } from '@/lib/auth';
 import { getCommercialVisitById } from '@/lib/api/comercial';
 import { toDisplayVisitDate } from '@/lib/commercial-dates';
@@ -41,27 +41,26 @@ export default async function CommercialClientPage({
   }
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(0,156,108,0.12),_transparent_28%),linear-gradient(180deg,_#0f2d3d_0%,_var(--background)_46%,_#091c27_100%)] pb-12">
-      <Header />
+    <AppPage session={session}>
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-12 pt-24">
+      <section className="w-full">
         <Link
           href="/comercial"
-          className="flex w-fit items-center gap-2 text-sm font-medium text-white/70 transition hover:text-white"
+          className="flex w-fit items-center gap-2 text-sm font-medium text-fg-muted transition hover:text-fg"
         >
           <ArrowLeft size={18} />
           Voltar para clientes
         </Link>
 
-        <div className="mt-6 rounded-[2rem] border border-white/10 bg-white/6 p-6 shadow-2xl shadow-black/20 backdrop-blur md:p-8">
+        <div className="mt-6 rounded-[2rem] border border-border bg-surface p-6 md:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
             <div className="max-w-3xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#7fe7c5]">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">
                 Relatório geral
               </p>
-              <h1 className="mt-3 text-3xl font-black text-white">{submission.clientName}</h1>
-              <p className="mt-2 text-lg text-white/72">{submission.fantasyName}</p>
-              <p className="mt-4 max-w-2xl text-sm leading-6 text-white/68">
+              <h1 className="mt-3 text-3xl text-fg font-display uppercase leading-none font-bold">{submission.clientName}</h1>
+              <p className="mt-2 text-lg text-fg-muted">{submission.fantasyName}</p>
+              <p className="mt-4 max-w-2xl text-sm leading-6 text-fg-muted">
                 Veja os dados principais do cliente, acompanhe o histórico de visitas e atualize esse
                 cadastro sempre que precisar.
               </p>
@@ -70,7 +69,7 @@ export default async function CommercialClientPage({
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
               <Link
                 href={`/comercial/${submission.id}/editar`}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#009c6c] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#00805a]"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-extrabold text-on-primary transition hover:bg-primary-hover uppercase tracking-wide"
               >
                 <PencilLine size={18} />
                 Editar cliente
@@ -79,39 +78,39 @@ export default async function CommercialClientPage({
           </div>
 
           <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <article className="rounded-[1.5rem] border border-white/10 bg-[#112f3d]/85 p-5">
-              <div className="flex items-center gap-3 text-[#7fe7c5]">
+            <article className="rounded-[1.5rem] border border-border bg-surface p-5">
+              <div className="flex items-center gap-3 text-primary">
                 <ClipboardList size={18} />
                 <p className="text-xs font-semibold uppercase tracking-[0.18em]">Valor</p>
               </div>
-              <p className="mt-4 text-2xl font-black text-white">{formatCurrency(submission.totalValue)}</p>
+              <p className="mt-4 text-2xl font-black text-fg">{formatCurrency(submission.totalValue)}</p>
             </article>
 
-            <article className="rounded-[1.5rem] border border-white/10 bg-[#112f3d]/85 p-5">
-              <div className="flex items-center gap-3 text-[#7fe7c5]">
+            <article className="rounded-[1.5rem] border border-border bg-surface p-5">
+              <div className="flex items-center gap-3 text-primary">
                 <CalendarDays size={18} />
                 <p className="text-xs font-semibold uppercase tracking-[0.18em]">Visitas</p>
               </div>
-              <p className="mt-4 text-2xl font-black text-white">{submission.visitDates.length}</p>
+              <p className="mt-4 text-2xl font-black text-fg">{submission.visitDates.length}</p>
             </article>
 
-            <article className="rounded-[1.5rem] border border-white/10 bg-[#112f3d]/85 p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#7fe7c5]">Qtd vendas</p>
-              <p className="mt-4 text-2xl font-black text-white">{submission.salesQuantity}</p>
+            <article className="rounded-[1.5rem] border border-border bg-surface p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Qtd vendas</p>
+              <p className="mt-4 text-2xl font-black text-fg">{submission.salesQuantity}</p>
             </article>
           </div>
 
           <div className="mt-8 grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
-            <article className="rounded-[1.75rem] border border-white/10 bg-white/5 p-6">
-              <h2 className="text-lg font-black text-white">Histórico de visitas</h2>
+            <article className="rounded-[1.75rem] border border-border bg-surface p-6">
+              <h2 className="text-lg font-black text-fg">Histórico de visitas</h2>
               {submission.visitDates.length === 0 ? (
-                <p className="mt-4 text-sm text-white/68">Nenhuma visita registrada para esse cliente.</p>
+                <p className="mt-4 text-sm text-fg-muted">Nenhuma visita registrada para esse cliente.</p>
               ) : (
                 <div className="mt-4 flex flex-wrap gap-3">
                   {submission.visitDates.map((visitDate, index) => (
                     <span
                       key={`${visitDate}-${index}`}
-                      className="rounded-full border border-[#7fe7c5]/25 bg-[#7fe7c5]/10 px-4 py-2 text-sm font-semibold text-[#d9fff1]"
+                      className="rounded-full border border-border bg-primary-soft px-4 py-2 text-sm font-semibold text-success"
                     >
                       {toDisplayVisitDate(visitDate)}
                     </span>
@@ -120,23 +119,23 @@ export default async function CommercialClientPage({
               )}
             </article>
 
-            <article className="rounded-[1.75rem] border border-white/10 bg-white/5 p-6">
-              <h2 className="text-lg font-black text-white">Dados do cliente</h2>
-              <dl className="mt-4 space-y-4 text-sm text-white/72">
+            <article className="rounded-[1.75rem] border border-border bg-surface p-6">
+              <h2 className="text-lg font-black text-fg">Dados do cliente</h2>
+              <dl className="mt-4 space-y-4 text-sm text-fg-muted">
                 <div>
-                  <dt className="font-semibold text-white">Telefone</dt>
+                  <dt className="font-semibold text-fg">Telefone</dt>
                   <dd className="mt-1">{submission.phone}</dd>
                 </div>
                 <div>
-                  <dt className="font-semibold text-white">Endereço</dt>
+                  <dt className="font-semibold text-fg">Endereço</dt>
                   <dd className="mt-1">{submission.address}</dd>
                 </div>
                 <div>
-                  <dt className="font-semibold text-white">CNPJ</dt>
+                  <dt className="font-semibold text-fg">CNPJ</dt>
                   <dd className="mt-1">{submission.cnpj || MESSAGES.common.notInformed}</dd>
                 </div>
                 <div>
-                  <dt className="font-semibold text-white">Email</dt>
+                  <dt className="font-semibold text-fg">Email</dt>
                   <dd className="mt-1">{submission.email || MESSAGES.common.notInformed}</dd>
                 </div>
               </dl>
@@ -144,6 +143,6 @@ export default async function CommercialClientPage({
           </div>
         </div>
       </section>
-    </main>
+    </AppPage>
   );
 }

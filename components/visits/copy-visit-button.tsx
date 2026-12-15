@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 export function CopyVisitButton({
   visitText,
-  className = 'w-full rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20',
+  className = 'w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-fg transition hover:bg-surface-muted',
 }: {
   visitText: string;
   className?: string;
@@ -29,7 +29,7 @@ export function CopyVisitButton({
         Copiar informações da visita
       </button>
       {copyMessage && (
-        <p role="status" className="text-center text-sm text-white/75">
+        <p role="status" className="text-center text-sm text-fg-muted">
           {copyMessage}
         </p>
       )}

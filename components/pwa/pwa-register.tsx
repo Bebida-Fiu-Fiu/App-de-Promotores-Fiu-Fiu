@@ -78,14 +78,14 @@ export function PwaRegister() {
 
   return (
     <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
-      <div className="flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0c2432]/95 px-4 py-3 text-white shadow-[0_18px_50px_rgba(0,0,0,0.35)] backdrop-blur">
+      <div className="flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-fg">
         <div>
           <p className="text-sm font-semibold">Instalar aplicativo</p>
-          <p className="text-xs text-white/70">Adicione o app na tela inicial para usar como aplicativo.</p>
+          <p className="text-xs text-fg-muted">Adicione o app na tela inicial para usar como aplicativo.</p>
         </div>
         <button
           type="button"
-          className="rounded-md bg-[#009c6c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#007a55]"
+          className="rounded-full bg-primary px-4 py-2 text-sm font-extrabold text-on-primary transition hover:bg-primary-hover uppercase tracking-wide"
           onClick={async () => {
             await installPrompt.prompt();
             const choice = await installPrompt.userChoice;

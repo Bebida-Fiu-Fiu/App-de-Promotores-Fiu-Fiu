@@ -67,8 +67,8 @@ export function DeleteDraftButton({
         {isPending ? 'Excluindo...' : 'Excluir rascunho'}
       </button>
 
-      {success && <p className="text-sm text-[#c7ffd9]">{success}</p>}
-      {error && <p className="text-sm text-[#ffd1d1]">{error}</p>}
+      {success && <p className="text-sm text-success">{success}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   );
 }

@@ -64,30 +64,30 @@ export function VisitSuccessDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="mx-4 w-full max-w-md rounded-3xl border border-white/10 bg-[#0f2d3d]/95 px-6 py-8 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/60">
+      <div className="mx-4 w-full max-w-md rounded-3xl border border-border bg-surface px-6 py-8">
         <div className="text-center">
           <div
             className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full ${
-              savedOnDevice ? 'bg-amber-500/20' : 'bg-emerald-500/20'
+              savedOnDevice ? 'bg-warning-soft' : 'bg-success-soft'
             }`}
           >
-            <div className={`text-3xl ${savedOnDevice ? 'text-amber-300' : 'text-emerald-400'}`}>
+            <div className={`text-3xl ${savedOnDevice ? 'text-warning' : 'text-success'}`}>
               {savedOnDevice ? '⏳' : '✓'}
             </div>
           </div>
 
-          <h2 className="text-2xl font-bold text-white">
+          <h2 className="text-2xl text-fg font-display uppercase leading-none font-bold">
             {savedOnDevice ? 'Visita guardada no aparelho' : 'Visita salva com sucesso!'}
           </h2>
-          <p className="mt-2 text-sm text-white/70">
+          <p className="mt-2 text-sm text-fg-muted">
             {savedOnDevice ? MESSAGES.offline.savedOnDevice : 'A visita foi registrada corretamente no sistema.'}
           </p>
           {savedOnDevice && (
             <button
               type="button"
               onClick={() => navigate('/visitas/pendentes')}
-              className="mt-3 inline-block text-sm font-semibold text-[#7fe7c5] underline underline-offset-2"
+              className="mt-3 inline-block text-sm font-semibold text-primary underline underline-offset-2"
             >
               Ver visitas pendentes
             </button>
@@ -99,7 +99,7 @@ export function VisitSuccessDialog({
 
           <button
             onClick={handleDownloadVisit}
-            className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+            className="w-full rounded-full border border-border bg-surface px-4 py-3 text-sm font-extrabold text-fg transition hover:bg-surface-muted uppercase tracking-wide"
           >
             Baixar informações (.txt)
           </button>
@@ -107,7 +107,7 @@ export function VisitSuccessDialog({
           <button
             onClick={handleNewVisit}
             disabled={isNavigating}
-            className="w-full rounded-xl bg-[#009c6c] px-4 py-3 text-sm font-bold text-white shadow-[0_12px_30px_rgba(0,156,108,0.28)] transition hover:bg-[#00b57d] disabled:cursor-not-allowed disabled:opacity-70"
+            className="w-full rounded-full bg-primary px-4 py-3 text-sm font-extrabold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70 uppercase tracking-wide"
           >
             {isNavigating ? 'Carregando...' : 'Registrar outra visita'}
           </button>
@@ -115,7 +115,7 @@ export function VisitSuccessDialog({
           <button
             onClick={handleHome}
             disabled={isNavigating}
-            className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-70"
+            className="w-full rounded-full border border-border bg-surface px-4 py-3 text-sm font-extrabold text-fg transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70 uppercase tracking-wide"
           >
             {isNavigating ? 'Carregando...' : 'Voltar ao início'}
           </button>

@@ -29,15 +29,15 @@ export default async function CheckinPage() {
       allowSkip
       redirectTo="/promotor"
     >
-      <main className="min-h-screen overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(0,156,108,0.12),_transparent_32%),linear-gradient(180deg,_#0f2d3d_0%,_var(--background)_42%,_#091c27_100%)] px-4 py-10 pb-28 text-white">
-        <section className="mx-auto w-full max-w-3xl rounded-[28px] border border-white/10 bg-white/[0.05] p-6 shadow-[0_20px_50px_rgba(0,0,0,0.2)]">
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#8eb4c4]">
+      <main className="min-h-screen overflow-y-auto px-4 py-10 pb-28 text-fg">
+        <section className="mx-auto w-full max-w-3xl rounded-[28px] border border-border bg-surface p-6 ">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-fg-muted">
             Check-in do app
           </p>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight">
+          <h1 className="mt-4 text-3xl font-display uppercase leading-none font-bold">
             Confirme a quilometragem semanal
           </h1>
-          <p className="mt-3 max-w-2xl text-sm text-white/75">
+          <p className="mt-3 max-w-2xl text-sm text-fg-muted">
             Antes de entrar no app, registre a quilometragem do veículo. Se já houver registro nesta semana,
             esta etapa será pulada automaticamente.
           </p>

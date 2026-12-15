@@ -5,6 +5,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
+import { Alert } from '@/components/ui/alert';
+import { buttonClasses } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/field';
+import { StatusChip } from '@/components/ui/status-chip';
 import { DeleteDraftButton } from '@/components/visits/delete-draft-button';
 import type { PromotorVisit } from '@/types/promotor';
 import { MESSAGES } from '@/lib/messages';
@@ -35,40 +40,38 @@ function buildPageHref(page: number, search: string) {
 
 function VisitCard({ visit, onDeleted }: { visit: PromotorVisit; onDeleted: (visitId: number) => void }) {
   return (
-    <article className="rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.07),rgba(255,255,255,0.03))] p-5 shadow-[0_20px_45px_rgba(0,0,0,0.18)] transition hover:border-white/20 hover:bg-[linear-gradient(180deg,rgba(255,255,255,0.1),rgba(255,255,255,0.05))]">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <Card as="article" className="flex h-full flex-col transition-colors duration-150 hover:border-border-strong">
+      <div className="flex flex-1 flex-col gap-4">
         <div className="flex-1 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-xl font-bold leading-tight text-white">{visit.establishment}</h3>
+            <h3 className="text-xl font-bold leading-tight text-fg">{visit.establishment}</h3>
             {visit.isDraft && (
-              <span className="rounded-full border border-[#ffe39d]/25 bg-[#ffe39d]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#ffe39d]">
-                Rascunho
-              </span>
+              <StatusChip tone="warning">Rascunho</StatusChip>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#b9d0d9]">
-            <span className="rounded-full border border-white/10 bg-black/10 px-3 py-1 font-medium">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+            <span className="rounded-full border border-border bg-surface-muted px-3 py-1 font-medium">
               {visit.visitDate ? visit.visitDate.split('-').reverse().join('/') : MESSAGES.common.dateNotDefined}
             </span>
           </div>
 
           {visit.products && visit.products.length > 0 && (
-            <div className="space-y-1 border-t border-white/10 pt-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-white/60">Produtos</p>
+            <div className="space-y-1 border-t border-border pt-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-fg-muted">Produtos</p>
               <div className="grid gap-1">
                 {visit.products.slice(0, 3).map((product, idx) => (
-                  <div key={idx} className="flex items-start gap-2 text-xs text-white/70">
+                  <div key={idx} className="flex items-start gap-2 text-xs text-fg-muted">
                     <span className="mt-0.5">•</span>
                     <span>
                       {product.name} ({product.quantity} {product.unit})
                       {product.expirationDate && product.expirationDate !== 'indefinido' && (
-                        <span className="ml-1 text-white/50">- {product.expirationDate.split('-').reverse().join('/')}</span>
+                        <span className="ml-1 text-fg-muted">- {product.expirationDate.split('-').reverse().join('/')}</span>
                       )}
                     </span>
                   </div>
                 ))}
                 {visit.products.length > 3 && (
-                  <div className="text-xs text-white/50">
+                  <div className="text-xs text-fg-muted">
                     +{visit.products.length - 3} produto{visit.products.length - 3 > 1 ? 's' : ''}
                   </div>
                 )}
@@ -77,24 +80,24 @@ function VisitCard({ visit, onDeleted }: { visit: PromotorVisit; onDeleted: (vis
           )}
 
           {visit.observation && (
-            <div className="border-t border-white/10 pt-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-white/60">Observação</p>
-              <p className="text-xs text-white/70">{visit.observation}</p>
+            <div className="border-t border-border pt-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-fg-muted">Observação</p>
+              <p className="text-xs text-fg-muted">{visit.observation}</p>
             </div>
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2 sm:items-start sm:justify-end">
+        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
           <Link
             href={`/visitas/${visit.id}`}
-            className="inline-flex h-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-4 text-sm font-semibold text-white transition hover:bg-white/[0.1]"
+            className={buttonClasses({ variant: 'secondary' })}
           >
             Ver
           </Link>
           {visit.canEdit && (
             <Link
               href={`/visitas/${visit.id}/editar`}
-              className="inline-flex h-10 items-center justify-center rounded-xl border border-[#00c487]/35 bg-[#009c6c]/18 px-4 text-sm font-semibold text-[#dcfff3] transition hover:bg-[#009c6c]/28"
+              className={buttonClasses({ variant: 'primary' })}
             >
               {visit.isDraft ? 'Continuar' : 'Editar'}
             </Link>
@@ -103,12 +106,12 @@ function VisitCard({ visit, onDeleted }: { visit: PromotorVisit; onDeleted: (vis
             <DeleteDraftButton
               visitId={visit.id}
               onDeleted={onDeleted}
-              className="inline-flex h-10 items-center justify-center rounded-xl border border-[#ff8c8c]/25 bg-[#5c1f1f]/30 px-4 text-sm font-semibold text-[#ffd6d6] transition hover:bg-[#6f2626]/45"
+              className={buttonClasses({ variant: 'danger-ghost' })}
             />
           )}
         </div>
       </div>
-    </article>
+    </Card>
   );
 }
 
@@ -140,44 +143,23 @@ export function VisitList({
   };
 
   return (
-    <section className="mx-auto w-full max-w-4xl px-6 pt-8">
-      <div className="flex flex-col gap-4 rounded-[28px] border border-white/10 bg-[linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))] px-5 py-5 shadow-[0_20px_50px_rgba(0,0,0,0.2)] sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#8eb4c4]">
-            Painel de visitas
-          </p>
-          <div className="space-y-1">
-            <h2 className="text-3xl font-bold tracking-tight text-white">Visitas</h2>
-            <p className="max-w-xl text-sm text-[#b6cfd9]">
-              Acompanhe rascunhos e relatórios recentes em uma lista mais clara e rápida de usar.
-            </p>
-          </div>
-        </div>
-
-        <Link
-          href="/visitas/nova"
-          className="inline-flex h-11 items-center justify-center rounded-xl bg-[#009c6c] px-5 text-sm font-bold text-white shadow-[0_12px_30px_rgba(0,156,108,0.28)] transition hover:-translate-y-0.5 hover:bg-[#00b57d]"
-        >
-          Nova Visita
-        </Link>
-      </div>
-
-      <form action="/promotor" role="search" className="mt-4 flex gap-2">
+    <section aria-label="Lista de visitas" className="mt-8">
+      <form action="/promotor" role="search" className="flex gap-2">
         <label htmlFor="visit-search" className="sr-only">
           Buscar visitas por loja
         </label>
-        <input
+        <Input
           id="visit-search"
           type="search"
           name="q"
           defaultValue={search}
           placeholder="Buscar por loja, produto ou observação"
-          className="h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/10 px-4 text-sm text-white outline-none placeholder:text-white/45 focus:border-[#00c48c] focus:ring-2 focus:ring-[#00c48c]/20"
+          className="min-w-0 flex-1"
         />
         <button
           type="submit"
           aria-label="Buscar"
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20"
+          className={buttonClasses({ variant: 'secondary', className: 'min-h-12 shrink-0' })}
         >
           <Search size={16} />
           <span className="hidden sm:inline">Buscar</span>
@@ -186,7 +168,7 @@ export function VisitList({
           <Link
             href="/promotor"
             aria-label="Limpar busca"
-            className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-3 text-white/80 transition hover:bg-white/10"
+            className={buttonClasses({ variant: 'ghost', className: 'min-h-12 shrink-0 px-3' })}
           >
             <X size={16} />
           </Link>
@@ -194,23 +176,23 @@ export function VisitList({
       </form>
 
       {search && !loadError && (
-        <p className="mt-3 text-sm text-white/70">
-          Resultados para <span className="font-semibold text-white">“{search}”</span>
+        <p className="mt-3 text-sm text-fg-muted">
+          Resultados para <span className="font-semibold text-fg">“{search}”</span>
         </p>
       )}
 
       {successMessage ? (
-        <div className="mt-6 rounded-[20px] border border-[#8ef0b4]/20 bg-[#0d3a26]/50 px-5 py-4 text-sm font-medium text-[#d7ffe4] shadow-[0_16px_35px_rgba(0,0,0,0.16)]">
+        <Alert tone="success" className="mt-6">
           {successMessage}
-        </div>
+        </Alert>
       ) : null}
 
       {!loadError && draftItems.length > 0 && (
         <section aria-labelledby="rascunhos" className="mt-6">
-          <h3 id="rascunhos" className="text-sm font-semibold uppercase tracking-[0.2em] text-[#ffe39d]">
+          <h3 id="rascunhos" className="text-sm font-extrabold uppercase tracking-[0.2em] text-fg-muted">
             Rascunhos ({draftItems.length})
           </h3>
-          <div className="mt-3 grid gap-4" role="list" aria-label="Rascunhos">
+          <div className="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-3" role="list" aria-label="Rascunhos">
             {draftItems.map((visit) => (
               <div role="listitem" key={visit.id}>
                 <VisitCard visit={visit} onDeleted={handleDeleted} />
@@ -220,25 +202,27 @@ export function VisitList({
         </section>
       )}
 
-      <div className="mt-6 grid gap-4" role="list" aria-label="Visitas enviadas">
+      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3" role="list" aria-label="Visitas enviadas">
         {loadError ? (
-          <div
-            role="alert"
-            className="flex flex-col gap-3 rounded-[24px] border border-[#ff8c8c]/30 bg-[#5c1f1f]/35 px-5 py-6 text-sm text-[#ffd6d6] shadow-[0_16px_35px_rgba(0,0,0,0.16)] sm:flex-row sm:items-center sm:justify-between"
-          >
-            <span>{loadError}</span>
+          <Alert
+            tone="danger"
+            className="md:col-span-2 xl:col-span-3"
+            action={
             <button
               type="button"
               // Um Link para a mesma URL reaproveitaria o cache do roteador; refresh() busca de novo no servidor.
               onClick={() => startRetry(() => router.refresh())}
               disabled={isRetrying}
-              className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] px-4 text-sm font-semibold text-white transition hover:bg-white/[0.12] disabled:cursor-wait disabled:opacity-70"
+              className={buttonClasses({ variant: 'secondary' })}
             >
               {isRetrying ? 'Tentando...' : 'Tentar novamente'}
             </button>
-          </div>
+            }
+          >
+            {loadError}
+          </Alert>
         ) : items.length === 0 ? (
-          <div className="rounded-[24px] border border-white/10 bg-white/[0.04] px-5 py-7 text-sm text-white/75 shadow-[0_16px_35px_rgba(0,0,0,0.16)]">
+          <div className="rounded-[20px] border border-dashed border-border-strong px-5 py-7 text-sm text-fg-muted md:col-span-2 xl:col-span-3">
             {search
               ? 'Nenhuma visita enviada encontrada para essa busca.'
               : page > 1
@@ -256,7 +240,7 @@ export function VisitList({
         )}
       </div>
 
-      <div className="mt-6 flex flex-col gap-3 rounded-[24px] border border-white/10 bg-white/[0.04] px-5 py-4 text-sm text-[#b6cfd9] shadow-[0_16px_35px_rgba(0,0,0,0.16)] sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-3 rounded-[20px] border border-border bg-surface px-5 py-4 text-sm text-fg-muted sm:flex-row sm:items-center sm:justify-between">
         <span>
           Página {page}
           {visibleTotalVisits !== null
@@ -270,22 +254,20 @@ export function VisitList({
           <Link
             href={buildPageHref(hasPreviousPage ? page - 1 : 1, search)}
             aria-disabled={!hasPreviousPage}
-            className={`inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-semibold transition ${
-              hasPreviousPage
-                ? 'border border-white/15 bg-white/[0.04] text-white hover:bg-white/[0.1]'
-                : 'cursor-not-allowed border border-white/10 bg-white/[0.02] text-white/35 pointer-events-none'
-            }`}
+            className={buttonClasses({
+              variant: 'secondary',
+              className: hasPreviousPage ? undefined : 'pointer-events-none opacity-50',
+            })}
           >
             Anterior
           </Link>
           <Link
             href={buildPageHref(page + 1, search)}
             aria-disabled={!hasNextPage}
-            className={`inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-semibold transition ${
-              hasNextPage
-                ? 'border border-[#00c487]/35 bg-[#009c6c]/18 text-[#dcfff3] hover:bg-[#009c6c]/28'
-                : 'cursor-not-allowed border border-white/10 bg-white/[0.02] text-white/35 pointer-events-none'
-            }`}
+            className={buttonClasses({
+              variant: hasNextPage ? 'primary' : 'secondary',
+              className: hasNextPage ? undefined : 'pointer-events-none opacity-50',
+            })}
           >
             Próxima
           </Link>

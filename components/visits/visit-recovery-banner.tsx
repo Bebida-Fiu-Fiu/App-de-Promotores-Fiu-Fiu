@@ -36,15 +36,15 @@ export function VisitRecoveryBanner({
     <div
       role="region"
       aria-label="Visita não enviada encontrada"
-      className="mt-6 rounded-2xl border border-[#7fe7c5]/35 bg-[#009c6c]/12 p-4"
+      className="mt-6 rounded-2xl border border-border bg-primary-soft p-4"
     >
       <div className="flex items-start gap-3">
-        <div className="rounded-full bg-[#009c6c]/20 p-2 text-[#c8ffe7]">
+        <div className="rounded-full bg-primary-soft p-2 text-primary">
           <History size={18} />
         </div>
         <div className="flex-1">
-          <p className="font-semibold text-white">Você tem uma visita não enviada neste aparelho</p>
-          <p className="mt-1 text-sm text-white/75">
+          <p className="font-semibold text-fg">Você tem uma visita não enviada neste aparelho</p>
+          <p className="mt-1 text-sm text-fg-muted">
             {formattedSavedAt ? `Salva automaticamente em ${formattedSavedAt}.` : 'Salva automaticamente.'}
           </p>
         </div>
@@ -54,7 +54,7 @@ export function VisitRecoveryBanner({
           type="button"
           disabled={isBusy}
           onClick={onDiscard}
-          className="rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-70"
+          className="rounded-full border border-border bg-surface px-4 py-3 text-sm font-extrabold text-fg transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70 uppercase tracking-wide"
         >
           Descartar
         </button>
@@ -62,7 +62,7 @@ export function VisitRecoveryBanner({
           type="button"
           disabled={isBusy}
           onClick={onRestore}
-          className="rounded-xl bg-[#009c6c] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#00b57d] disabled:cursor-not-allowed disabled:opacity-70"
+          className="rounded-full bg-primary px-5 py-3 text-sm font-extrabold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70 uppercase tracking-wide"
         >
           Continuar de onde parou
         </button>

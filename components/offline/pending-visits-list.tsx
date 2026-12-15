@@ -21,10 +21,10 @@ const STATUS_LABEL: Record<PendingVisitStatus, string> = {
 };
 
 const STATUS_CLASS: Record<PendingVisitStatus, string> = {
-  pending: 'border-amber-300/40 bg-amber-500/15 text-amber-100',
-  sending: 'border-sky-300/40 bg-sky-500/15 text-sky-100',
-  sent: 'border-emerald-300/40 bg-emerald-500/15 text-emerald-100',
-  error: 'border-red-300/40 bg-red-500/15 text-red-100',
+  pending: 'border-warning bg-warning-soft text-on-warning-soft',
+  sending: 'border-primary bg-primary-soft text-primary',
+  sent: 'border-success bg-success-soft text-on-success-soft',
+  error: 'border-danger bg-danger-soft text-on-danger-soft',
 };
 
 function formatVisitDate(isoDate: string | null) {
@@ -106,12 +106,12 @@ export function PendingVisitsList({ owner }: { owner: string }) {
   };
 
   if (!visits) {
-    return <p className="mt-6 text-sm text-white/60">Carregando…</p>;
+    return <p className="mt-6 text-sm text-fg-muted">Carregando…</p>;
   }
 
   if (visits.length === 0) {
     return (
-      <div className="mt-6 rounded-2xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-white/65">
+      <div className="mt-6 rounded-2xl border border-dashed border-border px-4 py-8 text-center text-sm text-fg-muted">
         Nenhuma visita feita sem sinal neste aparelho.
       </div>
     );
@@ -120,7 +120,7 @@ export function PendingVisitsList({ owner }: { owner: string }) {
   return (
     <div className="mt-6 space-y-3">
       {message && (
-        <p role="alert" className="rounded-2xl border border-amber-300/35 bg-amber-500/10 px-4 py-3 text-sm text-amber-50">
+        <p role="alert" className="rounded-2xl border border-warning bg-warning-soft px-4 py-3 text-sm text-on-warning-soft">
           {message}
         </p>
       )}
@@ -130,11 +130,11 @@ export function PendingVisitsList({ owner }: { owner: string }) {
           const canResend = visit.status === 'pending' || visit.status === 'error';
 
           return (
-            <li key={visit.localId} className="rounded-2xl border border-white/10 bg-white/6 p-4 text-white">
+            <li key={visit.localId} className="rounded-2xl border border-border bg-surface p-4 text-fg">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold">{visit.establishmentLabel || 'Estabelecimento não informado'}</p>
-                  <p className="mt-1 text-xs text-white/65">
+                  <p className="mt-1 text-xs text-fg-muted">
                     Visita de {formatVisitDate(visit.payload.visitDate)} · registrada em {formatDateTime(visit.createdAt)}
                   </p>
                 </div>
@@ -146,7 +146,7 @@ export function PendingVisitsList({ owner }: { owner: string }) {
               </div>
 
               {visit.lastError && visit.status !== 'sent' && (
-                <p className="mt-2 text-xs text-white/70">Último erro: {visit.lastError}</p>
+                <p className="mt-2 text-xs text-fg-muted">Último erro: {visit.lastError}</p>
               )}
 
               {canResend && (
@@ -155,7 +155,7 @@ export function PendingVisitsList({ owner }: { owner: string }) {
                     <button
                       type="button"
                       onClick={() => void handleDiscard(visit)}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#ff8c8c]/30 bg-[#5c1f1f]/35 px-3 py-2 text-xs font-semibold text-[#ffd6d6] transition hover:bg-[#6f2626]/45"
+                      className="inline-flex items-center gap-2 border border-danger px-3 py-2 text-xs transition rounded-full bg-transparent text-danger hover:bg-danger-soft font-extrabold uppercase tracking-wide"
                     >
                       <Trash2 size={14} />
                       Descartar
@@ -165,7 +165,7 @@ export function PendingVisitsList({ owner }: { owner: string }) {
                     type="button"
                     disabled={busyId === visit.localId}
                     onClick={() => void handleResend(visit)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#009c6c] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#00b57d] disabled:opacity-60"
+                    className="inline-flex items-center gap-2 rounded-full bg-primary px-3 py-2 text-xs font-extrabold text-on-primary transition hover:bg-primary-hover disabled:opacity-60 uppercase tracking-wide"
                   >
                     <RefreshCw size={14} className={busyId === visit.localId ? 'animate-spin' : undefined} />
                     {busyId === visit.localId ? 'Enviando…' : 'Reenviar'}

@@ -57,7 +57,7 @@ export function VisitImageLightbox({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/88 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/88 p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -70,7 +70,7 @@ export function VisitImageLightbox({
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white transition hover:bg-black/65"
+          className="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-scrim/45 text-fg transition hover:bg-scrim/65"
           aria-label="Fechar visualização"
         >
           <X size={18} />
@@ -80,7 +80,7 @@ export function VisitImageLightbox({
           <button
             type="button"
             onClick={() => onSelect(selectedIndex - 1)}
-            className="absolute left-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white transition hover:bg-black/65"
+            className="absolute left-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-scrim/45 text-fg transition hover:bg-scrim/65"
             aria-label="Imagem anterior"
           >
             <ChevronLeft size={20} />
@@ -91,14 +91,14 @@ export function VisitImageLightbox({
           <button
             type="button"
             onClick={() => onSelect(selectedIndex + 1)}
-            className="absolute right-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white transition hover:bg-black/65"
+            className="absolute right-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-scrim/45 text-fg transition hover:bg-scrim/65"
             aria-label="Próxima imagem"
           >
             <ChevronRight size={20} />
           </button>
         )}
 
-        <div className="overflow-hidden rounded-[28px] border border-white/10 bg-[#07141c] shadow-[0_24px_80px_rgba(0,0,0,0.45)]">
+        <div className="overflow-hidden rounded-[28px] border border-border bg-scrim ">
           <Image
             src={currentImage}
             alt={`${altPrefix} ${selectedIndex + 1}`}
@@ -109,7 +109,7 @@ export function VisitImageLightbox({
           />
         </div>
 
-        <div className="mt-3 text-center text-xs font-medium uppercase tracking-[0.18em] text-white/60">
+        <div className="mt-3 text-center text-xs font-medium uppercase tracking-[0.18em] text-fg-muted">
           {selectedIndex + 1} de {images.length}
         </div>
       </div>

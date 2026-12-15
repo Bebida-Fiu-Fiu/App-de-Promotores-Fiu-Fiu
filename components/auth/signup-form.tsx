@@ -53,71 +53,71 @@ export function SignupForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       {serverError && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-md border border-danger bg-danger-soft px-4 py-3 text-sm text-on-danger-soft">
           {serverError}
         </div>
       )}
 
       <div className="space-y-4">
         <div>
-          <label htmlFor="fullName" className="block text-sm font-medium text-white">
+          <label htmlFor="fullName" className="block text-sm font-medium text-fg">
             Nome completo
           </label>
           <input
             id="fullName"
             type="text"
             autoComplete="name"
-            className="mt-1 block w-full rounded-md border border-black/50 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-[#009c6c] focus:outline-none focus:ring-2 focus:ring-[#009c6c]/30"
+            className="mt-1 block w-full rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-fg shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus/40"
             {...register('fullName')}
           />
           {errors.fullName && (
-            <p className="mt-1 text-sm text-red-200">{errors.fullName.message}</p>
+            <p className="mt-1 text-sm text-danger">{errors.fullName.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-white">
+          <label htmlFor="email" className="block text-sm font-medium text-fg">
             Email
           </label>
           <input
             id="email"
             type="email"
             autoComplete="email"
-            className="mt-1 block w-full rounded-md border border-black/50 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-[#009c6c] focus:outline-none focus:ring-2 focus:ring-[#009c6c]/30"
+            className="mt-1 block w-full rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-fg shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus/40"
             {...register('email')}
           />
-          {errors.email && <p className="mt-1 text-sm text-red-200">{errors.email.message}</p>}
+          {errors.email && <p className="mt-1 text-sm text-danger">{errors.email.message}</p>}
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-white">
+          <label htmlFor="password" className="block text-sm font-medium text-fg">
             Senha
           </label>
           <input
             id="password"
             type="password"
             autoComplete="new-password"
-            className="mt-1 block w-full rounded-md border border-black/50 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-[#009c6c] focus:outline-none focus:ring-2 focus:ring-[#009c6c]/30"
+            className="mt-1 block w-full rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-fg shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus/40"
             {...register('password')}
           />
           {errors.password && (
-            <p className="mt-1 text-sm text-red-200">{errors.password.message}</p>
+            <p className="mt-1 text-sm text-danger">{errors.password.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="confirmPassword" className="block text-sm font-medium text-white">
+          <label htmlFor="confirmPassword" className="block text-sm font-medium text-fg">
             Confirmar senha
           </label>
           <input
             id="confirmPassword"
             type="password"
             autoComplete="new-password"
-            className="mt-1 block w-full rounded-md border border-black/50 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-[#009c6c] focus:outline-none focus:ring-2 focus:ring-[#009c6c]/30"
+            className="mt-1 block w-full rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-fg shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus/40"
             {...register('confirmPassword')}
           />
           {errors.confirmPassword && (
-            <p className="mt-1 text-sm text-red-200">{errors.confirmPassword.message}</p>
+            <p className="mt-1 text-sm text-danger">{errors.confirmPassword.message}</p>
           )}
         </div>
 
@@ -126,14 +126,14 @@ export function SignupForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full rounded-md bg-[#009c6c] px-4 py-2 font-semibold text-white transition hover:bg-[#00805a] disabled:cursor-not-allowed disabled:bg-gray-400"
+        className="w-full rounded-full bg-primary px-4 py-2 font-extrabold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-surface-muted uppercase tracking-wide"
       >
         {isSubmitting ? 'Criando conta...' : 'Criar conta'}
       </button>
 
-      <p className="text-center text-sm text-white/85">
+      <p className="text-center text-sm text-fg-muted">
         Já tem conta?{' '}
-        <Link href="/login" className="font-semibold text-white underline underline-offset-4">
+        <Link href="/login" className="font-semibold text-fg underline underline-offset-4">
           Entrar
         </Link>
       </p>

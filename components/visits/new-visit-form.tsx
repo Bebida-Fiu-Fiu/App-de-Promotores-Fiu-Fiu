@@ -914,16 +914,16 @@ export function NewVisitForm({
   };
 
   return (
-    <section className="mx-auto w-full max-w-4xl px-4 pb-12 pt-8">
-      <div className="rounded-[2rem] border border-white/10 bg-white/6 p-6 shadow-2xl shadow-black/20 backdrop-blur md:p-8">
+    <section className="mx-auto w-full max-w-4xl pt-6">
+      <div className="rounded-[2rem] border border-border bg-surface p-6 md:p-8">
         <div className="max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#7fe7c5]">
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">
             {visitId ? 'Editar visita' : 'Nova visita'}
           </p>
-          <h1 className="mt-3 text-3xl font-black text-white">
+          <h1 className="mt-3 text-3xl text-fg font-display uppercase leading-none font-bold">
             {isDraft ? 'Continuar rascunho' : visitId ? 'Atualizar visita' : 'Registrar visita'}
           </h1>
-          <p className="mt-3 text-sm leading-6 text-white/72">
+          <p className="mt-3 text-sm leading-6 text-fg-muted">
             Preencha os dados abaixo para salvar a visita do promotor como rascunho ou envio final.
           </p>
         </div>
@@ -946,27 +946,27 @@ export function NewVisitForm({
           className="mt-8 space-y-6"
         >
           {successMessage && (
-            <div className="rounded-2xl border border-emerald-300/35 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+            <div className="rounded-2xl border border-success bg-success-soft px-4 py-3 text-sm text-on-success-soft">
               {successMessage}
             </div>
           )}
 
-          <div className="rounded-2xl border border-white/20 bg-[#3b5160] px-3 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-            <div className="flex items-center gap-2 text-white">
-              <Building2 size={16} className="text-white/85" />
+          <div className="rounded-2xl border border-border-strong bg-surface-muted px-3 py-4 ">
+            <div className="flex items-center gap-2 text-fg">
+              <Building2 size={16} className="text-fg-muted" />
               <h2 className="text-sm font-semibold">Buscar estabelecimento</h2>
             </div>
 
             <div className="mt-4">
-              <p className="text-xs font-semibold text-white/90">Modo de pesquisa</p>
+              <p className="text-xs font-semibold text-fg">Modo de pesquisa</p>
               <div className="mt-2 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => handleSearchModeChange('agenda')}
                   className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
                     clientSearchMode === 'agenda'
-                      ? 'border-[#00c48c] bg-[#00c48c] text-white'
-                      : 'border-white/25 bg-[#566977] text-white/85 hover:bg-[#617583]'
+                      ? 'border-primary bg-primary text-on-primary'
+                      : 'border-border-strong bg-surface-muted text-fg-muted hover:bg-border'
                   }`}
                 >
                   Agenda
@@ -976,8 +976,8 @@ export function NewVisitForm({
                   onClick={() => handleSearchModeChange('general')}
                   className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
                     clientSearchMode === 'general'
-                      ? 'border-[#00c48c] bg-[#00c48c] text-white'
-                      : 'border-white/25 bg-[#566977] text-white/85 hover:bg-[#617583]'
+                      ? 'border-primary bg-primary text-on-primary'
+                      : 'border-border-strong bg-surface-muted text-fg-muted hover:bg-border'
                   }`}
                 >
                   Geral
@@ -987,26 +987,26 @@ export function NewVisitForm({
 
             <div className="mt-4 space-y-4">
               <div>
-                <label className="text-sm font-semibold text-white">ID do cliente</label>
+                <label className="text-sm font-semibold text-fg">ID do cliente</label>
                 <input
                   type="text"
                   inputMode="numeric"
                   value={searchFilters.clientId}
                   onChange={(event) => handleFilterChange('clientId', event.target.value)}
-                  className="mt-2 block h-11 w-full rounded-lg border border-transparent bg-[#738390] px-4 text-base text-white placeholder:text-white/60 outline-none transition focus:border-[#00c48c] focus:ring-2 focus:ring-[#00c48c]/20"
+                  className="mt-2 block min-h-12 w-full rounded-xl border border-border-strong bg-surface px-4 text-base text-fg placeholder:text-fg-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-focus/40"
                   placeholder="Ex.: 123"
                 />
               </div>
 
               <div>
-                <label className="text-sm font-semibold text-white">
+                <label className="text-sm font-semibold text-fg">
                   {clientSearchMode === 'agenda' ? 'Apelido' : 'Nome'}
                 </label>
                 <input
                   type="text"
                   value={searchFilters.clientName}
                   onChange={(event) => handleFilterChange('clientName', event.target.value)}
-                  className="mt-2 block h-11 w-full rounded-lg border border-transparent bg-[#738390] px-4 text-base text-white placeholder:text-white/60 outline-none transition focus:border-[#00c48c] focus:ring-2 focus:ring-[#00c48c]/20"
+                  className="mt-2 block min-h-12 w-full rounded-xl border border-border-strong bg-surface px-4 text-base text-fg placeholder:text-fg-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-focus/40"
                   placeholder={clientSearchMode === 'agenda' ? 'Apelido salvo na agenda' : 'Razão social'}
                 />
               </div>
@@ -1015,7 +1015,7 @@ export function NewVisitForm({
                 <button
                   type="button"
                   onClick={() => setShowAdvancedAgendaSearch((current) => !current)}
-                  className="flex h-11 w-full items-center justify-center rounded-lg border border-white/25 bg-[#4f6371] px-4 text-sm font-semibold text-white transition hover:bg-[#5a6e7c]"
+                  className="flex h-11 w-full items-center justify-center rounded-full border border-border-strong bg-surface px-4 text-sm font-extrabold text-fg transition hover:bg-border uppercase tracking-wide"
                 >
                   {showAdvancedAgendaSearch ? 'Ocultar mais informações' : 'Pesquisar com mais informações'}
                 </button>
@@ -1024,82 +1024,82 @@ export function NewVisitForm({
               {(clientSearchMode === 'general' || showAdvancedAgendaSearch) && (
                 <>
                   <div>
-                    <label className="text-sm font-semibold text-white">Nome fantasia</label>
+                    <label className="text-sm font-semibold text-fg">Nome fantasia</label>
                     <input
                       type="text"
                       value={searchFilters.fantasyName}
                       onChange={(event) => handleFilterChange('fantasyName', event.target.value)}
-                      className="mt-2 block h-11 w-full rounded-lg border border-transparent bg-[#738390] px-4 text-base text-white placeholder:text-white/60 outline-none transition focus:border-[#00c48c] focus:ring-2 focus:ring-[#00c48c]/20"
+                      className="mt-2 block min-h-12 w-full rounded-xl border border-border-strong bg-surface px-4 text-base text-fg placeholder:text-fg-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-focus/40"
                       placeholder="Nome fantasia"
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-sm font-semibold text-white">Documento</label>
+                      <label className="text-sm font-semibold text-fg">Documento</label>
                       <input
                         type="text"
                         value={searchFilters.document}
                         onChange={(event) => handleFilterChange('document', event.target.value)}
-                        className="mt-2 block h-11 w-full rounded-lg border border-transparent bg-[#738390] px-4 text-base text-white placeholder:text-white/60 outline-none transition focus:border-[#00c48c] focus:ring-2 focus:ring-[#00c48c]/20"
+                        className="mt-2 block min-h-12 w-full rounded-xl border border-border-strong bg-surface px-4 text-base text-fg placeholder:text-fg-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-focus/40"
                         placeholder="CPF/CNPJ"
                       />
                     </div>
 
                     <div>
-                      <label className="text-sm font-semibold text-white">Cidade</label>
+                      <label className="text-sm font-semibold text-fg">Cidade</label>
                       <input
                         type="text"
                         value={searchFilters.city}
                         onChange={(event) => handleFilterChange('city', event.target.value)}
-                        className="mt-2 block h-11 w-full rounded-lg border border-transparent bg-[#738390] px-4 text-base text-white placeholder:text-white/60 outline-none transition focus:border-[#00c48c] focus:ring-2 focus:ring-[#00c48c]/20"
+                        className="mt-2 block min-h-12 w-full rounded-xl border border-border-strong bg-surface px-4 text-base text-fg placeholder:text-fg-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-focus/40"
                         placeholder="Cidade"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-sm font-semibold text-white">Endereço</label>
+                    <label className="text-sm font-semibold text-fg">Endereço</label>
                     <input
                       type="text"
                       value={searchFilters.address}
                       onChange={(event) => handleFilterChange('address', event.target.value)}
-                      className="mt-2 block h-11 w-full rounded-lg border border-transparent bg-[#738390] px-4 text-base text-white placeholder:text-white/60 outline-none transition focus:border-[#00c48c] focus:ring-2 focus:ring-[#00c48c]/20"
+                      className="mt-2 block min-h-12 w-full rounded-xl border border-border-strong bg-surface px-4 text-base text-fg placeholder:text-fg-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-focus/40"
                       placeholder="Rua, avenida..."
                     />
                   </div>
 
                   <div className="grid grid-cols-[1fr_1fr_0.8fr] gap-3">
                     <div>
-                      <label className="text-sm font-semibold text-white">Número</label>
+                      <label className="text-sm font-semibold text-fg">Número</label>
                       <input
                         type="text"
                         value={searchFilters.addressNumber}
                         onChange={(event) => handleFilterChange('addressNumber', event.target.value)}
-                        className="mt-2 block h-11 w-full rounded-lg border border-transparent bg-[#738390] px-4 text-base text-white placeholder:text-white/60 outline-none transition focus:border-[#00c48c] focus:ring-2 focus:ring-[#00c48c]/20"
+                        className="mt-2 block min-h-12 w-full rounded-xl border border-border-strong bg-surface px-4 text-base text-fg placeholder:text-fg-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-focus/40"
                         placeholder="Número"
                       />
                     </div>
 
                     <div>
-                      <label className="text-sm font-semibold text-white">Bairro</label>
+                      <label className="text-sm font-semibold text-fg">Bairro</label>
                       <input
                         type="text"
                         value={searchFilters.neighborhood}
                         onChange={(event) => handleFilterChange('neighborhood', event.target.value)}
-                        className="mt-2 block h-11 w-full rounded-lg border border-transparent bg-[#738390] px-4 text-base text-white placeholder:text-white/60 outline-none transition focus:border-[#00c48c] focus:ring-2 focus:ring-[#00c48c]/20"
+                        className="mt-2 block min-h-12 w-full rounded-xl border border-border-strong bg-surface px-4 text-base text-fg placeholder:text-fg-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-focus/40"
                         placeholder="Bairro"
                       />
                     </div>
 
                     <div>
-                      <label className="text-sm font-semibold text-white">Estado</label>
+                      <label className="text-sm font-semibold text-fg">Estado</label>
                       <input
                         type="text"
                         maxLength={2}
                         value={searchFilters.state}
                         onChange={(event) => handleFilterChange('state', event.target.value.toUpperCase())}
-                        className="mt-2 block h-11 w-full rounded-lg border border-transparent bg-[#738390] px-4 text-base text-white placeholder:text-white/60 uppercase outline-none transition focus:border-[#00c48c] focus:ring-2 focus:ring-[#00c48c]/20"
+                        className="mt-2 block min-h-12 w-full rounded-xl border border-border-strong bg-surface px-4 text-base text-fg placeholder:text-fg-muted uppercase outline-none transition focus:border-primary focus:ring-2 focus:ring-focus/40"
                         placeholder="UF"
                       />
                     </div>
@@ -1112,29 +1112,29 @@ export function NewVisitForm({
               type="button"
               onClick={handleSearchClients}
               disabled={isSearching}
-              className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#738390] px-5 text-sm font-semibold text-white transition hover:bg-[#80919e] disabled:cursor-not-allowed disabled:opacity-70"
+              className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-extrabold uppercase tracking-wide text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
             >
               <Search size={16} />
               {isSearching ? 'Buscando...' : 'Buscar estabelecimento'}
             </button>
 
-            <p className="mt-2 text-xs text-white/65">{MESSAGES.visit.storeNotFoundHint}</p>
+            <p className="mt-2 text-xs text-fg-muted">{MESSAGES.visit.storeNotFoundHint}</p>
 
             {(selectedClient || watchedEstablishment) && (
-              <div className="mt-4 rounded-2xl border border-[#009c6c]/35 bg-[#009c6c]/10 p-4">
+              <div className="mt-4 rounded-2xl border border-primary bg-primary-soft p-4">
                 <div className="flex items-start gap-3">
-                  <div className="rounded-full bg-[#009c6c]/20 p-2 text-[#c8ffe7]">
+                  <div className="rounded-full bg-primary-soft p-2 text-primary">
                     <Building2 size={18} />
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-white">
+                    <p className="font-semibold text-fg">
                       {selectedClient ? buildEstablishmentLabel(selectedClient) : watchedEstablishment}
                     </p>
                     {selectedClient && (
                       <>
-                        <p className="mt-1 text-sm text-white/75">{buildClientSecondaryLabel(selectedClient)}</p>
-                        <p className="mt-1 text-xs text-white/65">{buildClientSubtitle(selectedClient)}</p>
-                        <p className="mt-1 text-xs text-white/65">Documento: {selectedClient.document}</p>
+                        <p className="mt-1 text-sm text-fg-muted">{buildClientSecondaryLabel(selectedClient)}</p>
+                        <p className="mt-1 text-xs text-fg-muted">{buildClientSubtitle(selectedClient)}</p>
+                        <p className="mt-1 text-xs text-fg-muted">Documento: {selectedClient.document}</p>
                       </>
                     )}
                   </div>
@@ -1142,18 +1142,18 @@ export function NewVisitForm({
                 <button
                   type="button"
                   onClick={clearSelectedClient}
-                  className="mt-3 text-xs font-semibold text-white underline underline-offset-2"
+                  className="mt-3 text-xs font-semibold text-fg underline underline-offset-2"
                 >
                   Limpar seleção
                 </button>
               </div>
             )}
 
-            {searchNotice && <p className="mt-4 text-xs text-amber-100">{searchNotice}</p>}
-            {searchError && <p className="mt-4 text-sm text-red-200">{searchError}</p>}
+            {searchNotice && <p className="mt-4 text-xs text-warning">{searchNotice}</p>}
+            {searchError && <p className="mt-4 text-sm text-danger">{searchError}</p>}
 
             {searchResults.length > 0 && (
-              <div className="mt-4 max-h-72 space-y-2 overflow-y-auto rounded-2xl border border-white/10 bg-black/10 p-2">
+              <div className="mt-4 max-h-72 space-y-2 overflow-y-auto rounded-2xl border border-border bg-surface-muted p-2">
                 {searchResults.map((client) => (
                   <button
                     key={client.id}
@@ -1161,13 +1161,13 @@ export function NewVisitForm({
                     onClick={() => handleSelectClient(client)}
                     className={`w-full rounded-2xl border px-4 py-3 text-left transition ${
                       selectedClient?.id === client.id
-                        ? 'border-[#009c6c] bg-[#009c6c]/15'
-                        : 'border-white/10 bg-white/5 hover:bg-white/10'
+                        ? 'border-primary bg-primary-soft'
+                        : 'border-border bg-surface hover:bg-surface-muted'
                     }`}
                   >
-                    <p className="font-semibold text-white">{buildEstablishmentLabel(client)}</p>
-                    <p className="mt-1 text-sm text-white/75">{buildClientSecondaryLabel(client)}</p>
-                    <p className="mt-1 text-xs text-white/65">{buildClientSubtitle(client)}</p>
+                    <p className="font-semibold text-fg">{buildEstablishmentLabel(client)}</p>
+                    <p className="mt-1 text-sm text-fg-muted">{buildClientSecondaryLabel(client)}</p>
+                    <p className="mt-1 text-xs text-fg-muted">{buildClientSubtitle(client)}</p>
                   </button>
                 ))}
               </div>
@@ -1176,7 +1176,7 @@ export function NewVisitForm({
 
           <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label htmlFor="visitDate" className="text-sm font-semibold text-white">
+              <label htmlFor="visitDate" className="text-sm font-semibold text-fg">
                 Data da visita
               </label>
               <div className="relative">
@@ -1185,7 +1185,7 @@ export function NewVisitForm({
                   type="text"
                   inputMode="numeric"
                   placeholder="dd/mm/aaaa"
-                  className="mt-2 block w-full rounded-2xl border border-white/12 bg-white px-4 py-3 pr-12 text-gray-900 shadow-sm outline-none transition focus:border-[#009c6c] focus:ring-4 focus:ring-[#009c6c]/15"
+                  className="mt-2 block w-full rounded-2xl border border-border-strong bg-surface px-4 py-3 pr-12 text-fg shadow-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-focus/40"
                   {...register('visitDate', {
                     onChange: (event) => {
                       setValue('visitDate', formatDateInput(event.target.value), {
@@ -1198,7 +1198,7 @@ export function NewVisitForm({
                 <button
                   type="button"
                   onClick={() => visitDatePickerRef.current?.showPicker?.()}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-[#0f2d3d] transition hover:bg-[#0f2d3d]/8"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-fg transition hover:bg-surface-muted"
                   aria-label="Abrir calendário da data da visita"
                 >
                   <CalendarDays size={18} />
@@ -1217,40 +1217,40 @@ export function NewVisitForm({
                   }}
                 />
               </div>
-              {errors.visitDate && <p className="mt-2 text-sm text-red-200">{errors.visitDate.message}</p>}
+              {errors.visitDate && <p className="mt-2 text-sm text-danger">{errors.visitDate.message}</p>}
             </div>
 
             <div>
-              <label className="text-sm font-semibold text-white">Estabelecimento selecionado</label>
+              <label className="text-sm font-semibold text-fg">Estabelecimento selecionado</label>
               <input
                 type="text"
                 readOnly
                 value={watchedEstablishment || ''}
-                className="mt-2 block w-full rounded-2xl border border-white/12 bg-white/80 px-4 py-3 text-gray-700 shadow-sm outline-none"
+                className="mt-2 block w-full rounded-2xl border border-border-strong bg-surface px-4 py-3 text-fg shadow-sm outline-none"
                 placeholder="Selecione um estabelecimento na busca acima"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="observation" className="text-sm font-semibold text-white">
+            <label htmlFor="observation" className="text-sm font-semibold text-fg">
               Observação
             </label>
             <textarea
               id="observation"
               rows={4}
-              className="mt-2 block w-full rounded-2xl border border-white/12 bg-white px-4 py-3 text-gray-900 shadow-sm outline-none transition focus:border-[#009c6c] focus:ring-4 focus:ring-[#009c6c]/15"
+              className="mt-2 block w-full rounded-2xl border border-border-strong bg-surface px-4 py-3 text-fg shadow-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-focus/40"
               placeholder="Adicione observações relevantes sobre a visita"
               {...register('observation')}
             />
             {errors.observation && (
-              <p className="mt-2 text-sm text-red-200">{errors.observation.message}</p>
+              <p className="mt-2 text-sm text-danger">{errors.observation.message}</p>
             )}
           </div>
 
           {existingPhotoCount > 0 && (
-            <div className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/75">
-              <ImageIcon size={16} className="mt-0.5 shrink-0 text-white/60" />
+            <div className="flex items-start gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-fg-muted">
+              <ImageIcon size={16} className="mt-0.5 shrink-0 text-fg-muted" />
               <p>
                 {existingPhotoCount === 1
                   ? 'Esta visita tem 1 foto registrada antes da mudança. Ela continua salva e aparece nos detalhes da visita.'
@@ -1260,22 +1260,22 @@ export function NewVisitForm({
             </div>
           )}
 
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="rounded-2xl border border-border bg-surface p-4">
             <div>
-              <h2 className="text-lg font-bold text-white">Produtos</h2>
-              <p className="mt-1 text-sm text-white/65">
+              <h2 className="text-lg font-bold text-fg">Produtos</h2>
+              <p className="mt-1 text-sm text-fg-muted">
                 Adicione os produtos encontrados na visita. A lista começa vazia por padrão.
               </p>
             </div>
 
             <div className="mt-4 space-y-4">
               {fields.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-white/15 px-4 py-6 text-sm text-white/65">
+                <div className="rounded-2xl border border-dashed border-border px-4 py-6 text-sm text-fg-muted">
                   Nenhum produto adicionado ainda.
                 </div>
               ) : (
                 fields.map((field, index) => (
-                  <div key={field.id} className="rounded-2xl border border-white/10 bg-black/10 p-4">
+                  <div key={field.id} className="rounded-2xl border border-border bg-surface-muted p-4">
                     {(() => {
                       const currentProduct = watchedProducts?.[index];
                       const usesIndefiniteExpiration = shouldUseIndefiniteExpiration(
@@ -1286,11 +1286,11 @@ export function NewVisitForm({
                       return (
                         <>
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-semibold text-white">Produto {index + 1}</p>
+                      <p className="text-sm font-semibold text-fg">Produto {index + 1}</p>
                       <button
                         type="button"
                         onClick={() => remove(index)}
-                        className="inline-flex h-9 items-center justify-center rounded-xl border border-[#ff8c8c]/30 bg-[#5c1f1f]/35 px-3 text-sm text-[#ffd6d6] transition hover:bg-[#6f2626]/45"
+                        className="inline-flex h-9 items-center justify-center border border-danger px-3 text-sm transition rounded-full bg-transparent text-danger hover:bg-danger-soft font-extrabold uppercase tracking-wide"
                         aria-label={`Remover produto ${index + 1}`}
                       >
                         <Trash2 size={14} />
@@ -1299,9 +1299,9 @@ export function NewVisitForm({
 
                     <div className="mt-4 grid gap-4 md:grid-cols-2">
                       <div>
-                        <label className="text-sm font-semibold text-white">Nome</label>
+                        <label className="text-sm font-semibold text-fg">Nome</label>
                         <select
-                          className="mt-2 block w-full rounded-2xl border border-white/12 bg-white px-4 py-3 text-gray-900 shadow-sm outline-none transition focus:border-[#009c6c] focus:ring-4 focus:ring-[#009c6c]/15"
+                          className="mt-2 block w-full rounded-2xl border border-border-strong bg-surface px-4 py-3 text-fg shadow-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-focus/40"
                           {...register(`products.${index}.name`, {
                             onChange: (event) => {
                               setValue(`products.${index}.unit`, getProductUnit(event.target.value), {
@@ -1319,45 +1319,45 @@ export function NewVisitForm({
                           ))}
                         </select>
                         {errors.products?.[index]?.name && (
-                          <p className="mt-2 text-sm text-red-200">{errors.products[index]?.name?.message}</p>
+                          <p className="mt-2 text-sm text-danger">{errors.products[index]?.name?.message}</p>
                         )}
                       </div>
 
                       <div>
-                        <label className="text-sm font-semibold text-white">Quantidade</label>
+                        <label className="text-sm font-semibold text-fg">Quantidade</label>
                         <input
                           type="number"
                           min="0"
-                          className="mt-2 block w-full rounded-2xl border border-white/12 bg-white px-4 py-3 text-gray-900 shadow-sm outline-none transition focus:border-[#009c6c] focus:ring-4 focus:ring-[#009c6c]/15"
+                          className="mt-2 block w-full rounded-2xl border border-border-strong bg-surface px-4 py-3 text-fg shadow-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-focus/40"
                           {...register(`products.${index}.quantity`)}
                         />
                         {errors.products?.[index]?.quantity && (
-                          <p className="mt-2 text-sm text-red-200">{errors.products[index]?.quantity?.message}</p>
+                          <p className="mt-2 text-sm text-danger">{errors.products[index]?.quantity?.message}</p>
                         )}
                       </div>
 
                       <div>
-                        <label className="text-sm font-semibold text-white">Unidade</label>
+                        <label className="text-sm font-semibold text-fg">Unidade</label>
                         <input
                           readOnly
                           value={getProductUnit(watchedProducts?.[index]?.name ?? '')}
-                          className="mt-2 block w-full rounded-2xl border border-white/12 bg-white/80 px-4 py-3 text-gray-700 shadow-sm outline-none"
+                          className="mt-2 block w-full rounded-2xl border border-border-strong bg-surface px-4 py-3 text-fg shadow-sm outline-none"
                         />
                         <input type="hidden" {...register(`products.${index}.unit`)} />
                       </div>
 
                       <div>
-                        <label className="text-sm font-semibold text-white">Validade</label>
+                        <label className="text-sm font-semibold text-fg">Validade</label>
                         <div className="relative">
                           <input
                             type="text"
                             inputMode={usesIndefiniteExpiration ? undefined : 'numeric'}
                             readOnly={usesIndefiniteExpiration}
                             placeholder={usesIndefiniteExpiration ? INDEFINITE_EXPIRATION_LABEL : 'dd/mm/aaaa'}
-                            className={`mt-2 block w-full rounded-2xl border border-white/12 px-4 py-3 pr-12 shadow-sm outline-none transition ${
+                            className={`mt-2 block w-full rounded-2xl border border-border px-4 py-3 pr-12 shadow-sm outline-none transition ${
                               usesIndefiniteExpiration
-                                ? 'bg-white/80 text-gray-700'
-                                : 'bg-white text-gray-900 focus:border-[#009c6c] focus:ring-4 focus:ring-[#009c6c]/15'
+                                ? 'bg-surface text-fg'
+                                : 'bg-surface text-fg focus:border-primary focus:ring-4 focus:ring-focus/40'
                             }`}
                             {...register(`products.${index}.expirationDate`, {
                               onChange: (event) => {
@@ -1383,7 +1383,7 @@ export function NewVisitForm({
                               const picker = document.getElementById(`product-expiration-${index}`) as HTMLInputElement | null;
                               picker?.showPicker?.();
                             }}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-[#0f2d3d] transition hover:bg-[#0f2d3d]/8 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-fg transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
                             aria-label={`Abrir calendário da validade do produto ${index + 1}`}
                           >
                             <CalendarDays size={18} />
@@ -1407,12 +1407,12 @@ export function NewVisitForm({
                           />
                         </div>
                         {errors.products?.[index]?.expirationDate && (
-                          <p className="mt-2 text-sm text-red-200">
+                          <p className="mt-2 text-sm text-danger">
                             {errors.products[index]?.expirationDate?.message}
                           </p>
                         )}
                         {usesIndefiniteExpiration && (
-                          <p className="mt-2 text-xs text-white/55">
+                          <p className="mt-2 text-xs text-fg-muted">
                             A validade fica como indefinido para este produto ou quando a quantidade é 0.
                           </p>
                         )}
@@ -1436,13 +1436,13 @@ export function NewVisitForm({
                   expirationDate: '',
                 })
               }
-              className="mt-4 block w-full rounded-2xl border border-white/15 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+              className="mt-4 block w-full rounded-full border border-border-strong px-4 py-3 text-sm font-extrabold text-fg transition hover:bg-surface-muted uppercase tracking-wide"
             >
               Adicionar produto
             </button>
 
             {watchedProducts?.length > 0 && (
-              <p className="mt-4 text-xs text-white/55">
+              <p className="mt-4 text-xs text-fg-muted">
                 Todos os produtos enviados precisam ter nome, quantidade, unidade e validade. Nos sabores especiais e quando a quantidade é 0, a validade será indefinido.
               </p>
             )}
@@ -1463,14 +1463,14 @@ export function NewVisitForm({
                 onDeleted={() => {
                   void discardLocalCopy();
                 }}
-                className="rounded-xl border border-[#ff8c8c]/30 bg-[#5c1f1f]/35 px-4 py-3 text-sm font-semibold text-[#ffd6d6] transition hover:bg-[#6f2626]/45"
+                className="border border-danger px-4 py-3 text-sm transition rounded-full bg-transparent text-danger hover:bg-danger-soft font-extrabold uppercase tracking-wide"
               />
             )}
             <button
               type="submit"
               disabled={isSubmitting}
               onClick={() => setSubmitMode('draft')}
-              className="rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-70"
+              className="rounded-full border border-border-strong bg-surface px-4 py-3 text-sm font-extrabold text-fg transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70 uppercase tracking-wide"
             >
               {isSubmitting && submitMode === 'draft' ? 'Salvando rascunho...' : 'Salvar rascunho'}
             </button>
@@ -1478,7 +1478,7 @@ export function NewVisitForm({
               type="submit"
               disabled={isSubmitting}
               onClick={() => setSubmitMode('final')}
-              className="rounded-xl bg-[#009c6c] px-5 py-3 text-sm font-bold text-white shadow-[0_12px_30px_rgba(0,156,108,0.28)] transition hover:bg-[#00b57d] disabled:cursor-not-allowed disabled:opacity-70"
+              className="rounded-full bg-primary px-5 py-3 text-sm font-extrabold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70 uppercase tracking-wide"
             >
               {isSubmitting && submitMode === 'final'
                 ? 'Enviando...'
@@ -1491,7 +1491,7 @@ export function NewVisitForm({
           </div>
 
           {formError && (
-            <div className="rounded-2xl border border-red-300/35 bg-red-500/10 px-4 py-3 text-sm text-red-100">
+            <div className="rounded-2xl border border-danger bg-danger-soft px-4 py-3 text-sm text-on-danger-soft">
               {formError}
             </div>
           )}

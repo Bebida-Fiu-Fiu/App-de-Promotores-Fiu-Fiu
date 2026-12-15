@@ -123,7 +123,7 @@ export function OfflineStatusBar({ owner, showPendingLink = true }: OfflineStatu
 
   if (!isOffline && !hasQueue && !isStale) {
     return (
-      <p role="status" aria-label="Situação offline" className="mx-auto mt-3 w-full max-w-4xl px-4 text-xs text-white/50">
+      <p role="status" aria-label="Situação offline" className="mt-3 w-full text-xs text-fg-muted">
         {isSyncing || !state.syncedAt
           ? 'Sincronizando…'
           : `Lojas atualizadas para uso sem sinal em ${formatSyncDate(state.syncedAt)}.`}
@@ -135,17 +135,17 @@ export function OfflineStatusBar({ owner, showPendingLink = true }: OfflineStatu
     <section
       role="status"
       aria-label="Situação offline"
-      className="mx-auto mt-4 w-full max-w-4xl space-y-2 px-4 text-sm"
+      className="mt-4 w-full space-y-2 text-sm"
     >
       {isOffline && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-300/30 bg-amber-500/10 px-4 py-3 text-amber-50">
+        <div className="flex items-start gap-3 rounded-2xl border border-warning bg-warning-soft px-4 py-3 text-on-warning-soft">
           <CloudOff size={18} className="mt-0.5 shrink-0" />
           <p>Sem sinal. Você pode registrar visitas normalmente: elas ficam no aparelho e são enviadas quando a conexão voltar.</p>
         </div>
       )}
 
       {hasQueue && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/6 px-4 py-3 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-fg">
           <p>
             {state.waiting > 0 &&
               (state.waiting === 1 ? '1 visita aguardando envio.' : `${state.waiting} visitas aguardando envio.`)}{' '}
@@ -158,7 +158,7 @@ export function OfflineStatusBar({ owner, showPendingLink = true }: OfflineStatu
                 type="button"
                 onClick={() => void syncEverything()}
                 disabled={isSyncing}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold transition hover:bg-white/20 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface px-3 py-2 text-xs font-extrabold transition hover:bg-surface-muted disabled:opacity-60 uppercase tracking-wide"
               >
                 <RefreshCw size={14} className={isSyncing ? 'animate-spin' : undefined} />
                 {isSyncing ? 'Enviando…' : 'Enviar agora'}
@@ -167,7 +167,7 @@ export function OfflineStatusBar({ owner, showPendingLink = true }: OfflineStatu
             {showPendingLink && (
               <Link
                 href="/visitas/pendentes"
-                className="rounded-xl bg-[#009c6c] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#00b57d]"
+                className="rounded-full bg-primary px-3 py-2 text-xs font-extrabold text-on-primary transition hover:bg-primary-hover uppercase tracking-wide"
               >
                 Ver visitas pendentes
               </Link>
@@ -177,7 +177,7 @@ export function OfflineStatusBar({ owner, showPendingLink = true }: OfflineStatu
       )}
 
       {isStale && (
-        <div className="flex items-start gap-3 rounded-2xl border border-red-300/30 bg-red-500/10 px-4 py-3 text-red-50">
+        <div className="flex items-start gap-3 rounded-2xl border border-danger bg-danger-soft px-4 py-3 text-on-danger-soft">
           <TriangleAlert size={18} className="mt-0.5 shrink-0" />
           <p>
             {state.syncedAt

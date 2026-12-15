@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { AppPage } from '@/components/layout/app-page';
 import { OfflineStatusBar } from '@/components/offline/offline-status-bar';
 import { NewVisitForm } from '@/components/visits/new-visit-form';
 import { getHomePath, getSession } from '@/lib/auth';
@@ -52,11 +53,11 @@ export default async function NewVisitPage({ searchParams }: NewVisitPageProps) 
       : null;
 
   return (
-    <main className="min-h-screen bg-bg pb-28">
-      <div className="mx-auto w-full max-w-xs px-4 pt-10">
+    <AppPage session={session}>
+      <div className="mx-auto w-full max-w-4xl">
         <Link
           href={getHomePath(session.user.role)}
-          className="flex w-fit items-center gap-2 text-sm font-medium text-white/70 transition hover:text-white"
+          className="flex w-fit items-center gap-2 text-sm font-medium text-fg-muted transition hover:text-fg"
         >
           <ArrowLeft size={18} />
           Voltar para o início
@@ -73,6 +74,6 @@ export default async function NewVisitPage({ searchParams }: NewVisitPageProps) 
           establishmentId: initialClient?.id ?? null,
         }}
       />
-    </main>
+    </AppPage>
   );
 }

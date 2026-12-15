@@ -18,7 +18,7 @@ test.describe('Perfil comercial', () => {
   });
 
   test('entra direto na tela Comercial', async ({ page }) => {
-    await expect(page.locator('header img[alt=Logo]')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Fiu-Fiu' })).toBeVisible();
   });
 
   test('edita uma loja atendida via PATCH /promotor/agenda/{id}', async ({ page }) => {

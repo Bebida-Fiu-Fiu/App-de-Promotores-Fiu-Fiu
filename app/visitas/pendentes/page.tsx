@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { AppPage } from '@/components/layout/app-page';
 import { OfflineStatusBar } from '@/components/offline/offline-status-bar';
 import { PendingVisitsList } from '@/components/offline/pending-visits-list';
 import { getHomePath, getSession } from '@/lib/auth';
@@ -19,24 +20,24 @@ export default async function PendingVisitsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-bg pb-28">
-      <div className="mx-auto w-full max-w-4xl px-4 pt-10">
+    <AppPage session={session}>
+      <div className="mx-auto w-full max-w-4xl">
         <Link
           href={getHomePath(session.user.role)}
-          className="flex w-fit items-center gap-2 text-sm font-medium text-white/70 transition hover:text-white"
+          className="flex w-fit items-center gap-2 text-sm font-medium text-fg-muted transition hover:text-fg"
         >
           <ArrowLeft size={18} />
           Voltar para o início
         </Link>
-        <h1 className="mt-6 text-3xl font-black text-white">Visitas pendentes</h1>
-        <p className="mt-2 text-sm text-white/70">
+        <h1 className="mt-6 text-3xl text-fg font-display uppercase leading-none font-bold">Visitas pendentes</h1>
+        <p className="mt-2 text-sm text-fg-muted">
           Visitas registradas neste aparelho. As que estão aguardando são enviadas sozinhas quando a conexão voltar.
         </p>
       </div>
       <OfflineStatusBar owner={session.user.email} showPendingLink={false} />
-      <section className="mx-auto w-full max-w-4xl px-4">
+      <section className="mx-auto w-full max-w-4xl">
         <PendingVisitsList owner={session.user.email} />
       </section>
-    </main>
+    </AppPage>
   );
 }

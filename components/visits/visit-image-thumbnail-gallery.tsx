@@ -24,12 +24,12 @@ export function VisitImageThumbnailGallery({
 
   return (
     <>
-      <article className="rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.07),rgba(255,255,255,0.03))] p-4 shadow-[0_20px_45px_rgba(0,0,0,0.18)]">
+      <article className="rounded-[24px] border border-border bg-surface p-4 ">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/55">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-fg-muted">
             {sectionTitle}
           </p>
-          <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-white/45">
+          <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-fg-muted">
             Clique para ampliar
           </span>
         </div>
@@ -40,7 +40,7 @@ export function VisitImageThumbnailGallery({
               key={`${imageUrl}-${index}`}
               type="button"
               onClick={() => setSelectedIndex(index)}
-              className="group overflow-hidden rounded-[18px] border border-white/12 bg-white/5 text-left transition hover:border-white/25 hover:bg-white/10"
+              className="group overflow-hidden rounded-[18px] border border-border bg-surface text-left transition hover:border-border-strong hover:bg-surface-muted"
               aria-label={`Abrir ${altPrefix.toLowerCase()} ${index + 1}`}
             >
               <Image
@@ -51,7 +51,7 @@ export function VisitImageThumbnailGallery({
                 unoptimized
                 className="h-28 w-full object-cover transition duration-200 group-hover:scale-[1.03]"
               />
-              <div className="border-t border-white/10 px-3 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-white/60">
+              <div className="border-t border-border px-3 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-fg-muted">
                 Foto {index + 1}
               </div>
             </button>

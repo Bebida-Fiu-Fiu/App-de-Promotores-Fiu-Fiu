@@ -54,8 +54,8 @@ const checkRateLimit = (action: 'request' | 'verify' | 'reset'): boolean => {
 
 function PasswordStrength({ password }: { password: string }) {
   const getStrength = () => {
-    if (!password) return { level: 0, text: '', color: 'bg-white/10' };
-    if (password.length < 8) return { level: 1, text: 'Fraca (mínimo 8 caracteres)', color: 'bg-red-500' };
+    if (!password) return { level: 0, text: '', color: 'bg-surface' };
+    if (password.length < 8) return { level: 1, text: 'Fraca (mínimo 8 caracteres)', color: 'bg-danger' };
     
     // Check complexity
     const hasUpperCase = /[A-Z]/.test(password);
@@ -65,12 +65,12 @@ function PasswordStrength({ password }: { password: string }) {
     const score = [hasUpperCase, hasLowerCase, hasNumbers, hasNonalphas].filter(Boolean).length;
     
     if (password.length >= 12 && score >= 3) {
-      return { level: 3, text: 'Forte', color: 'bg-green-500' };
+      return { level: 3, text: 'Forte', color: 'bg-success' };
     }
     if (password.length >= 8 && score >= 2) {
-      return { level: 2, text: 'Média', color: 'bg-yellow-500' };
+      return { level: 2, text: 'Média', color: 'bg-warning' };
     }
-    return { level: 1, text: 'Fraca', color: 'bg-red-500' };
+    return { level: 1, text: 'Fraca', color: 'bg-danger' };
   };
 
   const strength = getStrength();
@@ -80,13 +80,13 @@ function PasswordStrength({ password }: { password: string }) {
   return (
     <div className="mt-2">
       <div className="flex items-center gap-2">
-        <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+        <div className="flex-1 h-1.5 bg-surface rounded-full overflow-hidden">
           <div
             className={`h-full ${strength.color} transition-all duration-300`}
             style={{ width: `${(strength.level / 3) * 100}%` }}
           />
         </div>
-        <span className="text-xs font-medium text-white/70">{strength.text}</span>
+        <span className="text-xs font-medium text-fg-muted">{strength.text}</span>
       </div>
     </div>
   );
@@ -179,7 +179,7 @@ function DigitCodeInput({
           onChange={(e) => handleChange(e.target.value, index)}
           onKeyDown={(e) => handleKeyDown(e, index)}
           onPaste={handlePaste}
-          className="w-11 h-11 sm:w-12 sm:h-12 text-center text-2xl font-bold text-gray-900 bg-white border border-black/50 rounded-md focus:border-[#009c6c] focus:outline-none focus:ring-2 focus:ring-[#009c6c]/30 transition-all duration-200"
+          className="w-11 min-h-12 sm:w-12 sm:h-12 text-center text-2xl font-bold text-fg bg-surface border border-border-strong rounded-xl focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus/40 transition-all duration-200"
         />
       ))}
     </div>
@@ -351,14 +351,14 @@ export function ForgotPasswordForm({ onSuccess }: { onSuccess?: () => void }) {
   if (step === 'success') {
     return (
       <div className="space-y-6">
-        <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div className="rounded-md border border-success bg-success-soft px-4 py-3 text-sm text-on-success-soft">
           Sua senha foi redefinida com sucesso! Agora você pode fazer login com a nova senha.
         </div>
 
         <Link href="/promotor/signin" className="block w-full">
           <button
             type="button"
-            className="w-full rounded-md bg-[#009c6c] px-4 py-2 font-semibold text-white transition hover:bg-[#00805a]"
+            className="w-full rounded-full bg-primary px-4 py-2 font-extrabold text-on-primary transition hover:bg-primary-hover uppercase tracking-wide"
           >
             Voltar para Login
           </button>
@@ -370,7 +370,7 @@ export function ForgotPasswordForm({ onSuccess }: { onSuccess?: () => void }) {
   return (
     <div className="space-y-6">
       {serverError && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-md border border-danger bg-danger-soft px-4 py-3 text-sm text-on-danger-soft">
           {serverError}
         </div>
       )}
@@ -378,7 +378,7 @@ export function ForgotPasswordForm({ onSuccess }: { onSuccess?: () => void }) {
       {step === 'email' && (
         <form onSubmit={emailForm.handleSubmit(handleEmailSubmit)} className="space-y-4">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-white">
+            <label htmlFor="email" className="block text-sm font-medium text-fg">
               Email do Promotor
             </label>
             <input
@@ -386,22 +386,22 @@ export function ForgotPasswordForm({ onSuccess }: { onSuccess?: () => void }) {
               type="email"
               autoComplete="off"
               placeholder="seu@email.com"
-              className="mt-1 block w-full rounded-md border border-black/50 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-[#009c6c] focus:outline-none focus:ring-2 focus:ring-[#009c6c]/30"
+              className="mt-1 block w-full rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-fg shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus/40"
               {...emailForm.register('email')}
             />
             {emailForm.formState.errors.email && (
-              <p className="mt-1 text-sm text-red-200">{emailForm.formState.errors.email.message}</p>
+              <p className="mt-1 text-sm text-danger">{emailForm.formState.errors.email.message}</p>
             )}
           </div>
 
-          <p className="text-xs text-white/70">
+          <p className="text-xs text-fg-muted">
             Se o email estiver registrado, você receberá um código de recuperação.
           </p>
 
           <button
             type="submit"
             disabled={emailForm.formState.isSubmitting || isLoading}
-            className="w-full rounded-md bg-[#009c6c] px-4 py-2 font-semibold text-white transition hover:bg-[#00805a] disabled:cursor-not-allowed disabled:bg-gray-400"
+            className="w-full rounded-full bg-primary px-4 py-2 font-extrabold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-surface-muted uppercase tracking-wide"
           >
             {emailForm.formState.isSubmitting || isLoading ? 'Enviando...' : 'Enviar Código'}
           </button>
@@ -410,16 +410,16 @@ export function ForgotPasswordForm({ onSuccess }: { onSuccess?: () => void }) {
 
       {step === 'code' && (
         <form onSubmit={codeForm.handleSubmit(handleCodeSubmit)} className="space-y-4">
-          <div className="rounded-md bg-blue-50/20 border border-blue-200/50 px-3 py-2 text-sm text-white/85">
+          <div className="rounded-md bg-primary-soft border border-primary px-3 py-2 text-sm text-fg-muted">
             Enviamos um código de 6 dígitos para <strong>{email}</strong>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="block text-sm font-medium text-white">
+              <label className="block text-sm font-medium text-fg">
                 Código de Recuperação
               </label>
-              <span className={`text-xs font-semibold ${timeLeft <= 60 ? 'text-red-300' : 'text-white/70'}`}>
+              <span className={`text-xs font-semibold ${timeLeft <= 60 ? 'text-danger' : 'text-fg-muted'}`}>
                 Expira em {formatTime(timeLeft)}
               </span>
             </div>
@@ -432,22 +432,22 @@ export function ForgotPasswordForm({ onSuccess }: { onSuccess?: () => void }) {
             />
 
             {codeForm.formState.errors.code && (
-              <p className="mt-2 text-sm text-red-200">{codeForm.formState.errors.code.message}</p>
+              <p className="mt-2 text-sm text-danger">{codeForm.formState.errors.code.message}</p>
             )}
           </div>
 
           <button
             type="submit"
             disabled={codeForm.formState.isSubmitting || isLoading || codeValue.length !== 6}
-            className="w-full rounded-md bg-[#009c6c] px-4 py-2 font-semibold text-white transition hover:bg-[#00805a] disabled:cursor-not-allowed disabled:bg-gray-400"
+            className="w-full rounded-full bg-primary px-4 py-2 font-extrabold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-surface-muted uppercase tracking-wide"
           >
             {codeForm.formState.isSubmitting || isLoading ? 'Verificando...' : 'Verificar Código'}
           </button>
 
           <div className="flex items-center gap-2">
-            <div className="flex-1 h-px bg-white/20" />
-            <span className="text-xs text-white/70">ou</span>
-            <div className="flex-1 h-px bg-white/20" />
+            <div className="flex-1 h-px bg-surface-muted" />
+            <span className="text-xs text-fg-muted">ou</span>
+            <div className="flex-1 h-px bg-surface-muted" />
           </div>
 
           <button
@@ -456,8 +456,8 @@ export function ForgotPasswordForm({ onSuccess }: { onSuccess?: () => void }) {
             disabled={resendCooldown > 0 || isLoading}
             className={`w-full py-2 text-sm font-semibold transition-colors duration-200 ${
               resendCooldown > 0
-                ? 'text-white/40 cursor-not-allowed'
-                : 'text-white/85 hover:text-white underline underline-offset-4 decoration-white/20 hover:decoration-white'
+                ? 'text-fg-muted cursor-not-allowed'
+                : 'text-fg-muted hover:text-fg underline underline-offset-4 decoration-white/20 hover:decoration-white'
             }`}
           >
             {resendCooldown > 0 ? `Reenviar código em ${resendCooldown}s` : 'Reenviar Código'}
@@ -471,7 +471,7 @@ export function ForgotPasswordForm({ onSuccess }: { onSuccess?: () => void }) {
               emailForm.reset();
               codeForm.reset();
             }}
-            className="w-full text-sm text-white/85 hover:text-white transition-colors duration-200 text-center"
+            className="w-full text-sm text-fg-muted hover:text-fg transition-colors duration-200 text-center"
           >
             Usar outro email
           </button>
@@ -480,12 +480,12 @@ export function ForgotPasswordForm({ onSuccess }: { onSuccess?: () => void }) {
 
       {step === 'reset' && (
         <form onSubmit={resetForm.handleSubmit(handleResetSubmit)} className="space-y-4">
-          <p className="text-xs text-white/80 font-medium font-sans">
+          <p className="text-xs text-fg-muted font-medium font-sans">
             Requisitos: Mínimo 8 caracteres
           </p>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-white">
+            <label htmlFor="password" className="block text-sm font-medium text-fg">
               Nova Senha
             </label>
             <div className="relative mt-1">
@@ -494,25 +494,25 @@ export function ForgotPasswordForm({ onSuccess }: { onSuccess?: () => void }) {
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="off"
                 placeholder="••••••••"
-                className="block w-full rounded-md border border-black/50 bg-white px-3 py-2 pr-10 text-gray-900 shadow-sm focus:border-[#009c6c] focus:outline-none focus:ring-2 focus:ring-[#009c6c]/30"
+                className="block w-full rounded-xl border border-border-strong bg-surface px-3 py-2.5 pr-10 text-fg shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus/40"
                 {...resetForm.register('password')}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-2.5 text-gray-500 hover:text-gray-800 transition-colors"
+                className="absolute right-3 top-2.5 text-fg-muted hover:text-fg transition-colors"
               >
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
             {resetForm.formState.errors.password && (
-              <p className="mt-1 text-sm text-red-200">{resetForm.formState.errors.password.message}</p>
+              <p className="mt-1 text-sm text-danger">{resetForm.formState.errors.password.message}</p>
             )}
             <PasswordStrength password={resetForm.watch('password') || ''} />
           </div>
 
           <div>
-            <label htmlFor="confirmPassword" className="block text-sm font-medium text-white">
+            <label htmlFor="confirmPassword" className="block text-sm font-medium text-fg">
               Confirmar Senha
             </label>
             <div className="relative mt-1">
@@ -521,26 +521,26 @@ export function ForgotPasswordForm({ onSuccess }: { onSuccess?: () => void }) {
                 type={showConfirmPassword ? 'text' : 'password'}
                 autoComplete="off"
                 placeholder="••••••••"
-                className="block w-full rounded-md border border-black/50 bg-white px-3 py-2 pr-10 text-gray-900 shadow-sm focus:border-[#009c6c] focus:outline-none focus:ring-2 focus:ring-[#009c6c]/30"
+                className="block w-full rounded-xl border border-border-strong bg-surface px-3 py-2.5 pr-10 text-fg shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-focus/40"
                 {...resetForm.register('confirmPassword')}
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-2.5 text-gray-500 hover:text-gray-800 transition-colors"
+                className="absolute right-3 top-2.5 text-fg-muted hover:text-fg transition-colors"
               >
                 {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
             {resetForm.formState.errors.confirmPassword && (
-              <p className="mt-1 text-sm text-red-200">{resetForm.formState.errors.confirmPassword.message}</p>
+              <p className="mt-1 text-sm text-danger">{resetForm.formState.errors.confirmPassword.message}</p>
             )}
           </div>
 
           <button
             type="submit"
             disabled={resetForm.formState.isSubmitting || isLoading}
-            className="w-full rounded-md bg-[#009c6c] px-4 py-2 font-semibold text-white transition hover:bg-[#00805a] disabled:cursor-not-allowed disabled:bg-gray-400"
+            className="w-full rounded-full bg-primary px-4 py-2 font-extrabold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-surface-muted uppercase tracking-wide"
           >
             {resetForm.formState.isSubmitting || isLoading ? 'Redefinindo...' : 'Atualizar Senha'}
           </button>
@@ -548,9 +548,9 @@ export function ForgotPasswordForm({ onSuccess }: { onSuccess?: () => void }) {
       )}
 
       {(step === 'email' || step === 'code' || step === 'reset') && (
-        <p className="text-center text-sm text-white/85">
+        <p className="text-center text-sm text-fg-muted">
           Lembrou sua senha?{' '}
-          <Link href="/promotor/signin" className="font-semibold text-white underline underline-offset-4 hover:text-white transition-colors duration-200">
+          <Link href="/promotor/signin" className="font-semibold text-fg underline underline-offset-4 hover:text-fg transition-colors duration-200">
             Voltar para Login
           </Link>
         </p>
