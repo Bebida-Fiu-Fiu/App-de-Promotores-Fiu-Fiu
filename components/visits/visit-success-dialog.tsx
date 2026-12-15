@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { CopyVisitButton } from '@/components/visits/copy-visit-button';
+import { ShareVisitButton } from '@/components/visits/share-visit-button';
 import { MESSAGES } from '@/lib/messages';
 
 type VisitSuccessDialogProps = {
@@ -95,8 +95,6 @@ export function VisitSuccessDialog({
         </div>
 
         <div className="mt-8 space-y-3">
-          <CopyVisitButton visitText={visitText} />
-
           <button
             onClick={handleDownloadVisit}
             className="w-full rounded-full border border-border bg-surface px-4 py-3 text-sm font-extrabold text-fg transition hover:bg-surface-muted uppercase tracking-wide"
@@ -119,6 +117,8 @@ export function VisitSuccessDialog({
           >
             {isNavigating ? 'Carregando...' : 'Voltar ao início'}
           </button>
+
+          <ShareVisitButton visitText={visitText} />
         </div>
       </div>
     </div>

@@ -96,6 +96,28 @@ test.describe('Home do promotor', () => {
     await expect(page.getByRole('img', { name: 'Fiu-Fiu' })).toBeVisible();
   });
 
+  test('o detalhe compartilha a visita pelo aparelho, com o botão embaixo do Voltar', async ({ page }) => {
+    await page.locator('article').first().getByRole('link', { name: 'Ver' }).click();
+    await page.waitForURL(/\/visitas\/\d+$/);
+    // O "Ver" navega sem recarregar: o compartilhamento simulado entra já na página do detalhe.
+    await page.evaluate(() => {
+      (window as unknown as { __shared: unknown[] }).__shared = [];
+      navigator.share = async (data) => {
+        (window as unknown as { __shared: unknown[] }).__shared.push(data);
+      };
+    });
+
+    const back = page.getByRole('link', { name: 'Voltar', exact: true });
+    const share = page.getByRole('button', { name: 'Compartilhar' });
+    await expect(page.getByRole('button', { name: /Copiar informações/ })).toHaveCount(0);
+    expect((await share.boundingBox())!.y).toBeGreaterThan((await back.boundingBox())!.y);
+
+    await share.click();
+    const shared = await page.evaluate(() => (window as unknown as { __shared: Array<{ text: string }> }).__shared);
+    expect(shared).toHaveLength(1);
+    expect(shared[0].text).toContain('Loja Teste 23');
+  });
+
   test('sessão recusada pela API limpa a sessão e avisa no login', async ({ page, context }) => {
     await mockApi.control({ visitsStatus: 401 });
     await page.goto('/promotor');

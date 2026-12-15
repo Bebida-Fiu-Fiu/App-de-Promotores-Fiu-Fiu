@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 
 import { AppPage } from '@/components/layout/app-page';
-import { CopyVisitButton } from '@/components/visits/copy-visit-button';
+import { buttonClasses } from '@/components/ui/button';
+import { ShareVisitButton } from '@/components/visits/share-visit-button';
 import { DeleteDraftButton } from '@/components/visits/delete-draft-button';
 import { VisitImageThumbnailGallery } from '@/components/visits/visit-image-thumbnail-gallery';
 import { getHomePath, getSession } from '@/lib/auth';
@@ -121,10 +122,9 @@ export default async function VisitDetailsPage({
 
   return (
     <AppPage session={session}>
-
       <section className="mx-auto w-full max-w-4xl">
         <div className="rounded-[28px] border border-border bg-surface p-6 ">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-3xl text-fg font-display uppercase leading-none font-bold">{visit.establishment}</h2>
@@ -139,16 +139,9 @@ export default async function VisitDetailsPage({
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2 lg:max-w-[360px] lg:justify-end">
-              <CopyVisitButton
-                visitText={visitCopyText}
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-fg transition hover:bg-surface-muted"
-              />
+            <div className="flex w-full flex-col gap-2 sm:w-64 sm:shrink-0">
               {canContinueVisit(visit) && (
-                <Link
-                  href={`/visitas/${id}/editar`}
-                  className="inline-flex h-11 items-center justify-center rounded-full border border-primary bg-primary-soft px-4 text-sm font-extrabold text-primary transition hover:bg-primary-soft uppercase tracking-wide"
-                >
+                <Link href={`/visitas/${id}/editar`} className={buttonClasses({ variant: 'primary', fullWidth: true })}>
                   Continuar rascunho
                 </Link>
               )}
@@ -156,15 +149,13 @@ export default async function VisitDetailsPage({
                 <DeleteDraftButton
                   visitId={Number(id)}
                   redirectTo={getHomePath(session.user.role)}
-                  className="inline-flex h-11 items-center justify-center border border-danger px-4 text-sm transition rounded-full bg-transparent text-danger hover:bg-danger-soft font-extrabold uppercase tracking-wide"
+                  className={buttonClasses({ variant: 'danger-ghost', fullWidth: true })}
                 />
               )}
-              <Link
-                href={getHomePath(session.user.role)}
-                className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-surface px-4 text-sm font-extrabold text-fg transition hover:bg-surface-muted uppercase tracking-wide"
-              >
+              <Link href={getHomePath(session.user.role)} className={buttonClasses({ variant: 'secondary', fullWidth: true })}>
                 Voltar
               </Link>
+              <ShareVisitButton visitText={visitCopyText} title={`Visita: ${visit.establishment}`} />
             </div>
           </div>
         </div>
