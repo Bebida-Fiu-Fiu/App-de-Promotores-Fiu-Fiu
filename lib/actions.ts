@@ -14,9 +14,10 @@ import {
 import { getWeeklyVehicleCheckDateContext } from '@/lib/weekly-vehicle-check';
 import { resolveRoleFromServer } from '@/lib/session-role';
 import { toApiVisitDate } from '@/lib/commercial-dates';
-import { ApiError } from '@/lib/api/client';
+import { ApiError, apiErrorMessage } from '@/lib/api/client';
 import {
-  createPromotorMileage,  listPromotorAgendaByPromotorId,
+  createPromotorMileage,
+  listPromotorAgendaByPromotorId,
   deleteDraftVisit,
   deletePromotorAgendaEntry,
   createPromotorVisit,
@@ -342,7 +343,7 @@ export async function login(data: z.infer<typeof loginSchema>) {
   } catch (error) {
     console.error('Login API error:', error);
     if (error instanceof ApiError) {
-      return { success: false, error: error.message || 'Credenciais inválidas.' };
+      return { success: false, error: apiErrorMessage(error, 'Credenciais inválidas.') };
     }
     return { success: false, error: 'Não foi possível entrar com a API externa.' };
   }
@@ -377,7 +378,7 @@ export async function signUp(data: z.infer<typeof signupSchema>) {
   } catch (error) {
     console.error('Signup API error:', error);
     if (error instanceof ApiError) {
-      return { success: false, error: error.message || MESSAGES.auth.signupFailed };
+      return { success: false, error: apiErrorMessage(error, MESSAGES.auth.signupFailed) };
     }
     return { success: false, error: MESSAGES.auth.signupFailed };
   }
@@ -593,35 +594,7 @@ export async function updateAgendaEntry(
   } catch (error) {
     console.error('Update attended store error:', error);
     if (error instanceof ApiError) {
-      if (error.status === 400) {
-        return {
-          success: false,
-          error: 'A API rejeitou as alterações. Confira o apelido e a frequência informados.',
-        };
-      }
-
-      if (error.status === 404) {
-        return {
-          success: false,
-          error: 'Esta loja atendida não foi encontrada. Atualize a página e tente novamente.',
-        };
-      }
-
-      if (error.status === 409) {
-        return {
-          success: false,
-          error: MESSAGES.agenda.clientAlreadyLinked,
-        };
-      }
-
-      if (error.status >= 500) {
-        return {
-          success: false,
-          error: MESSAGES.agenda.serviceUnavailable,
-        };
-      }
-
-      return { success: false, error: error.message || MESSAGES.agenda.storeUpdateFailed };
+      return { success: false, error: apiErrorMessage(error, MESSAGES.agenda.storeUpdateFailed) };
     }
 
     return { success: false, error: 'Ocorreu um erro inesperado ao atualizar a loja atendida.' };
@@ -649,7 +622,7 @@ export async function removeAgendaEntry(agendaEntryId: unknown) {
   } catch (error) {
     console.error('Delete agenda entry API error:', error);
     if (error instanceof ApiError) {
-      return { success: false, error: error.message || MESSAGES.agenda.storeDeleteFailed };
+      return { success: false, error: apiErrorMessage(error, MESSAGES.agenda.storeDeleteFailed) };
     }
     return { success: false, error: MESSAGES.agenda.storeDeleteFailed };
   }
@@ -707,12 +680,12 @@ export async function createVisit(data: z.infer<typeof visitSchema>, visitId?: n
 
         return {
           success: false,
-          error: error.message || MESSAGES.common.sessionExpired,
+          error: apiErrorMessage(error, MESSAGES.common.sessionExpired),
           shouldRedirectToLogin: true,
         };
       }
 
-      return { success: false, error: error.message || MESSAGES.visit.saveFailed };
+      return { success: false, error: apiErrorMessage(error, MESSAGES.visit.saveFailed) };
     }
     return { success: false, error: MESSAGES.visit.saveFailed };
   }
@@ -767,12 +740,12 @@ export async function saveVisitDraft(
 
         return {
           success: false,
-          error: error.message || MESSAGES.common.sessionExpired,
+          error: apiErrorMessage(error, MESSAGES.common.sessionExpired),
           shouldRedirectToLogin: true,
         };
       }
 
-      return { success: false, error: error.message || MESSAGES.visit.draftSaveFailed };
+      return { success: false, error: apiErrorMessage(error, MESSAGES.visit.draftSaveFailed) };
     }
     return { success: false, error: MESSAGES.visit.draftSaveFailed };
   }
@@ -812,14 +785,14 @@ export async function deleteVisitDraft(visitId: number) {
 
         return {
           success: false,
-          error: error.message || MESSAGES.common.sessionExpired,
+          error: apiErrorMessage(error, MESSAGES.common.sessionExpired),
           shouldRedirectToLogin: true,
         };
       }
 
       return {
         success: false,
-        error: error.message || MESSAGES.visit.draftDeleteFailed,
+        error: apiErrorMessage(error, MESSAGES.visit.draftDeleteFailed),
       };
     }
 
@@ -878,7 +851,7 @@ export async function createCommercialSubmission(
     if (error instanceof ApiError) {
       return {
         success: false,
-        error: error.message || MESSAGES.commercial.saveFailed,
+        error: apiErrorMessage(error, MESSAGES.commercial.saveFailed),
       };
     }
     return { success: false, error: MESSAGES.commercial.saveFailed };
@@ -939,7 +912,7 @@ export async function updateCommercialSubmission(
     if (error instanceof ApiError) {
       return {
         success: false,
-        error: error.message || MESSAGES.commercial.updateFailed,
+        error: apiErrorMessage(error, MESSAGES.commercial.updateFailed),
       };
     }
     return { success: false, error: MESSAGES.commercial.updateFailed };
@@ -1013,7 +986,7 @@ export async function saveWeeklyVehicleCheck(
   } catch (error) {
     console.error('Save weekly vehicle check API error:', error);
     if (error instanceof ApiError) {
-      return { success: false, error: error.message || MESSAGES.vehicleCheck.saveFailed };
+      return { success: false, error: apiErrorMessage(error, MESSAGES.vehicleCheck.saveFailed) };
     }
     return { success: false, error: MESSAGES.vehicleCheck.saveFailed };
   }
@@ -1051,7 +1024,7 @@ export async function skipWeeklyVehicleCheck() {
     if (error instanceof ApiError) {
       return {
         success: false,
-        error: error.message || MESSAGES.vehicleCheck.skipFailed,
+        error: apiErrorMessage(error, MESSAGES.vehicleCheck.skipFailed),
       };
     }
     return { success: false, error: MESSAGES.vehicleCheck.skipFailed };
@@ -1071,7 +1044,7 @@ export async function requestPasswordRecovery(email: string) {
     return { success: true };
   } catch (error) {
     console.error(error);
-    return { success: false, error: error instanceof ApiError ? error.message : 'Erro ao solicitar código de recuperação.' };
+    return { success: false, error: apiErrorMessage(error, 'Erro ao solicitar código de recuperação.') };
   }
 }
 
@@ -1083,7 +1056,7 @@ export async function verifyRecoveryCode(email: string, code: string) {
     const result = await verifyApiRecoveryCode(validation.data.email, validation.data.code);
     return { success: result.valid, error: result.valid ? null : 'Código inválido ou expirado.' };
   } catch (error) {
-    return { success: false, error: error instanceof ApiError ? error.message : 'Erro ao verificar código.' };
+    return { success: false, error: apiErrorMessage(error, 'Erro ao verificar código.') };
   }
 }
 
@@ -1095,6 +1068,6 @@ export async function resetPassword(data: z.infer<typeof recoveryResetSchema>) {
     await resetApiPassword(validation.data);
     return { success: true };
   } catch (error) {
-    return { success: false, error: error instanceof ApiError ? error.message : 'Erro ao redefinir a senha.' };
+    return { success: false, error: apiErrorMessage(error, 'Erro ao redefinir a senha.') };
   }
 }

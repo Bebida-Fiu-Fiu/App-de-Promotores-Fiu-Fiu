@@ -86,10 +86,13 @@ describe('POST /api/promotor/visit', () => {
   });
 
   it('erro da API mantém o status (a fila offline decide se tenta de novo)', async () => {
-    apiRequestWithMeta.mockRejectedValueOnce(new ApiError('Establishment not found', 400));
+    const message = 'Estabelecimento não encontrado.';
+    apiRequestWithMeta.mockRejectedValueOnce(
+      new ApiError(message, 400, { code: 'ESTABLISHMENT_NOT_FOUND', message })
+    );
     let response = await POST(visitRequest('POST'));
     expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ success: false, error: 'Establishment not found' });
+    expect(await response.json()).toEqual({ success: false, error: message });
 
     apiRequestWithMeta.mockRejectedValueOnce(new ApiError('', 503));
     response = await POST(visitRequest('POST'));

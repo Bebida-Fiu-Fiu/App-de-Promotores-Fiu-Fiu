@@ -2,6 +2,10 @@ import 'server-only';
 
 type PrimitiveRecord = Record<string, unknown>;
 
+// A API responde todo erro como { code, message, fields? } (FIUFIU-39):
+// - code: identificador estável (ex.: "VISIT_NOT_FOUND"), para decidir comportamento;
+// - message: texto em pt-BR pronto para exibir (não traduza no app);
+// - fields: só em validação, mensagem por campo (ex.: { cnpj: "CNPJ deve ter 14 dígitos." }).
 export class ApiError extends Error {
   status: number;
 
@@ -9,13 +13,54 @@ export class ApiError extends Error {
 
   requestId: string | null;
 
+  code: string | null;
+
+  fields: Record<string, string> | null;
+
   constructor(message: string, status: number, details?: unknown, requestId: string | null = null) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.details = details;
     this.requestId = requestId;
+    this.code = readErrorCode(details);
+    this.fields = readErrorFields(details);
   }
+}
+
+/**
+ * Mensagem para exibir ao usuário. Usa o texto da API quando ela respondeu no formato
+ * padrão (com `code`); senão (ex.: 502 do API Gateway, em inglês) usa o fallback do app.
+ */
+export function apiErrorMessage(error: unknown, fallbackMessage: string) {
+  return error instanceof ApiError && error.code && error.message ? error.message : fallbackMessage;
+}
+
+function readErrorCode(payload: unknown) {
+  if (!payload || typeof payload !== 'object') {
+    return null;
+  }
+
+  const code = (payload as PrimitiveRecord).code;
+  return typeof code === 'string' && code ? code : null;
+}
+
+function readErrorFields(payload: unknown) {
+  if (!payload || typeof payload !== 'object') {
+    return null;
+  }
+
+  const fields = (payload as PrimitiveRecord).fields;
+
+  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) {
+    return null;
+  }
+
+  const entries = Object.entries(fields).filter(
+    (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim() !== ''
+  );
+
+  return entries.length > 0 ? Object.fromEntries(entries) : null;
 }
 
 function getApiBaseUrl() {
@@ -84,16 +129,19 @@ function extractErrorMessage(payload: unknown, fallbackMessage: string) {
     return fallbackMessage;
   }
 
-  const candidate = payload as PrimitiveRecord;
-  const possibleMessage =
-    candidate.message ??
-    candidate.error ??
-    candidate.detail ??
-    candidate.title;
+  const message = (payload as PrimitiveRecord).message;
 
-  return typeof possibleMessage === 'string' && possibleMessage.trim()
-    ? possibleMessage
-    : fallbackMessage;
+  if (typeof message !== 'string' || !message.trim()) {
+    return fallbackMessage;
+  }
+
+  // Validação: a mensagem geral ("Dados inválidos...") sozinha não diz o que corrigir;
+  // acrescenta a do primeiro campo, que a API já manda em pt-BR.
+  const [firstFieldMessage] = Object.values(readErrorFields(payload) ?? {});
+
+  return firstFieldMessage && !message.includes(firstFieldMessage)
+    ? `${message.trim()} ${firstFieldMessage}`
+    : message;
 }
 
 type ApiRequestOptions = {

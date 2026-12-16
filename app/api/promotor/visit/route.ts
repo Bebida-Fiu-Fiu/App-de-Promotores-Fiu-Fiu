@@ -2,7 +2,7 @@ import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import { clearSession, getSession } from '@/lib/auth';
-import { ApiError, apiRequestWithMeta, isRecord } from '@/lib/api/client';
+import { ApiError, apiErrorMessage, apiRequestWithMeta, isRecord } from '@/lib/api/client';
 import { MESSAGES } from '@/lib/messages';
 
 function extractVisitId(payload: unknown) {
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             success: false,
-            error: error.message || MESSAGES.common.sessionExpired,
+            error: apiErrorMessage(error, MESSAGES.common.sessionExpired),
             shouldRedirectToLogin: true,
           },
           { status: 401 }
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       }
 
       return NextResponse.json(
-        { success: false, error: error.message || MESSAGES.visit.saveFailed },
+        { success: false, error: apiErrorMessage(error, MESSAGES.visit.saveFailed) },
         { status: error.status || 400 }
       );
     }

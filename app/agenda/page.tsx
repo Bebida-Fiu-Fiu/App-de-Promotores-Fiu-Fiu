@@ -131,6 +131,7 @@ export default async function AgendaPage({
       if (error instanceof ApiError) {
         console.error('Agenda lookup API error:', {
           status: error.status,
+          code: error.code,
           requestId: error.requestId,
           message: error.message,
         });
