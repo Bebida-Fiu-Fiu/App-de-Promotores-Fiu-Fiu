@@ -292,33 +292,6 @@ function isCompleteProduct(product: VisitFormValues['products'][number]) {
   );
 }
 
-function getFriendlyApiMessage(error: string | null | undefined) {
-  if (!error) {
-    return 'Não foi possível salvar a visita. Tente novamente.';
-  }
-
-  // Sem acentos, para reconhecer tanto "sessão" quanto "sessao" vindos da API.
-  const normalizedError = error.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-
-  if (normalizedError.includes('unauthorized') || normalizedError.includes('sessao')) {
-    return 'Sua sessão expirou. Entre novamente para continuar.';
-  }
-
-  if (normalizedError.includes('establishment')) {
-    return 'Selecione um estabelecimento válido antes de continuar.';
-  }
-
-  if (normalizedError.includes('visitdate') || normalizedError.includes('data')) {
-    return 'Revise a data da visita e tente novamente.';
-  }
-
-  if (normalizedError.includes('product')) {
-    return 'Revise os produtos informados e tente novamente.';
-  }
-
-  return error;
-}
-
 function formatDeviceSyncDate(timestamp: number) {
   return new Date(timestamp).toLocaleString('pt-BR', {
     day: '2-digit',
@@ -833,11 +806,8 @@ export function NewVisitForm({
       const result = await sendVisit();
 
       if (result.kind === 'failed') {
-        setFormError(
-          result.message === MESSAGES.offline.noConnectionKeepEditing
-            ? result.message
-            : getFriendlyApiMessage(result.message)
-        );
+        // A mensagem já vem em pt-BR (da API, pelo campo message, ou do próprio app).
+        setFormError(result.message || MESSAGES.visit.saveFailed);
 
         if (result.shouldRedirectToLogin) {
           router.replace('/login');
@@ -900,7 +870,6 @@ export function NewVisitForm({
         router.refresh();
       }
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : null;
       if (
         error &&
         typeof error === 'object' &&
@@ -909,7 +878,8 @@ export function NewVisitForm({
       ) {
         router.replace('/login');
       }
-      setFormError(getFriendlyApiMessage(errorMessage));
+      // Erro inesperado no navegador: o texto técnico do JavaScript não vai para a tela.
+      setFormError(MESSAGES.visit.saveFailed);
     }
   };
 

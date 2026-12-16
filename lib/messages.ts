@@ -39,8 +39,6 @@ export const MESSAGES = {
     storeUpdateFailed: 'Não foi possível atualizar a loja atendida.',
     storeDeleteFailed: 'Não foi possível excluir a loja atendida.',
     nicknameRequired: 'O apelido da loja é obrigatório.',
-    clientAlreadyLinked: 'O cliente escolhido já está vinculado a outra loja atendida.',
-    serviceUnavailable: 'O serviço de lojas atendidas está indisponível. Tente novamente mais tarde.',
   },
   vehicleCheck: {
     saveFailed: 'Não foi possível salvar a quilometragem.',

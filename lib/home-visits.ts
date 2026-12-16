@@ -87,6 +87,7 @@ export async function loadHomeVisitsPage(
     if (error instanceof ApiError) {
       console.error('Home visits lookup API error:', {
         status: error.status,
+        code: error.code,
         requestId: error.requestId,
         message: error.message,
       });

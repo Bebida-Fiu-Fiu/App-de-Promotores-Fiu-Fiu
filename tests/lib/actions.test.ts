@@ -262,12 +262,13 @@ describe('actions flows', () => {
     expect(updatePromotorAgendaEntry).not.toHaveBeenCalled();
   });
 
+  // FIUFIU-39: a mensagem vem da API (campo message, em pt-BR); o app não traduz por status.
   it.each([
-    [400, 'rejeitou as alterações'],
-    [404, 'não foi encontrada'],
-    [409, 'cliente escolhido já está vinculado'],
-    [500, 'indisponível'],
-  ])('shows a clear message for PATCH HTTP %i', async (status, message) => {
+    [400, 'VALIDATION_ERROR', 'Dados inválidos. Confira os campos informados.'],
+    [404, 'ATTENDED_STORE_NOT_FOUND', 'Loja atendida não encontrada.'],
+    [409, 'CLIENT_ALREADY_ATTENDED', 'Este cliente já está vinculado a uma loja atendida.'],
+    [500, 'INTERNAL_ERROR', 'Erro interno. Tente novamente em instantes.'],
+  ])('shows the API message for PATCH HTTP %i (%s)', async (status, code, message) => {
     getSession.mockResolvedValue({
       accessToken: 'session-token',
       user: {
@@ -277,15 +278,30 @@ describe('actions flows', () => {
         role: 'comercial',
       },
     });
-    updatePromotorAgendaEntry.mockRejectedValue(new ApiError('API failure', status));
+    updatePromotorAgendaEntry.mockRejectedValue(new ApiError(message, status, { code, message }));
 
     const { updateAgendaEntry } = await import('@/lib/actions');
     const result = await updateAgendaEntry('0009', { nickname: 'Loja Atualizada' }, attendedStore);
 
-    expect(result).toMatchObject({
-      success: false,
-      error: expect.stringContaining(message),
+    expect(result).toEqual({ success: false, error: message });
+  });
+
+  it('uses the app fallback when the error is not in the API format (e.g. gateway 502)', async () => {
+    getSession.mockResolvedValue({
+      accessToken: 'session-token',
+      user: {
+        id: '00017',
+        email: 'comercial@fiu-fiu.com',
+        fullName: 'Equipe Comercial',
+        role: 'comercial',
+      },
     });
+    updatePromotorAgendaEntry.mockRejectedValue(new ApiError('Bad Gateway', 502, { message: 'Bad Gateway' }));
+
+    const { updateAgendaEntry } = await import('@/lib/actions');
+    const result = await updateAgendaEntry('0009', { nickname: 'Loja Atualizada' }, attendedStore);
+
+    expect(result).toEqual({ success: false, error: 'Não foi possível atualizar a loja atendida.' });
   });
 
   it('stores the exact token returned by login and replaces the session cookies', async () => {
@@ -426,7 +442,8 @@ describe('actions flows', () => {
         role: 'promotor',
       },
     });
-    createPromotorVisit.mockRejectedValue(new ApiError('Invalid access token', 401));
+    const message = 'Sessão inválida ou expirada. Entre novamente.';
+    createPromotorVisit.mockRejectedValue(new ApiError(message, 401, { code: 'INVALID_TOKEN', message }));
 
     const { createVisit } = await import('@/lib/actions');
     const result = await createVisit({
@@ -439,7 +456,7 @@ describe('actions flows', () => {
 
     expect(result).toEqual({
       success: false,
-      error: 'Invalid access token',
+      error: 'Sessão inválida ou expirada. Entre novamente.',
       shouldRedirectToLogin: true,
     });
     expect(clearSession).toHaveBeenCalledTimes(1);

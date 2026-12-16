@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError, apiRequestWithMeta } from '@/lib/api/client';
+import { ApiError, apiErrorMessage, apiRequestWithMeta } from '@/lib/api/client';
 
 describe('api client', () => {
   beforeEach(() => {
@@ -49,6 +49,37 @@ describe('api client', () => {
       message: 'Invalid access token',
       status: 401,
     }));
+  });
+
+  it('reads code and fields from the API error format and adds the first field message', async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          code: 'VALIDATION_ERROR',
+          message: 'Dados inválidos. Confira os campos informados.',
+          fields: { cnpj: 'CNPJ deve ter 14 dígitos.', phone: 'Campo obrigatório.' },
+        }),
+        { status: 400, headers: { 'content-type': 'application/json' } }
+      )
+    );
+
+    await expect(apiRequestWithMeta('/commercial-visits', { method: 'POST', token: 'abc' })).rejects.toEqual(
+      expect.objectContaining<Partial<ApiError>>({
+        status: 400,
+        code: 'VALIDATION_ERROR',
+        message: 'Dados inválidos. Confira os campos informados. CNPJ deve ter 14 dígitos.',
+        fields: { cnpj: 'CNPJ deve ter 14 dígitos.', phone: 'Campo obrigatório.' },
+      })
+    );
+  });
+
+  it('apiErrorMessage only trusts messages in the API format', () => {
+    const fromApi = new ApiError('Visita não encontrada.', 404, { code: 'VISIT_NOT_FOUND', message: 'Visita não encontrada.' });
+    const fromGateway = new ApiError('Service Unavailable', 503, { message: 'Service Unavailable' });
+
+    expect(apiErrorMessage(fromApi, 'fallback')).toBe('Visita não encontrada.');
+    expect(apiErrorMessage(fromGateway, 'fallback')).toBe('fallback');
+    expect(apiErrorMessage(new TypeError('fetch failed'), 'fallback')).toBe('fallback');
   });
 
   it('includes the API request ID on errors and never logs credentials or payloads', async () => {
