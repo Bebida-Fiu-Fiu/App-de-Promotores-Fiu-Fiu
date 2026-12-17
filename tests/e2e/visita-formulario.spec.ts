@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { expect, login, mockApi, test } from './fixtures';
+import { discardExpectedErrors, expect, login, mockApi, test } from './fixtures';
 
 // FIUFIU-71: validações do formulário de visita e rascunho. Visita enviada não é editada.
 
@@ -62,6 +62,19 @@ test.describe('Formulário de visita', () => {
       page.getByText('A validade do produto 1 não pode passar de 18 meses após a data da visita.')
     ).toBeVisible();
     expect(await visitWrites()).toEqual([]);
+  });
+
+  test('erro da API aparece com a mensagem dela, sem tradução no app', async ({ page, consoleErrors }) => {
+    // FIUFIU-39: a fiu-fiu-api responde { code, message } com a mensagem pronta em pt-BR.
+    await mockApi.control({ visitCreateRejected: true });
+    await openNewVisitWithStore(page);
+    await addProduct(page, { quantity: '4', expiration: displayDateInMonths(3) });
+
+    await page.getByRole('button', { name: 'Salvar rascunho' }).click();
+
+    await expect(page.getByText('Estabelecimento não encontrado.')).toBeVisible();
+    await expect(page).toHaveURL('/visitas/nova');
+    discardExpectedErrors(consoleErrors, [/HTTP 400 POST .*\/api\/promotor\/visit$/]);
   });
 
   test('salvar rascunho e continuar depois até publicar', async ({ page }) => {

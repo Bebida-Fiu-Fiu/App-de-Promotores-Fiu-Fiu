@@ -23,6 +23,8 @@ const DEFAULT_CONTROL = {
   visitsStatus: 200,
   agendaPatchRouteExists: true,
   visitCreateFailAfterSave: 0,
+  // true: POST /promotor/visit responde 400 ESTABLISHMENT_NOT_FOUND (erro no formato { code, message }).
+  visitCreateRejected: false,
   // false: o promotor não tem quilometragem registrada nesta semana (só na semana passada).
   weeklyVehicleCheckDone: true,
 };
@@ -159,13 +161,13 @@ function route(method, path, body, req, url) {
 
   if (path === '/promotor/signin' && method === 'POST') {
     const user = users[body?.email];
-    if (!user || body?.password !== TEST_PASSWORD) return [401, { message: 'Credenciais inválidas' }];
+    if (!user || body?.password !== TEST_PASSWORD) return [401, { code: 'INVALID_CREDENTIALS', message: 'E-mail ou senha inválidos.' }];
     // Igual à fiu-fiu-api: o login devolve só o token; o perfil vem de GET /promotor/me.
     return [200, { accessToken: makeJwt(user) }];
   }
 
   const user = userFromAuth(req);
-  if (!user) return [401, { message: 'Invalid access token' }];
+  if (!user) return [401, { code: 'INVALID_TOKEN', message: 'Sessão inválida ou expirada. Entre novamente.' }];
 
   if (path === '/promotor/me' && method === 'GET') return [200, { promotor: user }];
 
@@ -174,7 +176,7 @@ function route(method, path, body, req, url) {
   const isStaff = user.role === 'comercial';
   const STAFF_ONLY = ['/promotors', '/promotors/agendas', '/promotor/monitor', '/visits', '/promotor/visits'];
   if ((STAFF_ONLY.includes(path) || path.startsWith('/commercial-visits')) && !isStaff) {
-    return [403, { message: 'Você não tem permissão para acessar este recurso.' }];
+    return [403, { code: 'FORBIDDEN', message: 'Você não tem permissão para acessar este recurso.' }];
   }
 
   if (path === '/promotor/mileage' && method === 'GET') {
@@ -200,8 +202,8 @@ function route(method, path, body, req, url) {
 
   if (path === '/visits/report' && method === 'GET') {
     const { visitsStatus } = state.control;
-    if (visitsStatus === 401) return [401, { message: 'Invalid access token' }];
-    if (visitsStatus !== 200) return [visitsStatus, { message: 'Internal server error' }];
+    if (visitsStatus === 401) return [401, { code: 'INVALID_TOKEN', message: 'Sessão inválida ou expirada. Entre novamente.' }];
+    if (visitsStatus !== 200) return [visitsStatus, { code: 'INTERNAL_ERROR', message: 'Erro interno. Tente novamente em instantes.' }];
 
     const promotorId = isStaff ? Number(url.searchParams.get('promotorId')) : user.id;
     const page = Number(url.searchParams.get('page') ?? 1);
@@ -228,10 +230,13 @@ function route(method, path, body, req, url) {
   if (match && method === 'GET') {
     const visit = state.visits.find((item) => item.id === Number(match[1]));
     const visible = visit && (isStaff || visit.promotorId === user.id);
-    return visible ? [200, { visit }] : [404, { message: 'Visit not found' }];
+    return visible ? [200, { visit }] : [404, { code: 'VISIT_NOT_FOUND', message: 'Visita não encontrada.' }];
   }
 
   if (path === '/promotor/visit' && method === 'POST') {
+    if (state.control.visitCreateRejected) {
+      return [400, { code: 'ESTABLISHMENT_NOT_FOUND', message: 'Estabelecimento não encontrado.' }];
+    }
     const payload = readVisitPayload(body);
 
     // Igual à fiu-fiu-api (FIUFIU-70): mesmo clientVisitId do mesmo promotor não duplica.
@@ -259,14 +264,14 @@ function route(method, path, body, req, url) {
   match = path.match(/^\/promotor\/visit\/(\d+)$/);
   if (match && method === 'PUT') {
     const visit = state.visits.find((item) => item.id === Number(match[1]) && item.promotorId === user.id);
-    if (!visit) return [404, { message: 'Visit not found' }];
+    if (!visit) return [404, { code: 'VISIT_NOT_FOUND', message: 'Visita não encontrada.' }];
     return [200, { visit: applyVisitPayload(visit, readVisitPayload(body)) }];
   }
 
   if (match && method === 'DELETE') {
     const index = state.visits.findIndex((item) => item.id === Number(match[1]));
-    if (index === -1) return [404, { message: 'Visit not found' }];
-    if (!state.visits[index].isDraft) return [409, { message: 'Only drafts can be deleted' }];
+    if (index === -1) return [404, { code: 'VISIT_NOT_FOUND', message: 'Visita não encontrada.' }];
+    if (!state.visits[index].isDraft) return [400, { code: 'ONLY_DRAFT_CAN_BE_DELETED', message: 'Só é possível excluir visitas em rascunho.' }];
     const [removed] = state.visits.splice(index, 1);
     return [200, { deletedVisitId: removed.id }];
   }
@@ -275,7 +280,7 @@ function route(method, path, body, req, url) {
 
   match = path.match(/^\/promotors\/agenda\/(\w+)$/);
   if (match && method === 'GET') {
-    if (!isStaff && match[1] !== String(user.id)) return [403, { message: 'Você não tem permissão para acessar este recurso.' }];
+    if (!isStaff && match[1] !== String(user.id)) return [403, { code: 'FORBIDDEN', message: 'Você não tem permissão para acessar este recurso.' }];
     return [200, { agendas: state.stores.filter((store) => String(store.promotorId) === match[1]) }];
   }
 
@@ -284,7 +289,7 @@ function route(method, path, body, req, url) {
     // Simula o serverless.yml sem a rota: o API Gateway responde 404.
     if (!state.control.agendaPatchRouteExists) return [404, { message: 'Not Found' }];
     const store = state.stores.find((item) => item.id === Number(match[1]));
-    if (!store) return [404, { message: 'Attended store not found' }];
+    if (!store) return [404, { code: 'ATTENDED_STORE_NOT_FOUND', message: 'Loja atendida não encontrada.' }];
     Object.assign(store, body);
     return [200, { attendedStore: store }];
   }
@@ -308,7 +313,7 @@ function route(method, path, body, req, url) {
   match = path.match(/^\/commercial-visits\/(\d+)$/);
   if (match && (method === 'GET' || method === 'PUT')) {
     const commercialVisit = state.commercialVisits.find((item) => item.id === Number(match[1]));
-    if (!commercialVisit) return [404, { message: 'Commercial visit not found' }];
+    if (!commercialVisit) return [404, { code: 'COMMERCIAL_VISIT_NOT_FOUND', message: 'Visita comercial não encontrada.' }];
     if (method === 'PUT') Object.assign(commercialVisit, body, { totalValue: body?.value ?? commercialVisit.totalValue });
     return [200, { commercialVisit }];
   }

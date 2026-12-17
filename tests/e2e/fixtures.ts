@@ -13,6 +13,8 @@ type MockControl = {
   agendaPatchRouteExists?: boolean;
   /** Quantos POST /promotor/visit gravam a visita mas respondem 503 (resposta perdida). */
   visitCreateFailAfterSave?: number;
+  /** true: POST /promotor/visit responde 400 ESTABLISHMENT_NOT_FOUND. */
+  visitCreateRejected?: boolean;
   /** false: o promotor não registrou a quilometragem nesta semana (o login leva a /checkin). */
   weeklyVehicleCheckDone?: boolean;
 };

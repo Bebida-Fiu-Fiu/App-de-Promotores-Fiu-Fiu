@@ -47,7 +47,7 @@ test.describe('Login', () => {
     await page.locator('#password').fill('senha-errada');
     await page.getByRole('button', { name: 'Entrar' }).click();
 
-    await expect(page.getByText('Credenciais inválidas')).toBeVisible();
+    await expect(page.getByText('E-mail ou senha inválidos.')).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
     expect((await context.cookies()).some((cookie) => cookie.name === 'ff_access_token')).toBe(false);
 
