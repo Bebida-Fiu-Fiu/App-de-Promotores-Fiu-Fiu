@@ -24,7 +24,7 @@ export function TopBar({ homeHref, userName, themePreference }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-bg pt-[env(safe-area-inset-top)] lg:hidden">
       <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
-        <Link href={homeHref} className="block shrink-0 rounded-xl bg-logo-bg p-2 text-logo-fg" aria-label="Início">
+        <Link href={homeHref} className="block shrink-0 rounded-xl p-2 text-logo-fg" aria-label="Início">
           {/* Respiro do manual: ~ a largura do "u" do logo em volta dele. */}
           <Logo className="block h-auto w-14" />
         </Link>
